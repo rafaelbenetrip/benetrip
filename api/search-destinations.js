@@ -1,4 +1,6 @@
-// api/search-destinations.js - VERSÃO MULTI-CONTINENTE v3.7
+// api/search-destinations.js - VERSÃO MULTI-CONTINENTE v3.9
+// v3.9: geo parcial do frontend é completado pela tabela de aeroportos
+//       (sem isso, origens do autocomplete novo rodavam só a busca GLOBAL)
 // v3.7: ESTRATÉGIA UNIFICADA DE BUSCAS
 // - Todos os escopos usam o mesmo conjunto amplo de buscas
 // - Filtro nacional/internacional acontece APENAS na consolidação
@@ -154,74 +156,78 @@ function getIataLookup() {
 }
 
 // ============================================================
-// RESOLVER GEO (v3.6+)
+// RESOLVER GEO (v3.9)
+//
+// O geo decide quantas buscas rodam: sem kgmid_pais e continente sobra só a
+// busca GLOBAL. Desde que o autocomplete passou a vir da API places2
+// (benetrip-places.js), o frontend manda país e código do país mas NÃO manda
+// kgmid_pais, continente nem kgmid_continente. Confiar nesse geo parcial
+// derrubava a busca de ~6 chamadas para 1 (SAO: 72 destinos em vez de 321).
+//
+// Agora o geo do frontend é a camada de cima e a tabela de aeroportos
+// preenche o que vier vazio: primeiro pelo aeroporto de origem, e se ele não
+// estiver na tabela (ou for kgmid), por qualquer aeroporto do mesmo país.
 // ============================================================
-function resolveGeo(origemCode, origemGeoFromFrontend) {
-    // 1. Frontend enviou dados geo
-    if (origemGeoFromFrontend && origemGeoFromFrontend.pais) {
-        console.log(`[Geo] Dados geo do frontend: ${origemGeoFromFrontend.pais} (kgmid_pais: ${origemGeoFromFrontend.kgmid_pais || 'N/A'})`);
-        return {
-            codigo_pais: origemGeoFromFrontend.codigo_pais || '',
-            pais: origemGeoFromFrontend.pais,
-            kgmid_pais: origemGeoFromFrontend.kgmid_pais || '',
-            continente: origemGeoFromFrontend.continente || '',
-            kgmid_continente: origemGeoFromFrontend.kgmid_continente || '',
-        };
-    }
+const GEO_CAMPOS = ['codigo_pais', 'pais', 'kgmid_pais', 'continente', 'kgmid_continente'];
 
-    // 2. IATA simples
-    if (/^[A-Z]{3}$/i.test(origemCode)) {
-        const lookup = getIataLookup();
-        const geo = lookup[origemCode.toUpperCase()];
-        if (geo) {
-            console.log(`[Geo] IATA ${origemCode} → ${geo.pais} via lookup`);
-            return geo;
+const KGMID_FALLBACK = {
+    '/m/022pfm': 'GRU',
+    '/m/06gmr':  'GIG',
+    '/m/01hhpg': 'CNF',
+    '/m/01ky2c': 'BSB',
+    '/m/01nmhq': 'SSA',
+    '/m/04cjn':  'GIG',
+};
+
+let GEO_POR_PAIS = null;
+function geoPorCodigoPais(codigoPais) {
+    if (!codigoPais) return null;
+    if (!GEO_POR_PAIS) {
+        GEO_POR_PAIS = {};
+        for (const geo of Object.values(getIataLookup())) {
+            if (geo?.codigo_pais && geo.kgmid_pais && !GEO_POR_PAIS[geo.codigo_pais]) {
+                GEO_POR_PAIS[geo.codigo_pais] = geo;
+            }
         }
     }
+    return GEO_POR_PAIS[codigoPais.toUpperCase()] || null;
+}
 
-    // 3. Multi-IATA
-    if (/^[A-Z]{3}(,[A-Z]{3})+$/i.test(origemCode)) {
-        const primeiro = origemCode.split(',')[0].toUpperCase();
-        const lookup = getIataLookup();
-        const geo = lookup[primeiro];
-        if (geo) {
-            console.log(`[Geo] Multi-IATA → usando ${primeiro} → ${geo.pais}`);
-            return geo;
-        }
-    }
-
-    // 4. kgmid — fallbacks
-    if (origemCode.startsWith('/m/')) {
-        if (origemGeoFromFrontend && origemGeoFromFrontend.codigo_pais) {
-            console.log(`[Geo] kgmid ${origemCode} → usando codigo_pais do frontend: ${origemGeoFromFrontend.codigo_pais}`);
-            return {
-                codigo_pais: origemGeoFromFrontend.codigo_pais,
-                pais: origemGeoFromFrontend.pais || '',
-                kgmid_pais: origemGeoFromFrontend.kgmid_pais || '',
-                continente: origemGeoFromFrontend.continente || '',
-                kgmid_continente: origemGeoFromFrontend.kgmid_continente || '',
-            };
-        }
-
-        const lookup = getIataLookup();
-        const KGMID_FALLBACK = {
-            '/m/022pfm': 'GRU',
-            '/m/06gmr':  'GIG',
-            '/m/01ky2c': 'BSB',
-            '/m/01nmhq': 'SSA',
-            '/m/04cjn':  'GIG',
-        };
-        const fallbackIata = KGMID_FALLBACK[origemCode];
-        if (fallbackIata && lookup[fallbackIata]) {
-            console.log(`[Geo] kgmid ${origemCode} → fallback IATA ${fallbackIata} → ${lookup[fallbackIata].pais}`);
-            return lookup[fallbackIata];
-        }
-
-        console.warn(`[Geo] ⚠️ kgmid ${origemCode}: NÃO foi possível resolver geo`);
-    }
-
-    console.warn(`[Geo] Não foi possível resolver geo para ${origemCode}`);
+function iataDaOrigem(origemCode) {
+    if (/^[A-Z]{3}$/i.test(origemCode)) return origemCode.toUpperCase();
+    if (/^[A-Z]{3}(,[A-Z]{3})+$/i.test(origemCode)) return origemCode.split(',')[0].toUpperCase();
+    if (origemCode.startsWith('/m/')) return KGMID_FALLBACK[origemCode] || null;
     return null;
+}
+
+export function resolveGeo(origemCode, origemGeoFromFrontend) {
+    const front = {};
+    if (origemGeoFromFrontend && typeof origemGeoFromFrontend === 'object') {
+        for (const campo of GEO_CAMPOS) {
+            const v = origemGeoFromFrontend[campo];
+            if (typeof v === 'string' && v.trim()) front[campo] = v.trim();
+        }
+    }
+
+    // Geo da tabela: pelo aeroporto, desde que não contradiga o país que o
+    // frontend informou; senão, pelo país.
+    const lookup = getIataLookup();
+    const iata = iataDaOrigem(origemCode);
+    let tabela = iata ? lookup[iata] || null : null;
+    if (tabela && front.codigo_pais && tabela.codigo_pais !== front.codigo_pais.toUpperCase()) tabela = null;
+    if (!tabela) tabela = geoPorCodigoPais(front.codigo_pais);
+
+    if (!tabela && !front.pais) {
+        console.warn(`[Geo] ⚠️ Não foi possível resolver geo para ${origemCode}`);
+        return null;
+    }
+
+    const geo = {};
+    for (const campo of GEO_CAMPOS) geo[campo] = front[campo] || tabela?.[campo] || '';
+    const completados = GEO_CAMPOS.filter(c => !front[c] && geo[c]);
+    console.log(`[Geo] ${origemCode} → ${geo.pais || '?'} / ${geo.continente || '?'}` +
+        (completados.length ? ` (completado pela tabela: ${completados.join(', ')})` : ''));
+    return geo;
 }
 
 // ============================================================

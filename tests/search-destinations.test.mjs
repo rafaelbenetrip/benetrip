@@ -2,7 +2,7 @@
 // A promessa é: resultados("todos") ⊇ resultados("nacional")
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarBuscas, resolverInterests, INTERESSE_PADRAO } from '../api/search-destinations.js';
+import { montarBuscas, resolveGeo, resolverInterests, INTERESSE_PADRAO } from '../api/search-destinations.js';
 
 const baseParams = { departure_id: 'SAO', interests: 'popular', currency: 'BRL' };
 
@@ -121,4 +121,45 @@ test('entrada vazia ou desconhecida cai no padrão, nunca em undefined', () => {
         assert.equal(resolverInterests(entrada), INTERESSE_PADRAO,
             `entrada ${JSON.stringify(entrada)} não caiu no padrão`);
     }
+});
+
+// O autocomplete (benetrip-places.js) manda país e código do país, mas não os
+// kgmids. Com esse geo parcial só a busca GLOBAL rodava: SAO trazia 72
+// destinos em vez de 321.
+const geoParcialBR = { codigo_pais: 'BR', pais: 'Brasil', kgmid_pais: '', continente: '', kgmid_continente: '' };
+
+test('geo parcial do frontend é completado pela tabela (SAO via kgmid)', () => {
+    const geo = resolveGeo('/m/022pfm', geoParcialBR);
+    assert.equal(geo.pais, 'Brasil');
+    assert.equal(geo.kgmid_pais, '/m/015fr');
+    assert.equal(geo.continente, 'América do Sul');
+    assert.ok(geo.kgmid_continente);
+    assert.ok(montarBuscas(baseParams, geo, 'tanto_faz').length >= 5,
+        'origem brasileira deveria buscar país e continentes, não só GLOBAL');
+});
+
+test('geo parcial é completado pelo aeroporto quando a origem é IATA', () => {
+    const geo = resolveGeo('GRU', geoParcialBR);
+    assert.equal(geo.kgmid_pais, '/m/015fr');
+    assert.equal(geo.continente, 'América do Sul');
+});
+
+test('kgmid sem fallback conhecido resolve pelo código do país', () => {
+    const geo = resolveGeo('/m/kgmid_desconhecido', { codigo_pais: 'PT', pais: 'Portugal' });
+    assert.equal(geo.kgmid_pais, '/m/05r4w');
+    assert.equal(geo.continente, 'Europa');
+});
+
+test('campos preenchidos pelo frontend prevalecem sobre a tabela', () => {
+    const geo = resolveGeo('GRU', { ...geoBR });
+    assert.deepEqual(geo, geoBR);
+});
+
+test('aeroporto de outro país que o informado não contamina o geo', () => {
+    const geo = resolveGeo('GRU', { codigo_pais: 'PT', pais: 'Portugal' });
+    assert.equal(geo.kgmid_pais, '/m/05r4w');
+});
+
+test('sem frontend e sem tabela, geo não é inventado', () => {
+    assert.equal(resolveGeo('/m/kgmid_desconhecido', undefined), null);
 });
