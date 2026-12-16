@@ -1,4 +1,6 @@
-// api/tripinha-insight.js - BENETRIP TRIPINHA INSIGHT v3.0
+// api/tripinha-insight.js - BENETRIP TRIPINHA INSIGHT v3.1
+// v3.1: sem LLM. A frase sai do template determinístico com os números dos
+//       próprios destinos (regra: LLM não escreve preço).
 // Gera uma frase curta da Tripinha interpretando os destinos baratos.
 //
 // v3.0: geração movida para api/_lib/tripinha-shared.js. O caminho principal
@@ -9,7 +11,7 @@
 // Body: { origem: "São Paulo", origemCodigo: "GRU", destinos: [...] }
 // Response: { success: true, insight: "Hoje tem voo pra..." }
 
-import { gerarConteudoTripinha } from './_lib/tripinha-shared.js';
+import { montarConteudoTripinha } from './_lib/tripinha-shared.js';
 
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -27,13 +29,11 @@ export default async function handler(req, res) {
         });
     }
 
-    console.log(`🐶 Tripinha: gerando insight para ${origem} (${destinos.length} destinos)`);
-    const resultado = await gerarConteudoTripinha(origem, destinos);
+    const resultado = montarConteudoTripinha(String(origem).slice(0, 80), destinos.slice(0, 60));
 
     return res.status(200).json({
         success: true,
         insight: resultado.insight,
-        modelo: resultado.modelo,
-        ...(resultado.motivo ? { motivo: resultado.motivo } : {}),
+        modelo: 'template',
     });
 }

@@ -1,6 +1,8 @@
 /**
  * BENETRIP - TODOS OS DESTINOS
- * Versão: Filtros Avançados v3.5 - Aeroportos + Hotel info + Scroll fix
+ * Versão: Filtros Avançados v3.6 - Aeroportos + Hotel info + Scroll fix
+ *
+ * v3.6: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  *
  * MELHORIAS v3.5:
  * ✅ Filtro de aeroportos de destino (chegada)
@@ -686,7 +688,7 @@ const BenetripTodosDestinos = {
             </div>
             <div class="tripinha-message">
                 <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="tripinha-message-avatar" onerror="this.style.display='none'">
-                <div class="tripinha-message-content"><h3>💬 Fala da Tripinha:</h3><p>${tripinhaMsg}</p></div>
+                <div class="tripinha-message-content"><h3>Fala da Tripinha:</h3><p>${tripinhaMsg}</p></div>
             </div>
             <button class="btn-toggle-filtros" id="btn-toggle-filtros" onclick="BenetripTodosDestinos.toggleFiltros()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
@@ -726,8 +728,8 @@ const BenetripTodosDestinos = {
 
         let comboHtml = '';
         if (isFlexivel) {
-            comboHtml = `<div class="filtro-grupo"><div class="filtro-titulo">📅 Combinação de Datas</div><div class="filtro-chips">
-                <button class="chip ${f.comboData === 'melhor' ? 'active' : ''}" onclick="BenetripTodosDestinos.setFiltro('comboData','melhor')">⭐ Melhor preço</button>
+            comboHtml = `<div class="filtro-grupo"><div class="filtro-titulo">Combinação de Datas</div><div class="filtro-chips">
+                <button class="chip ${f.comboData === 'melhor' ? 'active' : ''}" onclick="BenetripTodosDestinos.setFiltro('comboData','melhor')">Melhor preço</button>
                 ${this.state.formData.combinacoes.map((c, i) => {
                     const lbl = `${this.formatarDataCurta(c.dataIda)} → ${this.formatarDataCurta(c.dataVolta)}`;
                     const n = this.calcularNoites(c.dataIda, c.dataVolta);
@@ -738,7 +740,7 @@ const BenetripTodosDestinos = {
 
         let compHtml = '';
         if (this.state.companhiasDisponiveis.length > 1) {
-            compHtml = `<div class="filtro-grupo"><div class="filtro-titulo">🛫 Companhia Aérea</div><div class="filtro-chips filtro-chips-scroll">
+            compHtml = `<div class="filtro-grupo"><div class="filtro-titulo">Companhia Aérea</div><div class="filtro-chips filtro-chips-scroll">
                 <button class="chip ${f.companhias.length === 0 ? 'active' : ''}" onclick="BenetripTodosDestinos.setFiltro('companhias',[])">Todas</button>
                 ${this.state.companhiasDisponiveis.map(c =>
                     `<button class="chip ${f.companhias.includes(c) ? 'active' : ''}" onclick="BenetripTodosDestinos.toggleCompanhia('${c.replace(/'/g, "\\'")}')">${c}</button>`
@@ -749,7 +751,7 @@ const BenetripTodosDestinos = {
         // v3.5: Filtro de aeroportos de destino (chegada)
         let aeroDestinoHtml = '';
         if (this.state.aeroportosDestinoDisponiveis.length > 1) {
-            aeroDestinoHtml = `<div class="filtro-grupo"><div class="filtro-titulo">🛬 Aeroporto de Chegada</div><div class="filtro-chips filtro-chips-scroll">
+            aeroDestinoHtml = `<div class="filtro-grupo"><div class="filtro-titulo">Aeroporto de Chegada</div><div class="filtro-chips filtro-chips-scroll">
                 <button class="chip ${f.aeroportosDestino.length === 0 ? 'active' : ''}" onclick="BenetripTodosDestinos.setFiltro('aeroportosDestino',[])">Todos</button>
                 ${this.state.aeroportosDestinoDisponiveis.map(a =>
                     `<button class="chip ${f.aeroportosDestino.includes(a) ? 'active' : ''}" onclick="BenetripTodosDestinos.toggleAeroportoDestino('${a}')">${a}</button>`
@@ -760,34 +762,34 @@ const BenetripTodosDestinos = {
         return `
             <div class="filtros-header-mobile"><h3>Filtros e Ordenação</h3><button class="btn-fechar-filtros" onclick="BenetripTodosDestinos.toggleFiltros()">✕</button></div>
             <div class="filtros-scroll-area">
-                <div class="filtro-grupo"><div class="filtro-titulo">📊 Ordenar por</div><div class="filtro-chips">
-                    ${chip('⭐ Melhor custo-benefício', 'ordenacao', 'custo_beneficio')} ${chip('💰 Menor preço', 'ordenacao', 'preco_asc')} ${chip('💰 Maior preço', 'ordenacao', 'preco_desc')}
-                    ${chip('⏱️ Menor duração', 'ordenacao', 'duracao_asc')} ${chip('✈️ Menos paradas', 'ordenacao', 'paradas_asc')}
-                    ${chip('🏨 Custo total', 'ordenacao', 'custo_total')}
+                <div class="filtro-grupo"><div class="filtro-titulo">Ordenar por</div><div class="filtro-chips">
+                    ${chip('Melhor custo-benefício', 'ordenacao', 'custo_beneficio')} ${chip('Menor preço', 'ordenacao', 'preco_asc')} ${chip('Maior preço', 'ordenacao', 'preco_desc')}
+                    ${chip('Menor duração', 'ordenacao', 'duracao_asc')} ${chip('Menos paradas', 'ordenacao', 'paradas_asc')}
+                    ${chip('Custo total', 'ordenacao', 'custo_total')}
                 </div></div>
                 ${comboHtml}
-                <div class="filtro-grupo"><div class="filtro-titulo">💸 Orçamento</div><div class="filtro-chips">
-                    ${chip('Todos', 'orcamento', 'todos')} ${chip('✅ Dentro', 'orcamento', 'dentro')} ${chip('⚠️ Acima', 'orcamento', 'fora')}
+                <div class="filtro-grupo"><div class="filtro-titulo">Orçamento</div><div class="filtro-chips">
+                    ${chip('Todos', 'orcamento', 'todos')} ${chip('Dentro', 'orcamento', 'dentro')} ${chip('Acima', 'orcamento', 'fora')}
                 </div></div>
-                <div class="filtro-grupo"><div class="filtro-titulo">🔄 Paradas</div><div class="filtro-chips">
+                <div class="filtro-grupo"><div class="filtro-titulo">Paradas</div><div class="filtro-chips">
                     ${chip('Qualquer', 'paradas', 'qualquer')} ${chip('Direto', 'paradas', 'direto')} ${chip('Até 1', 'paradas', 'max1')}
                 </div></div>
-                <div class="filtro-grupo"><div class="filtro-titulo">⏱️ Duração do Voo</div><div class="filtro-chips">
+                <div class="filtro-grupo"><div class="filtro-titulo">Duração do Voo</div><div class="filtro-chips">
                     ${chip('Qualquer', 'duracao', 'qualquer')} ${chip('Até 3h', 'duracao', 'curto')} ${chip('3h–6h', 'duracao', 'medio')} ${chip('6h–10h', 'duracao', 'longo')} ${chip('+10h', 'duracao', 'muitolongo')}
                 </div></div>
-                <div class="filtro-grupo"><div class="filtro-titulo">🌎 Tipo de Destino</div><div class="filtro-chips">
-                    ${chip('Todos', 'tipoDestino', 'todos')} ${chip('🏠 Nacional', 'tipoDestino', 'nacional')} ${chip('✈️ Internacional', 'tipoDestino', 'internacional')}
+                <div class="filtro-grupo"><div class="filtro-titulo">Tipo de Destino</div><div class="filtro-chips">
+                    ${chip('Todos', 'tipoDestino', 'todos')} ${chip('Nacional', 'tipoDestino', 'nacional')} ${chip('Internacional', 'tipoDestino', 'internacional')}
                 </div></div>
                 ${aeroDestinoHtml}
                 ${compHtml}
-                <div class="filtro-grupo"><div class="filtro-titulo">💰 Faixa de Preço</div>
+                <div class="filtro-grupo"><div class="filtro-titulo">Faixa de Preço</div>
                     <div class="filtro-range"><div class="range-inputs">
                         <div class="range-field"><label>Mín</label><input type="text" id="filtro-preco-min" value="${Math.round(f.precoMin).toLocaleString('pt-BR')}" onchange="BenetripTodosDestinos.setPrecoRange()"></div>
                         <span class="range-separator">a</span>
                         <div class="range-field"><label>Máx</label><input type="text" id="filtro-preco-max" value="${f.precoMax === Infinity ? '' : Math.round(f.precoMax).toLocaleString('pt-BR')}" placeholder="Sem limite" onchange="BenetripTodosDestinos.setPrecoRange()"></div>
                     </div><div class="range-hint">de ${simbolo} ${Math.round(this.state.precoMinGlobal).toLocaleString('pt-BR')} a ${simbolo} ${Math.round(this.state.precoMaxGlobal).toLocaleString('pt-BR')}</div></div>
                 </div>
-                <div class="filtro-acoes"><button class="btn-limpar-filtros" onclick="BenetripTodosDestinos.limparFiltros()">🗑️ Limpar todos os filtros</button></div>
+                <div class="filtro-acoes"><button class="btn-limpar-filtros" onclick="BenetripTodosDestinos.limparFiltros()">Limpar todos os filtros</button></div>
             </div>
             <div class="filtro-aplicar-mobile"><button class="btn-aplicar-filtros" onclick="BenetripTodosDestinos.toggleFiltros()">Ver <span id="filtro-resultado-count">${this.state.destinosFiltrados.length}</span> resultados</button></div>
         `;
@@ -1023,7 +1025,7 @@ const BenetripTodosDestinos = {
         const codeDisplay = origem.displayCode || origem.code;
         const escopoMsg = escopo === 'nacional' ? ' nacionais' : escopo === 'internacional' ? ' internacionais' : '';
         
-        c.innerHTML = `<button class="btn-voltar-topo" onclick="BenetripTodosDestinos.voltarAoFormulario()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg> Nova busca</button><div class="sem-resultados"><img src="assets/images/tripinha/avatar-triste.png" alt="Tripinha" onerror="this.style.display='none'"><h2>😕 Nenhum destino encontrado</h2><p>Nenhum voo${escopoMsg} de <strong>${origem.name} (${codeDisplay})</strong> para essas datas e orçamento.</p><button class="btn-tentar-novamente" onclick="BenetripTodosDestinos.voltarAoFormulario()">✏️ Tentar Novamente</button></div>`;
+        c.innerHTML = `<button class="btn-voltar-topo" onclick="BenetripTodosDestinos.voltarAoFormulario()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg> Nova busca</button><div class="sem-resultados"><img src="assets/images/tripinha/avatar-triste.png" alt="Tripinha" onerror="this.style.display='none'"><h2>Nenhum destino encontrado</h2><p>Nenhum voo${escopoMsg} de <strong>${origem.name} (${codeDisplay})</strong> para essas datas e orçamento.</p><button class="btn-tentar-novamente" onclick="BenetripTodosDestinos.voltarAoFormulario()">Tentar Novamente</button></div>`;
         
         document.getElementById('loading-container').style.display = 'none';
         c.style.display = 'block';

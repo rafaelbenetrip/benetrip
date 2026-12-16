@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- comparar-voos.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
 
@@ -51,6 +53,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
 
@@ -59,9 +62,8 @@
     <!-- HERO -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
-                 onerror="this.style.display='none'">
-            <h1>Compare Voos nas Suas Datas ✈️</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Compare Voos nas Suas Datas</h1>
             <p>Escolha até 4 datas de ida e 4 de volta. A Tripinha encontra a melhor combinação de preço, duração e conforto!</p>
         </div>
     </section>
@@ -74,7 +76,7 @@
 
                     <!-- ── Origem ── -->
                     <div class="form-group">
-                        <label for="origem">📍 Origem</label>
+                        <label for="origem">Origem</label>
                         <div class="autocomplete-wrapper">
                             <input type="text" id="origem" class="form-input"
                                    placeholder="De onde você sai?"
@@ -86,7 +88,7 @@
 
                     <!-- ── Destino ── -->
                     <div class="form-group">
-                        <label for="destino">🎯 Destino</label>
+                        <label for="destino">Destino</label>
                         <div class="autocomplete-wrapper">
                             <input type="text" id="destino" class="form-input"
                                    placeholder="Para onde quer ir?"
@@ -98,7 +100,7 @@
 
                     <!-- ── Datas de Ida ── -->
                     <div class="form-group">
-                        <label>🛫 Datas de ida <span class="badge-limit">até 4 datas</span></label>
+                        <label>Datas de ida <span class="badge-limit">até 4 datas</span></label>
                         <input type="text" id="datas-ida" class="form-input"
                                placeholder="Selecione até 4 datas de ida"
                                readonly aria-label="Datas de ida a comparar">
@@ -107,7 +109,7 @@
 
                     <!-- ── Datas de Volta ── -->
                     <div class="form-group">
-                        <label>🛬 Datas de volta <span class="badge-limit">até 4 datas</span></label>
+                        <label>Datas de volta <span class="badge-limit">até 4 datas</span></label>
                         <input type="text" id="datas-volta" class="form-input"
                                placeholder="Selecione até 4 datas de volta"
                                readonly aria-label="Datas de volta a comparar">
@@ -116,21 +118,19 @@
 
                     <!-- ── Info combinações ── -->
                     <div class="combo-info" id="combo-info" style="display:none">
-                        <span class="combo-icon">🔀</span>
                         <span id="combo-text">0 combinações serão pesquisadas</span>
                     </div>
 
                     <!-- ── Passageiros (full width, igual ao descobrir-destinos) ── -->
                     <!-- MUDANÇA: tirado do form-row de 2 colunas, agora é full-width -->
                     <div class="form-group">
-                        <label>👥 Passageiros</label>
+                        <label>Passageiros</label>
                         <div class="pax-selector">
 
                             <!-- Adultos -->
                             <div class="pax-row">
                                 <div class="pax-info">
-                                    <div class="pax-label">
-                                        <span class="pax-icon">🧑</span> Adultos
+                                    <div class="pax-label"> Adultos
                                     </div>
                                     <div class="pax-desc">A partir de 12 anos</div>
                                 </div>
@@ -146,8 +146,7 @@
                             <!-- Crianças -->
                             <div class="pax-row">
                                 <div class="pax-info">
-                                    <div class="pax-label">
-                                        <span class="pax-icon">🧒</span> Crianças
+                                    <div class="pax-label"> Crianças
                                     </div>
                                     <div class="pax-desc">De 2 a 11 anos</div>
                                 </div>
@@ -163,8 +162,7 @@
                             <!-- Bebês -->
                             <div class="pax-row">
                                 <div class="pax-info">
-                                    <div class="pax-label">
-                                        <span class="pax-icon">👶</span> Bebês
+                                    <div class="pax-label"> Bebês
                                     </div>
                                     <div class="pax-desc free-tag">Até 2 anos · no colo · grátis</div>
                                 </div>
@@ -186,17 +184,17 @@
                     <!-- ── Moeda (full width, igual ao descobrir-destinos) ── -->
                     <!-- MUDANÇA: tirado do form-row de 2 colunas, agora é full-width -->
                     <div class="form-group">
-                        <label>💱 Moeda</label>
+                        <label>Moeda</label>
                         <div class="currency-chips">
-                            <div class="currency-chip active" data-currency="BRL">💰 Real (BRL)</div>
-                            <div class="currency-chip" data-currency="USD">💵 Dólar (USD)</div>
-                            <div class="currency-chip" data-currency="EUR">💶 Euro (EUR)</div>
+                            <div class="currency-chip active" data-currency="BRL">Real (BRL)</div>
+                            <div class="currency-chip" data-currency="USD">Dólar (USD)</div>
+                            <div class="currency-chip" data-currency="EUR">Euro (EUR)</div>
                         </div>
                     </div>
 
                     <!-- ── Submit ── -->
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        🔍 Comparar Voos
+                        Comparar Voos
                     </button>
 
                 </form>
@@ -210,7 +208,7 @@
             <div class="loading-card">
                 <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="loading-avatar"
                      onerror="this.style.display='none'">
-                <h2 id="loading-title">🐕 Tripinha compara as opções...</h2>
+                <h2 id="loading-title">Tripinha compara as opções...</h2>
                 <div class="progress-container">
                     <div class="progress-track">
                         <div class="progress-bar" id="progress-bar"></div>
@@ -231,7 +229,7 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- Scripts -->

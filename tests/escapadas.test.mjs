@@ -89,6 +89,19 @@ test('ordenarPorViabilidade preserva todos os destinos (não esconde nada)', () 
     assert.deepEqual(saida.map(d => d.nome), ['B', 'C', 'A']);
 });
 
+test('ordenarPorViabilidade: boa e aceitável ordenam juntos por preço (caso Porto Velho)', () => {
+    const entrada = [
+        { nome: 'Passo Fundo', preco: 3324, viabilidade: { nivel: 'boa' } },
+        { nome: 'Campo Grande', preco: 3361, viabilidade: { nivel: 'boa' } },
+        { nome: 'Porto Velho', preco: 2947, viabilidade: { nivel: 'aceitavel' } },
+        { nome: 'Sem dado', preco: 900, viabilidade: { nivel: 'desconhecida' } },
+        { nome: 'Longe', preco: 500, viabilidade: { nivel: 'inviavel' } },
+    ];
+    const saida = ordenarPorViabilidade(entrada);
+    assert.deepEqual(saida.map(d => d.nome), ['Porto Velho', 'Passo Fundo', 'Campo Grande', 'Sem dado', 'Longe']);
+    assert.deepEqual(saida.map(d => d.posicao), [1, 2, 3, 4, 5]);
+});
+
 // ============================================================
 // DADOS AUSENTES — zero não é valor real
 // ============================================================
@@ -112,4 +125,18 @@ test('destino sem preço não entra na lista', () => {
     const lista = selecionarEFormatarDestinos([raw('Sem preço', 0), raw('Com preço', 400)], janela2Noites);
     assert.equal(lista.length, 1);
     assert.equal(lista[0].nome, 'Com preço');
+});
+
+test('janelaMaisBarata escolhe o menor preço recomendável, não a primeira janela', async () => {
+    const { janelaMaisBarata } = await import('../api/_lib/escapadas-shared.js');
+    const boa = { nivel: 'boa', recomendavel: true };
+    const ruim = { nivel: 'inviavel', recomendavel: false };
+    const janelas = [
+        { id: 'fds-2026-12-18', ida: '2026-12-18', snapshot: { destinos: [{ preco: 917, viabilidade: boa }] } },
+        { id: 'feriado-natal-2026', ida: '2026-12-24', snapshot: { destinos: [{ preco: 602, viabilidade: boa }] } },
+        { id: 'feriado-confraternizacao-2027', ida: '2026-12-31', snapshot: { destinos: [{ preco: 300, viabilidade: ruim }, { preco: 433, viabilidade: boa }] } },
+        { id: 'feriado-carnaval-2027', ida: '2027-02-05', snapshot: null },
+    ];
+    assert.equal(janelaMaisBarata(janelas).id, 'feriado-confraternizacao-2027');
+    assert.equal(janelaMaisBarata([]), null);
 });

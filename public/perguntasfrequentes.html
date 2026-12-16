@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- perguntasfrequentes.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado e topo padrão com a Tripinha em medalhão no lugar do
+           cabeçalho próprio com botão de voltar; sem emoji em títulos;
+           fontes da marca (Poppins e Montserrat) carregadas; script não quebra mais sem o cabeçalho antigo.
+     v1.2: nova pergunta "De onde vêm os preços? Eles podem mudar?" (o aviso saiu da home e fica aqui). -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -465,29 +470,29 @@
         }
     </style>
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <a href="https://www.benetrip.com.br" class="back-button">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2z"/>
-                </svg>
-            </a>
-            <div class="header-content">
-                <div class="mascot-header">🐾❓</div>
-                <h1>Perguntas Frequentes</h1>
-                <p class="subtitle">Tire todas suas dúvidas sobre a Benetrip</p>
-            </div>
+<body class="bt-institucional">
+    <div id="benetrip-header-root"></div>
+
+    <section class="bt-topo">
+        <div class="hero-content">
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="bt-topo-tripinha" width="104" height="104">
+            <h1>Perguntas Frequentes</h1>
+            <p>Tire todas suas dúvidas sobre a Benetrip</p>
         </div>
+    </section>
+
+    <div class="container">
 
         <!-- Content -->
         <div class="content">
             <!-- Intro Section -->
             <div class="intro-section">
                 <h2>
-                    <span>💡</span>
                     Como podemos ajudar você?
                 </h2>
                 <p>Aqui você encontra respostas para as principais dúvidas sobre a Benetrip e a Tripinha. Use a busca ou explore as categorias abaixo!</p>
@@ -495,7 +500,7 @@
 
             <!-- Search Box -->
             <div class="search-box">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon"></span>
                 <input type="text" class="search-input" placeholder="Busque por uma pergunta ou palavra-chave..." id="searchInput">
             </div>
 
@@ -504,13 +509,12 @@
             <!-- Categoria: Sobre a Benetrip -->
             <div class="faq-category">
                 <div class="category-title">
-                    <span>🌟</span>
                     Sobre a Benetrip
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">❓</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">O que é a Benetrip?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -521,7 +525,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🐶</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">Quem é a Tripinha?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -532,7 +536,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">💰</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Benetrip é gratuita?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -545,13 +549,12 @@
             <!-- Categoria: Como Funciona -->
             <div class="faq-category">
                 <div class="category-title">
-                    <span>⚙️</span>
                     Como Funciona
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">📍</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">Como a Tripinha escolhe os destinos?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -562,7 +565,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🗺️</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Tripinha também cria o roteiro?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -573,7 +576,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🧠</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Tripinha aprende com o que respondi?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -584,7 +587,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">💬</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">Posso mudar minhas respostas depois?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -597,13 +600,12 @@
             <!-- Categoria: Vendas e Reservas -->
             <div class="faq-category">
                 <div class="category-title">
-                    <span>✈️</span>
                     Vendas e Reservas
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">✈️</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Benetrip vende passagens ou hospedagens?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -614,7 +616,18 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🎯</span>
+                        <span class="faq-icon"></span>
+                        <span class="faq-question-text">De onde vêm os preços? Eles podem mudar?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Os preços vêm de buscas reais de voos de ida e volta, feitas e gravadas todos os dias. Nada de preço inventado: a hora da coleta aparece junto dos resultados. Como as companhias aéreas mudam as tarifas o tempo todo, o valor pode mudar até a conclusão da reserva. Confira sempre o preço final no Google Flights ou no site do parceiro antes de comprar.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Tripinha considera o valor total da viagem?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -627,13 +640,12 @@
             <!-- Categoria: Tipos de Viagem -->
             <div class="faq-category">
                 <div class="category-title">
-                    <span>🧳</span>
                     Tipos de Viagem
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">👨‍👩‍👧‍👦</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">Posso planejar uma viagem com crianças?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -644,7 +656,7 @@
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🌎</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Tripinha só sugere viagens no Brasil?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -657,24 +669,23 @@
             <!-- Categoria: Tecnologia e Segurança -->
             <div class="faq-category">
                 <div class="category-title">
-                    <span>🔒</span>
                     Tecnologia e Segurança
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">📲</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">A Benetrip tem aplicativo ou é só no navegador?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
                     <div class="faq-answer">
-                        <p>Por enquanto, a Benetrip funciona direto pelo navegador, sem precisar instalar nada. Mas a versão em app já está no radar da Tripinha! 💡📱</p>
+                        <p>Por enquanto, a Benetrip funciona direto pelo navegador, sem precisar instalar nada. Mas a versão em app já está no radar da Tripinha!</p>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
-                        <span class="faq-icon">🔐</span>
+                        <span class="faq-icon"></span>
                         <span class="faq-question-text">Meus dados estão protegidos?</span>
                         <span class="faq-toggle">▼</span>
                     </div>
@@ -688,7 +699,6 @@
             <div class="contact-section">
                 <div class="contact-content">
                     <h3>
-                        <span>📧</span>
                         Ainda tem dúvidas?
                     </h3>
                     <p>Entre em contato conosco! A Tripinha (e a equipe por trás dela) está sempre pronta pra ajudar!</p>
@@ -816,7 +826,7 @@
         });
 
         // Easter egg: Tripinha bounce no header
-        document.querySelector('.mascot-header').addEventListener('click', function() {
+        document.querySelector('.mascot-header')?.addEventListener('click', function() {
             this.style.animation = 'none';
             this.style.transform = 'scale(1.2) rotate(10deg)';
             
@@ -862,5 +872,9 @@
             }, 1000);
         });
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/benetrip-auth.js"></script>
+    <script src="assets/js/benetrip-login-modal.js"></script>
+    <script src="assets/js/benetrip-header.js"></script>
 </body>
 </html>

@@ -1,7 +1,15 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.2 - ESCOPO NACIONAL + FIX GEO
+ * Versão GOOGLE FLIGHTS v4.5.4 - ESCOPO NACIONAL + FIX GEO
  * 
+ * v4.5.4: formulário abre com a origem provável (?origem= vindo da home ou
+ *         cidade do IP, via /api/sugestao-origem, sem API paga) e com as datas
+ *         do próximo feriado (mesmo calendário do Escapadas). Só preenche campo
+ *         vazio e tudo continua editável.
+ *
+ * v4.5.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha);
+ *         moeda em real por padrão, outras moedas atrás do link "Trocar moeda".
+ *
  * v4.5.2:
  * - Suporte a escopo "nacional" no frontend (3 opções: tanto faz / nacional / internacional)
  * - gerarResumoCriterios() e mostrarSemResultados() atualizados para 3 escopos
@@ -80,9 +88,9 @@ const BenetripDiscovery = {
         console.error('[Benetrip ERROR]', ...args);
     },
     init() {
-        this.log('🐕 Benetrip Discovery v4.5.2 (Escopo Nacional) inicializando...');
+        this.log('🐕 Benetrip Discovery v4.5.4 inicializando...');
         
-        this.carregarCidades();
+        const cidadesProntas = this.carregarCidades();
         this.setupFormEvents();
         this.setupAutocomplete();
         this.setupCalendar();
@@ -93,6 +101,7 @@ const BenetripDiscovery = {
         this.setupCurrencyInput();
         this.setupObservacoesCounter();
         this.setupHistoryNavigation();
+        cidadesProntas.finally(() => this.preencherSugestao());
 
         if (typeof BenetripAnalytics !== 'undefined') BenetripAnalytics.toolViewed('descobrir-destinos');
 
@@ -282,6 +291,24 @@ const BenetripDiscovery = {
         }
         return null;
     },
+    // v4.5.4: item do JSON de cidades -> objeto de origem usado no formulário
+    paraOpcaoDeOrigem(cidade) {
+        return {
+            code: cidade.iata,
+            displayCode: cidade.iata_city_code || cidade.iata,
+            name: cidade.cidade,
+            state: cidade.sigla_estado,
+            country: cidade.pais,
+            countryCode: cidade.codigo_pais,
+            airport: cidade.aeroporto || null,
+            isCityCode: cidade.is_city_code || false,
+            aeroportosIncluidos: cidade.aeroportos_incluidos || null,
+            // v4.5: Dados geo do JSON para enviar ao backend
+            kgmid_pais: cidade.kgmid_pais || null,
+            continente: cidade.continente || null,
+            kgmid_continente: cidade.kgmid_continente || null
+        };
+    },
     // ================================================================
     // v4.5: buscarCidades inclui dados geo do JSON
     // ================================================================
@@ -300,21 +327,7 @@ const BenetripDiscovery = {
                 return nomeNorm.includes(termoNorm) || iataNorm.includes(termoNorm) || aeroNorm.includes(termoNorm);
             })
             .slice(0, 10)
-            .map(cidade => ({
-                code: cidade.iata,
-                displayCode: cidade.iata_city_code || cidade.iata,
-                name: cidade.cidade,
-                state: cidade.sigla_estado,
-                country: cidade.pais,
-                countryCode: cidade.codigo_pais,
-                airport: cidade.aeroporto || null,
-                isCityCode: cidade.is_city_code || false,
-                aeroportosIncluidos: cidade.aeroportos_incluidos || null,
-                // v4.5: Dados geo do JSON para enviar ao backend
-                kgmid_pais: cidade.kgmid_pais || null,
-                continente: cidade.continente || null,
-                kgmid_continente: cidade.kgmid_continente || null
-            }));
+            .map(cidade => this.paraOpcaoDeOrigem(cidade));
         
         // v4.4: Ordenar para que cidades agrupadas apareçam PRIMEIRO
         resultados.sort((a, b) => {
@@ -405,6 +418,57 @@ const BenetripDiscovery = {
         
         this.log('📍 Origem:', cidade.name, `| code: ${cidade.code} | display: ${codeDisplay} | agrupada: ${cidade.isCityCode} | geo: ${cidade.continente || '?'} | pais: ${cidade.country || '?'}`);
     },
+    // ================================================================
+    // v4.5.4: origem provável + datas do próximo feriado
+    // Fonte: /api/sugestao-origem (header de cidade do IP ou ?origem= da
+    // home; feriado do calendário do Escapadas). Nada é inventado: sem
+    // origem reconhecida o campo fica vazio, como antes. Só preenche o que
+    // a pessoa ainda não tocou.
+    // ================================================================
+    async preencherSugestao() {
+        const pedida = new URLSearchParams(window.location.search).get('origem') || '';
+        const query = /^[A-Za-z]{3}$/.test(pedida) ? `?origem=${encodeURIComponent(pedida.toUpperCase())}` : '';
+        let sugestao;
+        try {
+            const resp = await fetch(`/api/sugestao-origem${query}`);
+            if (!resp.ok) return;
+            sugestao = await resp.json();
+        } catch (e) {
+            return;
+        }
+
+        const inputOrigem = document.getElementById('origem');
+        if (sugestao.origem && inputOrigem && !this.state.origemSelecionada && !inputOrigem.value.trim()) {
+            const cidade = this.cidadeDaOrigemSugerida(sugestao.origem);
+            if (cidade) {
+                this.selecionarOrigem(this.paraOpcaoDeOrigem(cidade));
+                this.trocarDica(inputOrigem, `Deixei ${sugestao.origem.nome} preenchida. Se for sair de outro lugar, é só trocar.`);
+            }
+        }
+
+        const dataIda = document.getElementById('data-ida');
+        const f = sugestao.feriado;
+        if (f && this.calendario && dataIda && !dataIda.value) {
+            this.calendario.setDate([f.ida, f.volta], true);
+            const [ida, volta] = [f.ida, f.volta].map(iso => iso.split('-').reverse().slice(0, 2).join('/'));
+            this.trocarDica(document.getElementById('datas'), `Sugeri o feriado de ${f.nome}: ${ida} a ${volta}. Pode mudar à vontade.`);
+        }
+    },
+    cidadeDaOrigemSugerida(origem) {
+        if (!this.state.cidadesData || !origem) return null;
+        const nome = this.normalizarTexto(origem.nome);
+        const candidatas = this.state.cidadesData.filter(c =>
+            this.normalizarTexto(c.cidade) === nome &&
+            c.sigla_estado === origem.estado &&
+            (c.iata === origem.codigo || (c.aeroportos_incluidos || []).includes(origem.codigo))
+        );
+        // Cidade com vários aeroportos: a opção "todos os aeroportos" primeiro
+        return candidatas.find(c => c.is_city_code) || candidatas[0] || null;
+    },
+    trocarDica(campo, texto) {
+        const dica = campo?.closest('.form-group')?.querySelector('.hint');
+        if (dica) dica.textContent = texto;
+    },
     setupCalendar() {
         const input = document.getElementById('datas');
         const dataIda = document.getElementById('data-ida');
@@ -413,7 +477,7 @@ const BenetripDiscovery = {
         const amanha = new Date();
         amanha.setDate(amanha.getDate() + 1);
         
-        flatpickr(input, {
+        this.calendario = flatpickr(input, {
             mode: 'range',
             minDate: amanha,
             dateFormat: 'Y-m-d',
@@ -549,9 +613,24 @@ const BenetripDiscovery = {
         const currencySymbol = document.querySelector('.currency-symbol');
         
         if (moedaInput && currencySymbol) {
+            const resumo = document.getElementById('moeda-resumo-texto');
+            const nomes = { 'BRL': 'Valores em reais (R$).', 'USD': 'Valores em dólares (US$).', 'EUR': 'Valores em euros (€).' };
             moedaInput.addEventListener('change', () => {
-                const simbolos = { 'BRL': 'R$', 'USD': '$', 'EUR': '€' };
-                currencySymbol.textContent = simbolos[moedaInput.value] || 'R$';
+                // símbolo curto dentro do campo (o espaço reservado cabe só 2 caracteres)
+                currencySymbol.textContent = { 'BRL': 'R$', 'USD': '$', 'EUR': '€' }[moedaInput.value] || 'R$';
+                if (resumo) resumo.textContent = nomes[moedaInput.value] || nomes.BRL;
+            });
+        }
+
+        // Real é o padrão; as outras moedas aparecem só pelo link "Trocar moeda"
+        const btnTrocar = document.getElementById('btn-trocar-moeda');
+        const grupoMoeda = document.getElementById('moeda-group');
+        if (btnTrocar && grupoMoeda) {
+            btnTrocar.addEventListener('click', () => {
+                const abrir = grupoMoeda.hidden;
+                grupoMoeda.hidden = !abrir;
+                btnTrocar.setAttribute('aria-expanded', String(abrir));
+                if (abrir) grupoMoeda.querySelector('.btn-option.active, .btn-option')?.focus();
             });
         }
         
@@ -616,7 +695,7 @@ const BenetripDiscovery = {
             container.insertBefore(painel, container.firstChild);
         }
         painel.innerHTML = `
-            <div class="aviso-escopo-titulo">🐕 A Tripinha percebeu uma coisa</div>
+            <div class="aviso-escopo-titulo">A Tripinha percebeu uma coisa</div>
             <p class="aviso-escopo-msg">${explicacao}</p>
             <p class="aviso-escopo-dica">O filtro de destinos manda na busca: se ele continuar assim, a Tripinha não vai nem procurar por lá, e suas dicas não conseguem mudar isso.</p>
             <div class="aviso-escopo-acoes">
@@ -1214,10 +1293,10 @@ const BenetripDiscovery = {
             container.insertBefore(painel, container.firstChild);
         }
         painel.innerHTML = `
-            <div class="erro-busca-titulo">😕 A busca não completou</div>
+            <div class="erro-busca-titulo">A busca não completou</div>
             <p class="erro-busca-msg">${mensagem || 'Não conseguimos falar com o buscador de preços agora.'}</p>
             <p class="erro-busca-dica">Seus dados continuam preenchidos abaixo. Você pode tentar de novo.</p>
-            <button type="button" class="btn-tentar-novamente" onclick="BenetripDiscovery.tentarNovamente()">🔄 Tentar novamente</button>
+            <button type="button" class="btn-tentar-novamente" onclick="BenetripDiscovery.tentarNovamente()">Tentar novamente</button>
         `;
         painel.style.display = 'block';
         painel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1795,7 +1874,7 @@ const BenetripDiscovery = {
         }).join('');
         return `
             <div class="alternativas-section acima-orcamento-section">
-                <h3>💸 Opções um pouco acima do seu orçamento</h3>
+                <h3>Opções um pouco acima do seu orçamento</h3>
                 <p class="acima-orcamento-aviso">Nenhuma dessas cabe no valor que você definiu. Estão aqui só como referência, com a diferença indicada.</p>
                 <div class="alternativas-grid">${cards}</div>
             </div>`;
@@ -1813,7 +1892,7 @@ const BenetripDiscovery = {
             <div class="sem-resultados">
                 <img src="assets/images/tripinha/avatar-triste.png" alt="Tripinha triste" class="tripinha-triste" 
                      onerror="this.style.display='none'">
-                <h2>😕 Puxa, não encontrei destinos...</h2>
+                <h2>Puxa, não encontrei destinos...</h2>
                 <p class="sem-resultados-msg">
                     A Tripinha procurou por todo canto, mas não encontrou passagens 
                     ${isInternacional ? '<strong>internacionais</strong>' : isNacional ? '<strong>nacionais</strong>' : ''} 
@@ -1821,7 +1900,7 @@ const BenetripDiscovery = {
                     <strong>${simbolo} ${orcamento?.toLocaleString('pt-BR') || '?'}</strong> para essas datas.
                 </p>
                 <div class="sem-resultados-dicas">
-                    <h3>🐕 Dicas da Tripinha:</h3>
+                    <h3>Dicas da Tripinha:</h3>
                     <div class="dica">💰 <strong>Aumente o orçamento:</strong> às vezes um pouco mais já abre muitas opções!</div>
                     <div class="dica">📅 <strong>Tente outras datas:</strong> viajar em dias de semana costuma sair mais barato.</div>
                     ${isInternacional ? '<div class="dica">🗺️ <strong>Inclua destinos nacionais:</strong> selecione "Tanto faz" para ver mais opções!</div>' : ''}
@@ -1830,7 +1909,7 @@ const BenetripDiscovery = {
                     <div class="dica">🌍 <strong>Experimente outros estilos:</strong> pode revelar destinos menos óbvios!</div>
                 </div>
                 <button class="btn-submit btn-tentar-novamente" onclick="BenetripDiscovery.voltarAoFormulario()">
-                    ✏️ Ajustar Busca
+                    Ajustar Busca
                 </button>
             </div>
             ${this.gerarSecaoAcimaOrcamento(acimaOrcamento)}
@@ -1934,7 +2013,7 @@ const BenetripDiscovery = {
         if (destinos.alternativas && destinos.alternativas.length > 0) {
             alternativasHtml = `
                 <div class="alternativas-section">
-                    <h3>📋 Outras Opções</h3>
+                    <h3>Outras Opções</h3>
                     <div class="alternativas-grid">
                         ${destinos.alternativas.map(d => `
                             <div class="destino-card">
@@ -2032,7 +2111,7 @@ const BenetripDiscovery = {
                         : 'Quer explorar outras opções? Ajuste seus critérios e descubra mais!'}
                 </p>
                 <button class="btn-buscar-novamente" onclick="BenetripDiscovery.voltarAoFormulario()">
-                    ✏️ Ajustar Busca e Descobrir Mais
+                    Ajustar Busca e Descobrir Mais
                 </button>
             </div>
         `;

@@ -1,4 +1,7 @@
-// api/cron/update-discovery.js - BENETRIP DISCOVERY CRON v2.0
+// api/cron/update-discovery.js - BENETRIP DISCOVERY CRON v2.1
+// v2.1: estilos dos destinos nacionais vêm do mapa fixo (_lib/destination-styles.js);
+//       o LLM só classifica quem está fora do mapa. Insight e escolha da Tripinha
+//       deixam de ser gerados aqui: a página monta o texto do dado bruto.
 // Roda automaticamente via Vercel Cron (7x ao dia, a cada ~3h)
 // Busca destinos baratos para 100 cidades brasileiras usando lotes rotativos
 // e salva snapshots no Supabase para consulta rápida + histórico
@@ -20,8 +23,7 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { gerarConteudoTripinha } from '../_lib/tripinha-shared.js';
-import { fetchSnapshots, calcularVariacoesHistorico } from '../_lib/discovery-shared.js';
+import { estilosConhecidos } from '../_lib/destination-styles.js';
 
 export const maxDuration = 300; // 5 minutos
 
@@ -322,7 +324,11 @@ function calcularDuracaoIdeal(destino, origemPais) {
 // FORMATAR DESTINO PARA O SNAPSHOT
 // ============================================================
 function formatarDestino(destino, posicao, origemPais, estilosOverride) {
-    const estilos = estilosOverride || classificarEstiloKeywords(destino);
+    const isInternacionalDestino = (destino.country || '').toLowerCase() !== origemPais;
+    // Mapa fixo primeiro (destinos nacionais conhecidos), depois palavras-chave
+    const estilos = estilosConhecidos({ nome: destino.name, pais: destino.country, internacional: isInternacionalDestino })
+        || estilosOverride
+        || classificarEstiloKeywords(destino);
     const duracao = calcularDuracaoIdeal(destino, origemPais);
     const preco = destino.flight?.price || 0;
     const isInternacional = (destino.country || '').toLowerCase() !== origemPais;
@@ -391,16 +397,23 @@ async function processarOrigem(origem) {
         // Primeiro formata com keywords (fallback)
         let topDestinos = selecionados.map((d, i) => formatarDestino(d, i + 1, 'brasil'));
 
-        // Tenta classificar via Cerebras (batch) — muito mais preciso
+        // Cerebras (batch) só para destinos FORA do mapa fixo, quase sempre
+        // internacionais. Os nacionais conhecidos já vieram do mapa e não são
+        // reclassificados: o LLM marcava Sinop e Uberlândia como "praia".
         try {
-            const classificacoesIA = await classificarEstilosIA(topDestinos);
+            const indicesForaDoMapa = topDestinos
+                .map((d, i) => (estilosConhecidos(d) ? -1 : i))
+                .filter((i) => i >= 0);
+            const paraClassificar = indicesForaDoMapa.map((i) => topDestinos[i]);
+            const classificacoesIA = paraClassificar.length > 0 ? await classificarEstilosIA(paraClassificar) : null;
             if (classificacoesIA) {
                 const estilosValidos = ['praia', 'natureza', 'cidade', 'romantico', 'aventura', 'familia'];
-                topDestinos = topDestinos.map((d, i) => {
-                    const estilosIA = (classificacoesIA[i] || []).filter(e => estilosValidos.includes(e));
-                    return { ...d, estilos: estilosIA.length > 0 ? estilosIA : d.estilos };
+                topDestinos = topDestinos.slice();
+                indicesForaDoMapa.forEach((idx, j) => {
+                    const estilosIA = (classificacoesIA[j] || []).filter(e => estilosValidos.includes(e));
+                    if (estilosIA.length > 0) topDestinos[idx] = { ...topDestinos[idx], estilos: estilosIA };
                 });
-                console.log(`🧠 [${origem.codigo}] Estilos classificados via Cerebras`);
+                console.log(`🧠 [${origem.codigo}] ${paraClassificar.length} destinos fora do mapa classificados via Cerebras`);
             }
         } catch (iaErr) {
             console.warn(`⚠️ [${origem.codigo}] Cerebras classificação falhou, usando keywords:`, iaErr.message);
@@ -413,25 +426,6 @@ async function processarOrigem(origem) {
 
         const hoje = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
 
-        // Pré-gerar insight + escolha da Tripinha (1x por cidade/dia, custo ~zero
-        // vs. gerar por visitante; frase entra no HTML SSR sem latência).
-        // A variação vs. histórico é calculada só para dar contexto de quedas à IA.
-        let insight = null;
-        let tripinhaPick = null;
-        try {
-            const snapshotsAnteriores = (await fetchSnapshots(origem.codigo, 'destinos-baratos', 8))
-                .filter(s => s.data !== hoje);
-            const destinosComVariacao = calcularVariacoesHistorico(topDestinos, snapshotsAnteriores);
-            // dataSnapshot entra na avaliação de evidência: linguagem de
-            // oportunidade exige dado recente, não só queda de preço
-            const conteudo = await gerarConteudoTripinha(origem.nome, destinosComVariacao, { incluirEscolha: true, dataSnapshot: hoje });
-            insight = conteudo.insight || null;
-            tripinhaPick = conteudo.escolha || null;
-            console.log(`🐶 [${origem.codigo}] Insight: "${insight}" | Escolha: ${tripinhaPick?.nome || '-'} (${conteudo.modelo})`);
-        } catch (tripErr) {
-            console.warn(`⚠️ [${origem.codigo}] Falha ao gerar conteúdo da Tripinha (snapshot segue sem):`, tripErr.message);
-        }
-
         return {
             data: hoje,
             origem: origem.codigo,
@@ -440,8 +434,6 @@ async function processarOrigem(origem) {
             destinos: topDestinos,
             total_destinos: topDestinos.length,
             moeda: 'BRL',
-            insight,
-            tripinha_pick: tripinhaPick,
         };
     } catch (error) {
         console.error(`❌ [${origem.codigo}] Erro:`, error.message);
@@ -532,7 +524,7 @@ export default async function handler(req, res) {
     const totalTime = Date.now() - startTime;
 
     console.log(`\n${'='.repeat(60)}`);
-    console.log(`✅ DISCOVERY CRON v2.0 - Lote ${loteIndex + 1}/${totalLotes} completo em ${totalTime}ms`);
+    console.log(`✅ DISCOVERY CRON v2.1 - Lote ${loteIndex + 1}/${totalLotes} completo em ${totalTime}ms`);
     console.log(`   Sucesso: ${resultados.sucesso} | Falha: ${resultados.falha}`);
     console.log(`${'='.repeat(60)}\n`);
 

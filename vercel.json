@@ -99,15 +99,26 @@
     "api/sitemap.js": {
       "memory": 1024,
       "maxDuration": 15
+    },
+    "api/home-page.js": {
+      "memory": 1024,
+      "maxDuration": 15,
+      "includeFiles": "public/assets/css/home-page.css"
+    },
+    "api/sugestao-origem.js": {
+      "memory": 256,
+      "maxDuration": 10
     }
   },
   "redirects": [
     { "source": "/multidatas", "destination": "/comparar-voos", "statusCode": 308 },
     { "source": "/multidatas.html", "destination": "/comparar-voos", "statusCode": 308 },
     { "source": "/create-itinerary", "destination": "/roteiro-viagem", "statusCode": 308 },
-    { "source": "/create-itinerary.html", "destination": "/roteiro-viagem", "statusCode": 308 }
+    { "source": "/create-itinerary.html", "destination": "/roteiro-viagem", "statusCode": 308 },
+    { "source": "/index.html", "destination": "/", "statusCode": 308 }
   ],
   "rewrites": [
+    { "source": "/", "destination": "/api/home-page" },
     { "source": "/destinos-baratos", "destination": "/api/destinos-baratos-page" },
     { "source": "/destinos-baratos/:cidade", "destination": "/api/destinos-baratos-page?cidade=:cidade" },
     { "source": "/escapadas", "destination": "/api/escapadas-page" },

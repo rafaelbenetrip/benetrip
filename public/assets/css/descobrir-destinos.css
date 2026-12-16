@@ -1,7 +1,9 @@
 /* ========================================
    DESCOBRIR DESTINOS - BENETRIP
    Cores: Laranja #E87722, Azul #00A3E0
-   v3.0 - Família detalhada + Multi-select
+   v3.1 - Família detalhada + Multi-select
+   v3.1: moeda em real por padrão; a escolha de outra moeda virou o link
+         discreto "Trocar moeda" logo abaixo do orçamento.
    ======================================== */
 
 :root {
@@ -1778,4 +1780,31 @@ body {
 .destino-card .destino-cia {
     color: #666;
     opacity: 1;
+}
+
+/* ===== Moeda (v3.1): resumo + link "Trocar moeda" abaixo do orçamento =====
+   Texto cinza escuro e sublinhado laranja: o laranja e o azul da marca não
+   passam em contraste como cor de texto sobre branco. */
+.moeda-resumo {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #21272A;
+}
+.link-trocar-moeda {
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    margin-left: 4px;
+    font: inherit;
+    font-weight: 600;
+    color: #21272A;
+    text-decoration: underline;
+    text-decoration-color: #E87722;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.link-trocar-moeda:focus-visible {
+    outline: 2px solid #00A3E0;
+    outline-offset: 2px;
 }

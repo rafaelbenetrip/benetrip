@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- privacidade.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado e topo padrão com a Tripinha em medalhão no lugar do
+           cabeçalho próprio com botão de voltar; sem emoji em títulos;
+           fontes da marca (Poppins e Montserrat) carregadas. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -375,20 +379,23 @@
         }
     </style>
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <button class="back-button" onclick="window.location.href='https://www.benetrip.com.br'">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2z"/>
-                </svg>
-            </button>
+<body class="bt-institucional">
+    <div id="benetrip-header-root"></div>
+
+    <section class="bt-topo">
+        <div class="hero-content">
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="bt-topo-tripinha" width="104" height="104">
             <h1>Política de Privacidade</h1>
-            <p class="subtitle">Transparência e proteção dos seus dados</p>
-            <div class="mascot">🐾</div>
+            <p>Transparência e proteção dos seus dados</p>
         </div>
+    </section>
+
+    <div class="container">
 
         <!-- Content -->
         <div class="content">
@@ -397,27 +404,25 @@
             </div>
 
             <div class="intro">
-                <p>Na Benetrip, a sua privacidade é levada a sério. Criamos esta política para explicar, de forma simples e transparente, como coletamos, usamos e protegemos seus dados durante o uso do nosso site e do nosso chatbot com a Tripinha 🐾.</p>
+                <p>Na Benetrip, a sua privacidade é levada a sério. Criamos esta política para explicar, de forma simples e transparente, como coletamos, usamos e protegemos seus dados durante o uso do nosso site e do nosso chatbot com a Tripinha .</p>
             </div>
 
             <div class="section">
                 <h2>
-                    <span>📋</span>
                     1. Quais dados coletamos?
                 </h2>
                 <p>Coletamos apenas os dados necessários para te ajudar a planejar a melhor viagem possível:</p>
                 <ul>
-                    <li>✈️ <strong>Cidade de partida</strong></li>
-                    <li>📅 <strong>Datas da viagem</strong></li>
-                    <li>💰 <strong>Orçamento por pessoa</strong></li>
-                    <li>🧳 <strong>Preferências de destino</strong> (praia, cidade, natureza, etc)</li>
-                    <li>💻 <strong>Informações técnicas</strong> como IP, navegador e tempo de acesso (para fins analíticos)</li>
+                    <li><strong>Cidade de partida</strong></li>
+                    <li><strong>Datas da viagem</strong></li>
+                    <li><strong>Orçamento por pessoa</strong></li>
+                    <li><strong>Preferências de destino</strong> (praia, cidade, natureza, etc)</li>
+                    <li><strong>Informações técnicas</strong> como IP, navegador e tempo de acesso (para fins analíticos)</li>
                 </ul>
             </div>
 
             <div class="section">
                 <h2>
-                    <span>🎯</span>
                     2. Como usamos esses dados?
                 </h2>
                 <p>Seus dados são usados para:</p>
@@ -429,7 +434,6 @@
                 
                 <div class="highlight-box important">
                     <div class="title">
-                        <span>🛡️</span>
                         Importante
                     </div>
                     <p><strong>Não vendemos seus dados. Jamais.</strong></p>
@@ -438,7 +442,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🤝</span>
                     3. Com quem compartilhamos seus dados?
                 </h2>
                 <p>Podemos compartilhar dados com serviços de terceiros <strong>somente quando necessário</strong> para funcionamento da plataforma, como:</p>
@@ -453,7 +456,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🤖</span>
                     3.1. Uso de inteligência artificial
                 </h2>
                 <p>Algumas ferramentas da Benetrip usam <strong>provedores externos de inteligência artificial</strong> para organizar as recomendações de destino e montar roteiros. Isso significa que parte do que você informa é enviada para processamento fora da Benetrip.</p>
@@ -481,7 +483,6 @@
 
                 <div class="highlight-box">
                     <div class="title">
-                        <span>⚠️</span>
                         Não escreva informações sensíveis no campo livre
                     </div>
                     <p>O campo de observações vai para um provedor externo de inteligência artificial. Não inclua documentos, dados de saúde, dados financeiros, senhas ou informações de outras pessoas. Escreva apenas o que for necessário para a viagem.</p>
@@ -492,26 +493,25 @@
 
             <div class="section">
                 <h2>
-                    <span>⚖️</span>
                     4. Seus direitos
                 </h2>
                 <p>Você pode, a qualquer momento:</p>
                 
                 <div class="rights-grid">
                     <div class="right-item">
-                        <span class="icon">👁️</span>
+                        <span class="icon"></span>
                         <strong>Ver</strong> quais dados temos sobre você
                     </div>
                     <div class="right-item">
-                        <span class="icon">✏️</span>
+                        <span class="icon"></span>
                         <strong>Corrigir</strong> informações incorretas
                     </div>
                     <div class="right-item">
-                        <span class="icon">🗑️</span>
+                        <span class="icon"></span>
                         <strong>Solicitar exclusão</strong> de seus dados
                     </div>
                     <div class="right-item">
-                        <span class="icon">🚫</span>
+                        <span class="icon"></span>
                         <strong>Retirar o consentimento</strong> para uso
                     </div>
                 </div>
@@ -519,13 +519,11 @@
 
             <div class="section">
                 <h2>
-                    <span>🍪</span>
                     5. Cookies
                 </h2>
                 <p>Utilizamos cookies para melhorar sua experiência. Você pode configurar ou desativar os cookies nas configurações do seu navegador.</p>
                 <div class="highlight-box">
                     <div class="title">
-                        <span>📖</span>
                         Saiba mais
                     </div>
                     <p>Consulte nossa <a href="/cookies" style="color: #E87722; text-decoration: none; font-weight: bold;">Política de Cookies</a> para informações detalhadas.</p>
@@ -534,7 +532,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🔒</span>
                     6. Segurança
                 </h2>
                 <p>Adotamos medidas técnicas e organizacionais para proteger seus dados contra acessos não autorizados, perda ou vazamento.</p>
@@ -542,7 +539,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🔄</span>
                     7. Atualizações nesta política
                 </h2>
                 <p>Podemos atualizar esta Política de Privacidade periodicamente. Recomendamos que você consulte esta página com frequência.</p>
@@ -550,12 +546,11 @@
 
             <div class="contact-section">
                 <h3>
-                    <span>❓</span>
                     8. Dúvidas?
                 </h3>
                 <p>Fale com a gente em:</p>
                 <a href="mailto:contato@benetrip.com.br">contato@benetrip.com.br</a>
-                <p style="margin-top: 12px; font-size: 14px;">A Tripinha está sempre pronta pra ajudar! 🐶💼</p>
+                <p style="margin-top: 12px; font-size: 14px;">A Tripinha está sempre pronta pra ajudar!</p>
             </div>
         </div>
 
@@ -636,5 +631,9 @@
         window.addEventListener('load', checkFooterOverlap);
         window.addEventListener('resize', checkFooterOverlap);
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/benetrip-auth.js"></script>
+    <script src="assets/js/benetrip-login-modal.js"></script>
+    <script src="assets/js/benetrip-header.js"></script>
 </body>
 </html>

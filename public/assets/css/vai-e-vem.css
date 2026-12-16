@@ -1,5 +1,8 @@
 /* ========================================
-   BENETRIP VAI E VEM v1.0
+   BENETRIP VAI E VEM v1.1
+   v1.1: botão "Farejar Minha Rota" sai do modo fixo enquanto uma linha de chips
+         (dias, meses, moeda) passa pelo rodapé da tela (antes cobria os chips);
+         chips de persona com texto escuro sobre branco (contraste no topo laranja).
    Complementa voos-baratos.css (variáveis e
    componentes base vêm de lá).
    ======================================== */
@@ -38,9 +41,9 @@
 }
 
 .persona-chip {
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    color: var(--white);
+    background: #FFFFFF;
+    border: 1px solid #FFFFFF;
+    color: #21272A;
     padding: 6px 14px;
     border-radius: 999px;
     font-size: 13px;
@@ -451,6 +454,12 @@
         bottom: 12px;
         z-index: 20;
         box-shadow: 0 6px 20px rgba(232, 119, 34, 0.45);
+    }
+    /* vai-e-vem.js liga esta classe enquanto uma linha de dias está no
+       rodapé da tela: o botão volta ao lugar natural e não cobre os chips */
+    .form-section .btn-submit.cta-solto {
+        position: static;
+        box-shadow: none;
     }
 }
 

@@ -1,6 +1,8 @@
 /**
  * BENETRIP - ROTEIRO DE VIAGEM
- * v2.1 - Calendário encadeado + cidades repetidas + timeout awareness
+ * v2.2 - Calendário encadeado + cidades repetidas + timeout awareness
+ * 
+ * Changelog v2.2: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  * 
  * Changelog v2.1:
  * - FIX: Calendário de destino N+1 inicia a partir da data de saída do destino N
@@ -160,22 +162,22 @@ const BenetripRoteiro = {
             </div>
             <div class="destino-card-body">
                 <div class="form-group" style="margin-bottom:16px;">
-                    <label for="destino-${index}">📍 Cidade e país</label>
+                    <label for="destino-${index}">Cidade e país</label>
                     <input type="text" id="destino-${index}" class="text-input" placeholder="Ex: Roma, Itália" required autocomplete="off">
                 </div>
                 <div class="form-group" style="margin-bottom:16px;">
-                    <label for="datas-roteiro-${index}">📅 Datas neste destino</label>
+                    <label for="datas-roteiro-${index}">Datas neste destino</label>
                     <input type="text" id="datas-roteiro-${index}" class="text-input" placeholder="Clique para selecionar" readonly required>
                     <input type="hidden" id="data-chegada-${index}">
                     <input type="hidden" id="data-saida-${index}">
                 </div>
                 <div class="time-row">
                     <div class="time-field">
-                        <label for="horario-chegada-${index}">🛬 Chegada</label>
+                        <label for="horario-chegada-${index}">Chegada</label>
                         <input type="time" id="horario-chegada-${index}" class="time-input" value="14:00">
                     </div>
                     <div class="time-field">
-                        <label for="horario-partida-${index}">🛫 Partida</label>
+                        <label for="horario-partida-${index}">Partida</label>
                         <input type="time" id="horario-partida-${index}" class="time-input" value="18:00">
                     </div>
                 </div>
@@ -772,7 +774,7 @@ const BenetripRoteiro = {
                 Novo roteiro
             </button>
             <div class="roteiro-header">
-                <h1>🗺️ ${isMulti ? 'Roteiro Multi-Destino' : `Roteiro para ${destino}`}</h1>
+                <h1>${isMulti ? 'Roteiro Multi-Destino' : `Roteiro para ${destino}`}</h1>
                 ${rotaVisual}
                 <div class="subtitulo">${idaBR} → ${voltaBR} · ${roteiro._numDias || roteiro.dias?.length || '?'} dias${roteiro._model && roteiro._model !== 'fallback' ? ' · Curadoria da Tripinha 🐶' : ''}</div>
                 ${obsBadge}
@@ -781,19 +783,19 @@ const BenetripRoteiro = {
             ${roteiro.resumo_viagem ? `<div class="roteiro-resumo"><div class="roteiro-resumo-titulo"><span>🐕</span><span>Recado da Tripinha</span></div><div class="roteiro-resumo-texto">${roteiro.resumo_viagem}</div></div>` : ''}
             ${(roteiro.dias || []).map(renderDia).join('')}
             <div class="compartilhar-section">
-                <h3>📤 Compartilhe seu roteiro!</h3>
+                <h3>Compartilhe seu roteiro!</h3>
                 <p>Envie para quem vai viajar com você</p>
                 <div class="compartilhar-btns">
                     <button class="btn-compartilhar btn-whatsapp" onclick="BenetripRoteiro.compartilharWhatsApp()">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                         WhatsApp
                     </button>
-                    <button class="btn-compartilhar btn-copiar" onclick="BenetripRoteiro.copiarRoteiro()">📋 Copiar texto</button>
+                    <button class="btn-compartilhar btn-copiar" onclick="BenetripRoteiro.copiarRoteiro()">Copiar texto</button>
                 </div>
             </div>
             <div class="compartilhar-section" style="margin-top:16px;">
                 <p>Quer ajustar? Mude preferências e gere um novo!</p>
-                <button class="btn-ajustar" onclick="BenetripRoteiro.voltarAoFormulario()">✏️ Ajustar e Gerar Novo Roteiro</button>
+                <button class="btn-ajustar" onclick="BenetripRoteiro.voltarAoFormulario()">Ajustar e Gerar Novo Roteiro</button>
             </div>`;
 
         document.getElementById('loading-container').style.display = 'none';

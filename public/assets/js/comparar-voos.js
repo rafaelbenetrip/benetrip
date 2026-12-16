@@ -1,5 +1,6 @@
 /**
- * BENETRIP — COMPARAR VOOS v2.2
+ * BENETRIP — COMPARAR VOOS v2.3
+ * v2.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  * v2.2: Suporte a aeroportos agrupados (SAO, RIO, NYC, etc.) via kgmid
  *       Autocomplete com visual diferenciado para cidades agrupadas
  *       SearchAPI recebe kgmid para cidades agrupadas ou IATA para aeroportos individuais
@@ -918,7 +919,7 @@ const BenetripCompararVoos = {
                        style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:rgba(255,255,255,0.2);color:#fff;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:background .2s;"
                        onmouseover="this.style.background='rgba(255,255,255,0.35)'"
                        onmouseout="this.style.background='rgba(255,255,255,0.2)'">
-                        ✈️ Ver
+                        Ver
                     </a>
                 </div>`;
         }).join('');
@@ -1046,44 +1047,44 @@ const BenetripCompararVoos = {
 
         return `
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">🔄</span> Número de Paradas</div>
+                <div class="filter-section-title">Número de Paradas</div>
                 <div class="stops-options">${stopsHtml || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
             </div>
 
             ${compHtml ? `
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">✈️</span> Companhias Aéreas</div>
+                <div class="filter-section-title">Companhias Aéreas</div>
                 <div class="filter-checks">${compHtml}</div>
             </div>` : ''}
 
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">💰</span> Preço Máximo por Pessoa</div>
+                <div class="filter-section-title">Preço Máximo por Pessoa</div>
                 ${precoHtml}
             </div>
 
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">🛫</span> Horário de saída da ida</div>
+                <div class="filter-section-title">Horário de saída da ida</div>
                 <div class="time-blocks">${buildTimeHtml('ida') || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
             </div>
 
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">🛬</span> Horário de saída da volta</div>
+                <div class="filter-section-title">Horário de saída da volta</div>
                 <div class="time-blocks">${buildTimeHtml('volta') || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
             </div>
 
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">⏱️</span> Duração Máxima do Voo de Ida</div>
+                <div class="filter-section-title">Duração Máxima do Voo de Ida</div>
                 ${buildDurHtml('ida')}
             </div>
 
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">⏱️</span> Duração Máxima do Voo de Volta</div>
+                <div class="filter-section-title">Duração Máxima do Voo de Volta</div>
                 ${buildDurHtml('volta')}
             </div>
 
             ${hasAeroportos ? `
             <div class="filter-section">
-                <div class="filter-section-title"><span class="filter-section-title-icon">🏢</span> Aeroportos</div>
+                <div class="filter-section-title">Aeroportos</div>
                 ${aerSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Saída (ida)</p><div class="filter-checks">${aerSaidaHtml}</div></div>` : ''}
                 ${aerChegadaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Chegada (ida)</p><div class="filter-checks">${aerChegadaHtml}</div></div>` : ''}
                 ${aerRetSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Saída (volta)</p><div class="filter-checks">${aerRetSaidaHtml}</div></div>` : ''}
@@ -1198,7 +1199,7 @@ const BenetripCompararVoos = {
             </div>
 
             <div class="winner-card ${comparavel ? '' : 'winner-card-indicativo'} fade-in" style="animation-delay:.05s">
-                <div class="winner-badge">${comparavel ? '🏆 MELHOR COMBINAÇÃO' : '≈ TARIFA INICIAL ENCONTRADA'}</div>
+                <div class="winner-badge">${comparavel ? 'MELHOR COMBINAÇÃO' : '≈ TARIFA INICIAL ENCONTRADA'}</div>
                 <div class="winner-row">
                     <div>
                         <div class="winner-price">${s} ${precoPorPessoaCheapest.toLocaleString('pt-BR')}</div>
@@ -1224,7 +1225,7 @@ const BenetripCompararVoos = {
                 </div>
                 ${avisoVolta}
                 <a href="${this.buildGoogleFlightsUrl(orig, dest, stats.cheapestCombo.dataIda, stats.cheapestCombo.dataVolta, moeda, winnerCombo?.voos?.[0])}"
-                   target="_blank" rel="noopener" class="winner-cta">✈️ ${ctaLabel}</a>
+                   target="_blank" rel="noopener" class="winner-cta">${ctaLabel}</a>
             </div>
 
             ${comparavel ? `
@@ -1249,7 +1250,7 @@ const BenetripCompararVoos = {
             </div>
 
             <div class="matrix-section fade-in" style="animation-delay:.2s">
-                <h3 class="matrix-title">📊 Matriz de Preços</h3>
+                <h3 class="matrix-title">Matriz de Preços</h3>
                 <p class="matrix-subtitle">Valores por pessoa. Clique para ver os voos da combinação.</p>
                 ${this._renderMatrix(data, s, paxParaPreco)}
                 ${this._renderMatrixLegenda(data)}
@@ -1260,7 +1261,7 @@ const BenetripCompararVoos = {
             </div>
 
             <div class="share-section fade-in" style="animation-delay:.3s">
-                <h3 class="share-title">📤 Compartilhar</h3>
+                <h3 class="share-title">Compartilhar</h3>
                 <p class="share-subtitle">Envie para quem vai viajar com você!</p>
                 <div class="share-buttons">
                     <button class="btn-share btn-share-whatsapp" onclick="BenetripCompararVoos.shareWhatsApp()">
@@ -1390,7 +1391,7 @@ const BenetripCompararVoos = {
         const combo = data.combinacoes.find(c => c.dataIda === sel.dataIda && c.dataVolta === sel.dataVolta);
         if (!combo || !combo.voos.length) {
             return `<div class="combo-detail-section">
-                <div class="combo-detail-header"><h3>📅 ${this.fmtDateShort(sel.dataIda)} → ${this.fmtDateShort(sel.dataVolta)}</h3></div>
+                <div class="combo-detail-header"><h3>${this.fmtDateShort(sel.dataIda)} → ${this.fmtDateShort(sel.dataVolta)}</h3></div>
                 <div class="no-flights-msg">😕 Nenhum voo disponível para esta combinação de datas.</div>
             </div>`;
         }
@@ -1420,7 +1421,7 @@ const BenetripCompararVoos = {
             <div class="combo-detail-section">
                 <div class="combo-detail-header">
                     <div>
-                        <h3>📅 ${this.fmtDateFull(sel.dataIda)} → ${this.fmtDateFull(sel.dataVolta)}</h3>
+                        <h3>${this.fmtDateFull(sel.dataIda)} → ${this.fmtDateFull(sel.dataVolta)}</h3>
                         <div class="combo-detail-sub">${combo.noites} noites · ${combo.voos.length} opções${insightsHtml}</div>
                     </div>
                 </div>
@@ -1428,15 +1429,14 @@ const BenetripCompararVoos = {
                 <div class="sort-filter-row">
                     <span class="sort-label">Ordenar:</span>
                     <div class="sort-chips">
-                        <div class="sort-chip ${this.state.sortAtivo === 'melhor' ? 'active' : ''}" data-sort="melhor" onclick="BenetripCompararVoos.setSort('melhor')">⭐ Melhor</div>
-                        <div class="sort-chip ${this.state.sortAtivo === 'barato' ? 'active' : ''}" data-sort="barato" onclick="BenetripCompararVoos.setSort('barato')">💰 Mais barato</div>
-                        <div class="sort-chip ${this.state.sortAtivo === 'rapido' ? 'active' : ''}" data-sort="rapido" onclick="BenetripCompararVoos.setSort('rapido')">⚡ Mais rápido</div>
+                        <div class="sort-chip ${this.state.sortAtivo === 'melhor' ? 'active' : ''}" data-sort="melhor" onclick="BenetripCompararVoos.setSort('melhor')">Melhor</div>
+                        <div class="sort-chip ${this.state.sortAtivo === 'barato' ? 'active' : ''}" data-sort="barato" onclick="BenetripCompararVoos.setSort('barato')">Mais barato</div>
+                        <div class="sort-chip ${this.state.sortAtivo === 'rapido' ? 'active' : ''}" data-sort="rapido" onclick="BenetripCompararVoos.setSort('rapido')">Mais rápido</div>
                     </div>
                 </div>
 
                 <div class="filter-bar ${filtrosAtivos > 0 ? 'has-active' : ''}" id="filter-bar" onclick="BenetripCompararVoos.toggleFiltros()">
                     <div class="filter-bar-left">
-                        <span class="filter-bar-icon">🎛️</span>
                         <span class="filter-bar-title">Filtros</span>
                         <span class="filter-active-badge ${filtrosAtivos > 0 ? 'visible' : ''}" id="filter-active-badge">${filtrosAtivos}</span>
                     </div>

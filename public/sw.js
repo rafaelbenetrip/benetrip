@@ -1,5 +1,9 @@
 /**
- * Benetrip Service Worker
+ * Benetrip Service Worker v3
+ *
+ * v3 — VERSION 'benetrip-v3': a home virou página renderizada no servidor
+ *      (api/home-page.js). A troca de versão descarta a cópia antiga de "/"
+ *      (o index.html estático) guardada no cache de páginas.
  *
  * Estratégias:
  * - Navegação (HTML): network-first com fallback para cache e página offline
@@ -9,7 +13,7 @@
  * Para forçar atualização em todos os clientes, incremente VERSION.
  */
 
-const VERSION = 'benetrip-v2';
+const VERSION = 'benetrip-v3';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 

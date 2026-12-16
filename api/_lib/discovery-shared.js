@@ -1,4 +1,8 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.0
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.1
+// v1.1: estilos corrigidos na leitura (destination-styles.js); percentual com
+//       vírgula; quadro "Maior queda" vira praia/internacional mais barato
+//       quando repete o destino do "Menor preço"; Tripinha em medalhão e
+//       "Escolha da Tripinha" sem emoji.
 // Módulo compartilhado entre api/discovery.js (JSON) e api/destinos-baratos-page.js (SSR).
 // Fonte única de: lista de cidades automáticas, slug<->cidade, fetch de snapshot
 // no Supabase (leitura pública via RLS, usa a anon key) e helpers de formatação/HTML.
@@ -8,6 +12,7 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { aplicarEstilosConhecidos } from './destination-styles.js';
 
 export const TIPO_PADRAO = 'destinos-baratos';
 
@@ -76,7 +81,15 @@ export async function fetchSnapshot(origem, tipo = TIPO_PADRAO, data = null) {
     }
 
     const rows = await response.json();
-    return rows.length > 0 ? rows[0] : null;
+    return rows.length > 0 ? comEstilosCorrigidos(rows[0]) : null;
+}
+
+// Reaplica o mapa de estilos (api/_lib/destination-styles.js) em um snapshot
+// lido do banco: snapshots gravados antes do mapa saem com a categoria certa
+// sem nenhuma busca nova.
+export function comEstilosCorrigidos(row) {
+    if (!row || !Array.isArray(row.destinos)) return row;
+    return { ...row, destinos: aplicarEstilosConhecidos(row.destinos) };
 }
 
 // Busca os N snapshots mais recentes de uma origem (hoje + histórico) em uma query só.
@@ -98,7 +111,8 @@ export async function fetchSnapshots(origem, tipo = TIPO_PADRAO, limit = 8) {
         throw new Error(`Supabase respondeu ${response.status} ao buscar snapshots de ${origem}: ${errorText.slice(0, 300)}`);
     }
 
-    return response.json();
+    const rows = await response.json();
+    return rows.map(comEstilosCorrigidos);
 }
 
 function chaveDestino(d) {
@@ -174,6 +188,11 @@ export async function fetchSnapshotComVariacao(origem, tipo = TIPO_PADRAO) {
 // ============================================================
 // FORMATAÇÃO / ESCAPE
 // ============================================================
+// Percentual em pt-BR, sem sinal: 37.7 -> "37,7"
+export function fmtPct(valor) {
+    return Math.abs(Number(valor) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+}
+
 export function fmt(valor) {
     if (!valor) return '0';
     return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -309,8 +328,8 @@ export function buildGoogleFlightsUrl(originIata, destIata, departDate, returnDa
 // ============================================================
 export function renderVariacaoStatHtml(v) {
     if (!v) return '';
-    if (v.direcao === 'desceu') return `<div class="stat-variation down">&darr; ${Math.abs(v.percentual)}% ${labelVariacao(v)}</div>`;
-    if (v.direcao === 'subiu') return `<div class="stat-variation up">&uarr; ${Math.abs(v.percentual)}% ${labelVariacao(v)}</div>`;
+    if (v.direcao === 'desceu') return `<div class="stat-variation down">&darr; ${fmtPct(v.percentual)}% ${labelVariacao(v)}</div>`;
+    if (v.direcao === 'subiu') return `<div class="stat-variation up">&uarr; ${fmtPct(v.percentual)}% ${labelVariacao(v)}</div>`;
     return `<div class="stat-variation stable">&rarr; Estável</div>`;
 }
 
@@ -465,7 +484,7 @@ export function renderCardHtml(d, opts) {
             : `<strong>${d.duracao_ideal.min}-${d.duracao_ideal.max}</strong> dias`;
     const duracaoIdeal = d.duracao_ideal?.ideal ?? '';
     const quedaDestaque = d.variacao?.direcao === 'desceu' && Math.abs(d.variacao.percentual) >= QUEDA_DESTAQUE_PCT
-        ? `<span class="dest-badge-drop">&darr; ${Math.abs(d.variacao.percentual)}%</span>`
+        ? `<span class="dest-badge-drop">&darr; ${fmtPct(d.variacao.percentual)}%</span>`
         : '';
 
     // O voo pousa no AEROPORTO, não no atrativo: destino desejado, aeroporto
@@ -547,11 +566,15 @@ export function renderStatsBarHtml(destinos) {
     const internacionais = destinos.filter((d) => d.internacional).length;
     const maiorQueda = maioresQuedas(destinos, 1)[0];
     const contagem = contarLugaresEAeroportos(destinos);
+    const quedaRepeteMaisBarato = maiorQueda && mesmoDestino(maiorQueda, maisBarato);
+    const alternativo = quedaRepeteMaisBarato ? destaqueAlternativo(destinos, maisBarato) : null;
 
-    const maiorQuedaHtml = maiorQueda ? `
+    const maiorQuedaHtml = quedaRepeteMaisBarato
+        ? renderDestaqueAlternativoHtml(alternativo)
+        : maiorQueda ? `
         <div class="stat-card stat-card-drop">
             <div class="stat-label">Maior queda</div>
-            <div class="stat-value stat-value-drop">&darr; ${Math.abs(maiorQueda.variacao.percentual)}%</div>
+            <div class="stat-value stat-value-drop">&darr; ${fmtPct(maiorQueda.variacao.percentual)}%</div>
             <div class="stat-detail">${escapeHtml(normalizarNomeDestino(maiorQueda.nome, maiorQueda.aeroporto))} &middot; agora R$ ${fmt(maiorQueda.preco)}, ante média de R$ ${fmt(maiorQueda.variacao.preco_anterior)}</div>
         </div>` : '';
 
@@ -581,6 +604,39 @@ export function renderStatsBarHtml(destinos) {
         </div>`;
 }
 
+// O quadro "Maior queda" repetia a cidade do "Menor preço" (Rio nos dois).
+// Quando isso acontece, o segundo quadro mostra a praia mais barata da lista,
+// ou, sem praia, o internacional mais barato. Sem nenhum dos dois, o quadro
+// não aparece (nada de quadro repetido).
+export function mesmoDestino(a, b) {
+    if (!a || !b) return false;
+    return (a.nome || '').toLowerCase() === (b.nome || '').toLowerCase()
+        && (a.pais || '').toLowerCase() === (b.pais || '').toLowerCase();
+}
+
+export function destaqueAlternativo(destinos, excluir) {
+    const resto = (destinos || [])
+        .filter((d) => d.preco > 0 && !mesmoDestino(d, excluir))
+        .sort((a, b) => a.preco - b.preco);
+    const praia = resto.find((d) => (d.estilos || []).includes('praia'));
+    if (praia) return { rotulo: 'Praia mais barata', destino: praia };
+    const intl = resto.find((d) => d.internacional);
+    if (intl) return { rotulo: 'Internacional mais barato', destino: intl };
+    return null;
+}
+
+function renderDestaqueAlternativoHtml(alt) {
+    if (!alt) return '';
+    const d = alt.destino;
+    const periodo = fmtPeriodo(d.data_ida, d.data_volta);
+    return `
+        <div class="stat-card">
+            <div class="stat-label">${escapeHtml(alt.rotulo)}</div>
+            <div class="stat-value">R$ ${fmt(d.preco)}</div>
+            <div class="stat-detail">${escapeHtml(normalizarNomeDestino(d.nome, d.aeroporto))}${periodo ? ` &middot; ${escapeHtml(periodo).replace('→', '&rarr;')}` : ''}</div>
+        </div>`;
+}
+
 // ============================================================
 // SEÇÃO "MAIORES QUEDAS" — destinos que mais baixaram de preço
 // ============================================================
@@ -593,7 +649,7 @@ export function renderQuedasHtml(destinos) {
             const periodo = fmtPeriodo(d.data_ida, d.data_volta);
             return `
             <button class="queda-card" data-aeroporto="${escapeHtml(d.aeroporto)}" data-nome="${escapeHtml(d.nome)}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
-                <span class="queda-badge">&darr; ${Math.abs(d.variacao.percentual)}%</span>
+                <span class="queda-badge">&darr; ${fmtPct(d.variacao.percentual)}%</span>
                 <span class="queda-nome">${escapeHtml(d.nome)}</span>
                 <span class="queda-precos"><s>R$ ${fmt(d.variacao.preco_anterior)}</s> <strong>R$ ${fmt(d.preco)}</strong></span>
                 ${periodo ? `<span class="queda-datas">${escapeHtml(periodo).replace('→', '&rarr;')}</span>` : ''}
@@ -620,9 +676,9 @@ export function renderTripinhaPickHtml(pick, destinos) {
     const periodo = fmtPeriodo(dest.data_ida, dest.data_volta);
     return `
         <div class="tripinha-pick-card" data-aeroporto="${escapeHtml(dest.aeroporto)}" data-nome="${escapeHtml(dest.nome)}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(dest.data_ida || '')}" data-volta="${escapeHtml(dest.data_volta || '')}">
-            <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
             <div class="pick-content">
-                <span class="pick-label">&#128062; Escolha da Tripinha</span>
+                <span class="pick-label">Escolha da Tripinha</span>
                 <span class="pick-destino">${escapeHtml(dest.nome)} &middot; <strong>R$ ${fmt(dest.preco)}</strong>${periodo ? ` <span class="pick-datas">(${escapeHtml(periodo).replace('→', '&rarr;')})</span>` : ''}</span>
                 ${pick.motivo ? `<span class="pick-motivo">${escapeHtml(pick.motivo)}</span>` : ''}
             </div>

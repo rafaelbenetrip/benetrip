@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- cookies.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado e topo padrão com a Tripinha em medalhão no lugar do
+           cabeçalho próprio com botão de voltar; sem emoji em títulos;
+           fontes da marca (Poppins e Montserrat) carregadas. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -488,20 +492,23 @@
         }
     </style>
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <button class="back-button" onclick="window.location.href='https://www.benetrip.com.br'">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2z"/>
-                </svg>
-            </button>
+<body class="bt-institucional">
+    <div id="benetrip-header-root"></div>
+
+    <section class="bt-topo">
+        <div class="hero-content">
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="bt-topo-tripinha" width="104" height="104">
             <h1>Política de Cookies</h1>
-            <p class="subtitle">Como usamos cookies para melhorar sua experiência</p>
-            <div class="mascot">🍪</div>
+            <p>Como usamos cookies para melhorar sua experiência</p>
         </div>
+    </section>
+
+    <div class="container">
 
         <!-- Content -->
         <div class="content">
@@ -510,13 +517,12 @@
             </div>
 
             <div class="intro">
-                <p>Na Benetrip, usamos cookies para melhorar sua experiência de navegação, personalizar conteúdos, lembrar suas preferências e entender como você interage com o site. Alguns cookies são essenciais para o funcionamento da plataforma, enquanto outros nos ajudam a tornar sua viagem ainda mais personalizada com a ajuda da Tripinha. 🐾✈️</p>
+                <p>Na Benetrip, usamos cookies para melhorar sua experiência de navegação, personalizar conteúdos, lembrar suas preferências e entender como você interage com o site. Alguns cookies são essenciais para o funcionamento da plataforma, enquanto outros nos ajudam a tornar sua viagem ainda mais personalizada com a ajuda da Tripinha.</p>
                 <p>Você pode escolher permitir todos os cookies, rejeitar os opcionais ou personalizar suas preferências.</p>
             </div>
 
             <div class="highlight-box important">
                 <div class="title">
-                    <span>🔐</span>
                     Saiba mais
                 </div>
                 <p>Para informações completas sobre como tratamos seus dados, acesse nossa <a href="https://benetrip.com.br/privacidade.html/" style="color: #00A3E0; text-decoration: none; font-weight: bold;">Política de Privacidade</a>.</p>
@@ -524,7 +530,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🍪</span>
                     O que são cookies?
                 </h2>
                 <p>Cookies são pequenos arquivos de texto que os sites colocam no seu dispositivo para lembrar informações sobre sua visita. Eles nos ajudam a oferecer uma experiência mais personalizada e eficiente.</p>
@@ -532,14 +537,12 @@
 
             <div class="section">
                 <h2>
-                    <span>📋</span>
                     Tipos de cookies que usamos
                 </h2>
                 
                 <div class="cookie-types">
                     <div class="cookie-type essential">
                         <div class="cookie-type-header">
-                            <div class="cookie-type-icon">🔧</div>
                             <div class="cookie-type-title">Cookies Essenciais</div>
                         </div>
                         <div class="cookie-type-description">
@@ -550,7 +553,6 @@
 
                     <div class="cookie-type functional">
                         <div class="cookie-type-header">
-                            <div class="cookie-type-icon">⚙️</div>
                             <div class="cookie-type-title">Cookies Funcionais</div>
                         </div>
                         <div class="cookie-type-description">
@@ -561,7 +563,6 @@
 
                     <div class="cookie-type analytics">
                         <div class="cookie-type-header">
-                            <div class="cookie-type-icon">📊</div>
                             <div class="cookie-type-title">Cookies Analíticos</div>
                         </div>
                         <div class="cookie-type-description">
@@ -572,7 +573,6 @@
 
                     <div class="cookie-type marketing">
                         <div class="cookie-type-header">
-                            <div class="cookie-type-icon">🎯</div>
                             <div class="cookie-type-title">Cookies de Marketing</div>
                         </div>
                         <div class="cookie-type-description">
@@ -585,7 +585,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🔗</span>
                     Cookies de terceiros
                 </h2>
                 <p>Alguns cookies são colocados por serviços externos que usamos para melhorar a Benetrip:</p>
@@ -599,35 +598,30 @@
 
             <div class="section">
                 <h2>
-                    <span>⚙️</span>
                     Como gerenciar seus cookies
                 </h2>
                 <p>Você pode controlar e deletar cookies através das configurações do seu navegador. Lembre-se que desabilitar alguns cookies pode afetar a funcionalidade do site.</p>
                 
                 <div class="browser-guide">
-                    <h3 style="color: #21272A; margin-bottom: 12px;">🌐 Guia por navegador:</h3>
+                    <h3 style="color: #21272A; margin-bottom: 12px;">Guia por navegador:</h3>
                     
                     <div class="browser-list">
                         <div class="browser-item">
-                            <div class="browser-icon">🌐</div>
                             <div class="browser-name">Google Chrome</div>
                             <div class="browser-shortcut">Ctrl + Shift + Delete</div>
                         </div>
                         
                         <div class="browser-item">
-                            <div class="browser-icon">🦊</div>
                             <div class="browser-name">Mozilla Firefox</div>
                             <div class="browser-shortcut">Ctrl + Shift + Delete</div>
                         </div>
                         
                         <div class="browser-item">
-                            <div class="browser-icon">🧭</div>
                             <div class="browser-name">Safari</div>
                             <div class="browser-shortcut">Cmd + Option + E</div>
                         </div>
                         
                         <div class="browser-item">
-                            <div class="browser-icon">🔷</div>
                             <div class="browser-name">Microsoft Edge</div>
                             <div class="browser-shortcut">Ctrl + Shift + Delete</div>
                         </div>
@@ -637,7 +631,6 @@
 
             <div class="section">
                 <h2>
-                    <span>📱</span>
                     Dispositivos móveis
                 </h2>
                 <p>Em dispositivos móveis, você pode gerenciar cookies através das configurações do navegador ou do aplicativo:</p>
@@ -649,7 +642,6 @@
 
             <div class="highlight-box">
                 <div class="title">
-                    <span>⚠️</span>
                     Importante lembrar
                 </div>
                 <p>Desabilitar cookies pode impactar sua experiência na Benetrip. Algumas funcionalidades podem não funcionar corretamente, como lembrar suas preferências de viagem ou manter você logado.</p>
@@ -657,7 +649,6 @@
 
             <div class="section">
                 <h2>
-                    <span>🔄</span>
                     Atualizações nesta política
                 </h2>
                 <p>Podemos atualizar esta Política de Cookies periodicamente para refletir mudanças em nossas práticas ou por outros motivos operacionais, legais ou regulamentares.</p>
@@ -665,13 +656,12 @@
 
             <div class="contact-section">
                 <h3>
-                    <span>💬</span>
                     Dúvidas sobre cookies?
                 </h3>
                 <p>A Tripinha está aqui para ajudar!</p>
                 <a href="mailto:contato@benetrip.com.br">contato@benetrip.com.br</a>
                 <a href="#" onclick="window.history.back()">Política de Privacidade</a>
-                <p style="margin-top: 12px; font-size: 14px;">🐶 Sempre prontos para uma boa conversa sobre viagens!</p>
+                <p style="margin-top: 12px; font-size: 14px;">Sempre prontos para uma boa conversa sobre viagens!</p>
             </div>
         </div>
 
@@ -761,5 +751,9 @@
         window.addEventListener('load', adjustContentPadding);
         window.addEventListener('resize', adjustContentPadding);
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/benetrip-auth.js"></script>
+    <script src="assets/js/benetrip-login-modal.js"></script>
+    <script src="assets/js/benetrip-header.js"></script>
 </body>
 </html>

@@ -1,4 +1,7 @@
-// api/_lib/escapadas-shared.js - BENETRIP ESCAPADAS SHARED v1.0
+// api/_lib/escapadas-shared.js - BENETRIP ESCAPADAS SHARED v1.1
+// v1.1: estilos nacionais vêm do mapa fixo (destination-styles.js), na gravação
+//       e na leitura; "boa" e "aceitável" passam a ser um só grupo ordenado por
+//       preço (Porto Velho a R$ 2.947 ficava atrás de destinos de R$ 3.300).
 // Fonte única das JANELAS de escapada (fins de semana rolantes + próximos
 // feriados nacionais) usada pelo cron api/cron/update-escapadas.js (escrita)
 // e pela página api/escapadas-page.js (leitura/SSR).
@@ -21,7 +24,8 @@ import {
     MAX_DIAS_FERIADO,
 } from './feriados.js';
 import { calcularVariacoesHistorico } from './discovery-shared.js';
-import { avaliarViabilidade, NIVEL } from './travel-viability.js';
+import { estilosConhecidos, aplicarEstilosConhecidos } from './destination-styles.js';
+import { avaliarViabilidade, NIVEL, separarPorViabilidade as separarViabilidade } from './travel-viability.js';
 
 // Quantas janelas de cada tipo ficam vivas
 export const FDS_ATIVOS = 3;
@@ -181,7 +185,11 @@ export async function fetchSnapshotsEscapadas(origem, janelas) {
         const doTipo = porTipo.get(janela.id) || [];
         if (doTipo.length === 0) continue;
         const snapshot = doTipo[0];
-        const destinos = calcularVariacoesHistorico(snapshot.destinos || [], doTipo.slice(1));
+        // Reordena na leitura: snapshots gravados com a regra antiga de
+        // ordenação saem corretos sem esperar o próximo cron.
+        const destinos = ordenarPorViabilidade(
+            calcularVariacoesHistorico(aplicarEstilosConhecidos(snapshot.destinos || []), doTipo.slice(1))
+        );
         resultado.set(janela.id, { ...snapshot, destinos });
     }
     return resultado;
@@ -275,6 +283,12 @@ const ESTILOS_KEYWORDS = {
 };
 
 function classificarEstilos(destino) {
+    const doMapa = estilosConhecidos({
+        nome: destino.name,
+        pais: destino.country,
+        internacional: (destino.country || '').toLowerCase() !== 'brasil',
+    });
+    if (doMapa) return doMapa;
     const texto = `${destino.name || ''} ${destino.country || ''}`.toLowerCase();
     const estilos = [];
     for (const [estilo, keywords] of Object.entries(ESTILOS_KEYWORDS)) {
@@ -354,17 +368,47 @@ export function selecionarEFormatarDestinos(destinosRaw, janela) {
     return ordenarPorViabilidade(formatados);
 }
 
-// Reordena: recomendáveis (por preço) primeiro, depois os de viabilidade
-// desconhecida e por último os inviáveis. Reatribui `posicao` para bater com
+// Reordena: recomendáveis ("boa" e "aceitável" no MESMO grupo, por preço)
+// primeiro, depois os de viabilidade desconhecida e por último os inviáveis.
+// Antes "boa" vinha inteira antes de "aceitável", e um destino aceitável mais
+// barato aparecia atrás de destinos bons mais caros na ordem "Menor preço".
+// O selo de viabilidade continua no card. Reatribui `posicao` para bater com
 // a ordem exibida. A separação em duas listas (principal x seção fechada)
 // acontece na renderização, via separarPorViabilidade().
 export function ordenarPorViabilidade(destinos) {
-    const peso = { [NIVEL.BOA]: 0, [NIVEL.ACEITAVEL]: 1, [NIVEL.DESCONHECIDA]: 2, [NIVEL.INVIAVEL]: 3 };
+    const peso = { [NIVEL.BOA]: 0, [NIVEL.ACEITAVEL]: 0, [NIVEL.DESCONHECIDA]: 1, [NIVEL.INVIAVEL]: 2 };
     return [...destinos]
         .sort((a, b) => {
-            const pa = peso[a.viabilidade?.nivel] ?? 2;
-            const pb = peso[b.viabilidade?.nivel] ?? 2;
+            const pa = peso[a.viabilidade?.nivel] ?? 1;
+            const pb = peso[b.viabilidade?.nivel] ?? 1;
             return pa - pb || (a.preco || 0) - (b.preco || 0);
         })
         .map((d, i) => ({ ...d, posicao: i + 1 }));
+}
+
+// ============================================================
+// JANELA PADRÃO DA PÁGINA
+// A página abre na janela com o menor preço entre os destinos recomendáveis
+// (não no "Este fim de semana" por padrão): em dezembro o fds custava a partir
+// de R$ 917 enquanto o Réveillon saía a partir de R$ 433. Empate: a mais próxima.
+// Sem nenhuma janela com dados, devolve a primeira com snapshot (ou null).
+// ============================================================
+export function menorPrecoRecomendado(destinos) {
+    const { recomendados } = separarViabilidade(destinos || []);
+    const precos = recomendados.map((d) => d.preco).filter((p) => p > 0);
+    return precos.length > 0 ? Math.min(...precos) : null;
+}
+
+export function janelaMaisBarata(janelasComDados) {
+    let melhor = null;
+    let melhorPreco = Infinity;
+    for (const j of janelasComDados || []) {
+        const preco = menorPrecoRecomendado(j.snapshot?.destinos);
+        if (preco === null) continue;
+        if (preco < melhorPreco || (preco === melhorPreco && melhor && j.ida < melhor.ida)) {
+            melhor = j;
+            melhorPreco = preco;
+        }
+    }
+    return melhor || (janelasComDados || []).find((j) => j.snapshot) || null;
 }

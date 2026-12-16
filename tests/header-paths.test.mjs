@@ -74,7 +74,9 @@ test('o logo tem fallback quando a imagem não carrega', () => {
 
 test('o menu do topo usa as URLs canônicas sem .html', () => {
     const navLinks = [...header.matchAll(/<a href="([^"]+)" class="bh-nav-link">/g)].map((m) => m[1]);
-    assert.equal(navLinks.length, 4, 'o menu do topo deveria ter quatro atalhos');
+    // v2.1: o mesmo conjunto de 7 atalhos em todas as páginas (a home tinha 7
+    // e as internas 4)
+    assert.equal(navLinks.length, 7, 'o menu do topo deveria ter sete atalhos');
     navLinks.forEach((href) => {
         assert.doesNotMatch(href, /\.html$/, `${href} usa .html: o site publica URLs limpas (cleanUrls)`);
     });
@@ -86,4 +88,11 @@ test('o breadcrumb reconhece as páginas com cidade na URL', () => {
     assert.match(header, /'escapadas':\s*\{/, 'falta o contexto de Escapadas');
     assert.match(header, /'destinos-baratos':\s*\{/, 'falta o contexto de Destinos Baratos');
     assert.match(header, /pathname\.split\('\/'\)\.filter\(Boolean\)/, 'o contexto precisa percorrer os segmentos da URL');
+});
+
+test('o header não usa emoji nem texto sem acento nos rótulos do menu', () => {
+    assert.doesNotMatch(header, /&#x1F|&#x2708|&#x2753/, 'emoji no menu');
+    for (const semAcento of ['>Paginas<', '> Inicio<', '>Inicio<', '>Politicas<', 'Menu de navegacao', 'Historico de Buscas']) {
+        assert.ok(!header.includes(semAcento), `texto sem acento: ${semAcento}`);
+    }
 });

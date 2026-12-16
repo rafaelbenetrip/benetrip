@@ -2,7 +2,9 @@
  * BENETRIP - VAI E VEM
  * Preços da sua rota recorrente (família, amor à distância, trabalho, estudo)
  * nos dias da semana que você escolher, pelos próximos meses.
- * Versão: v1.0
+ * Versão: v1.1
+ * v1.1: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha);
+ *       botão fixo do mobile não cobre mais as linhas de chips (dias, meses, moeda).
  */
 
 const BenetripVaiEVem = {
@@ -52,8 +54,28 @@ const BenetripVaiEVem = {
         this.setupMesesChips();
         this.setupCurrencyChips();
         this.setupForm();
+        this.setupCtaSemCobrirDias();
         this.preencherViaURL();
         this.log('✅ Pronto!');
+    },
+
+    // ================================================================
+    // BOTÃO FIXO SEM COBRIR OS CHIPS (dias da semana, meses, moeda)
+    // No mobile o botão fica sticky no rodapé da tela (vai-e-vem.css).
+    // Enquanto uma linha de chips passa pela faixa de baixo da tela, o botão
+    // volta ao lugar natural (classe cta-solto) para não ficar por cima dela.
+    // ================================================================
+    setupCtaSemCobrirDias() {
+        const btn = document.getElementById('btn-submit');
+        const linhas = Array.from(document.querySelectorAll('#dias-ida, #dias-volta, #meses-chips, .form-section .currency-chips'));
+        if (!btn || !linhas.length || !('IntersectionObserver' in window)) return;
+        const naFaixa = new Set();
+        // root = viewport; a margem de -86% no topo deixa só os 14% de baixo
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => e.isIntersecting ? naFaixa.add(e.target) : naFaixa.delete(e.target));
+            btn.classList.toggle('cta-solto', naFaixa.size > 0);
+        }, { rootMargin: '-86% 0px 0px 0px', threshold: 0 });
+        linhas.forEach(l => obs.observe(l));
     },
 
     // ================================================================
@@ -376,7 +398,7 @@ const BenetripVaiEVem = {
                 const url = this.buildGoogleFlightsUrl(originIataGF, destIataGF, viagemEscolhida.ida, viagemEscolhida.volta, moedaSelecionada, realEscolha.origin, realEscolha.dest);
                 escolhaHtml = `
                     <div class="tripinha-escolha">
-                        <span class="escolha-badge">🏆 Escolha da Tripinha</span>
+                        <span class="escolha-badge">Escolha da Tripinha</span>
                         <span class="escolha-dates">${this.formatDateComDia(viagemEscolhida.ida)} → ${this.formatDateComDia(viagemEscolhida.volta)}</span>
                         <span class="escolha-preco">${simbolo} ${this.fmtValor(viagemEscolhida.price)}</span>
                         ${escolha.motivo ? `<span class="escolha-motivo">${escolha.motivo}</span>` : ''}
@@ -436,7 +458,7 @@ const BenetripVaiEVem = {
             </div>
 
             <div class="winner-card fade-in" style="animation-delay: 0.05s">
-                <div class="winner-badge">🏆 SEMANA MAIS BARATA PRA IR</div>
+                <div class="winner-badge">SEMANA MAIS BARATA PRA IR</div>
                 <div class="winner-price">${simbolo} ${this.fmtValor(maisBarata.price)}</div>
                 <div class="winner-price-label">ida e volta por pessoa</div>
                 ${this._renderFeriadoTag(maisBarata)}
@@ -453,7 +475,7 @@ const BenetripVaiEVem = {
                     </div>
                 </div>
                 <a href="${winnerUrl}" target="_blank" rel="noopener" class="winner-cta">
-                    ✈️ Ver no Google Flights
+                    Ver no Google Flights
                 </a>
             </div>
 
@@ -489,7 +511,7 @@ const BenetripVaiEVem = {
             ${this.renderAlertaSection()}
 
             <div class="semanas-section fade-in" style="animation-delay: 0.2s">
-                <h3 class="semanas-title">📅 Semana a semana na sua rota</h3>
+                <h3 class="semanas-title">Semana a semana na sua rota</h3>
                 <p class="semanas-hint">Todas as combinações de ida e volta nos dias que você escolheu. É só achar a semana verde! 🟢</p>
                 <div class="semanas-lista">
                     ${data.semanas.map(s => this.renderSemana(s, simbolo, originIataGF, destIataGF)).join('')}
@@ -497,7 +519,7 @@ const BenetripVaiEVem = {
             </div>
 
             <div class="share-section fade-in" style="animation-delay: 0.25s">
-                <h3 class="share-title">📤 Compartilhar resultado</h3>
+                <h3 class="share-title">Compartilhar resultado</h3>
                 <p class="share-subtitle">Manda pra quem tá te esperando! 🏠</p>
                 <div class="share-buttons">
                     <button class="btn-share btn-share-whatsapp" onclick="BenetripVaiEVem.shareWhatsApp()">
@@ -529,7 +551,7 @@ const BenetripVaiEVem = {
         const rota = `${origemSelecionada?.displayCode || origemSelecionada?.code} → ${destinoSelecionado?.displayCode || destinoSelecionado?.code}`;
         return `
             <div class="alerta-section fade-in">
-                <h3 class="alerta-title">🔔 Avisar quando ficar mais barato</h3>
+                <h3 class="alerta-title">Avisar quando ficar mais barato</h3>
                 <p class="alerta-sub">Rota ${rota}, nos dias que você escolheu.</p>
                 <button class="btn-alerta" onclick="BenetripVaiEVem.abrirCadastroAlerta()">Criar alerta</button>
             </div>`;

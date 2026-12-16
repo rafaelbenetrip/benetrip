@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- termos.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado e topo padrão com a Tripinha em medalhão no lugar do
+           cabeçalho próprio com botão de voltar; sem emoji em títulos;
+           fontes da marca (Poppins e Montserrat) carregadas; script não quebra mais sem o cabeçalho antigo. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -419,20 +423,23 @@
         }
     </style>
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <button class="back-button" onclick="window.location.href='https://www.benetrip.com.br'">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2z"/>
-                </svg>
-            </button>
+<body class="bt-institucional">
+    <div id="benetrip-header-root"></div>
+
+    <section class="bt-topo">
+        <div class="hero-content">
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="bt-topo-tripinha" width="104" height="104">
             <h1>Termos e Condições de Uso</h1>
-            <p class="subtitle">Regras claras para uma viagem segura</p>
-            <div class="mascot">🐶</div>
+            <p>Regras claras para uma viagem segura</p>
         </div>
+    </section>
+
+    <div class="container">
 
         <!-- Content -->
         <div class="content">
@@ -441,12 +448,11 @@
             </div>
 
             <div class="intro">
-                <p>Seja bem-vindo à Benetrip! Ao acessar e utilizar nosso site e chatbot, você concorda com estes Termos e Condições. Recomendamos a leitura atenta antes de seguir viagem com a Tripinha. 🐶🌍</p>
+                <p>Seja bem-vindo à Benetrip! Ao acessar e utilizar nosso site e chatbot, você concorda com estes Termos e Condições. Recomendamos a leitura atenta antes de seguir viagem com a Tripinha.</p>
             </div>
 
             <div class="section">
                 <h2>
-                    <span>🏢</span>
                     1. O que é a Benetrip?
                 </h2>
                 <p>A Benetrip é uma plataforma inteligente que ajuda você a planejar viagens de forma prática e personalizada, com sugestões de destinos, datas e hospedagens com base no seu perfil e orçamento.</p>
@@ -454,7 +460,6 @@
                 
                 <div class="highlight-box important">
                     <div class="title">
-                        <span>⚠️</span>
                         Importante
                     </div>
                     <p><strong>Não vendemos passagens, hospedagens ou pacotes de viagem.</strong> As sugestões são baseadas em integrações com parceiros e dados de busca pública.</p>
@@ -463,22 +468,21 @@
 
             <div class="section">
                 <h2>
-                    <span>📱</span>
                     2. Uso da plataforma
                 </h2>
                 <p>Você se compromete a:</p>
                 
                 <div class="commitment-list">
                     <div class="commitment-item">
-                        <span class="icon">✅</span>
+                        <span class="icon"></span>
                         <span>Usar a plataforma apenas para fins pessoais e legítimos</span>
                     </div>
                     <div class="commitment-item">
-                        <span class="icon">💬</span>
+                        <span class="icon"></span>
                         <span>Fornecer informações verdadeiras nas respostas ao chatbot</span>
                     </div>
                     <div class="commitment-item">
-                        <span class="icon">🛡️</span>
+                        <span class="icon"></span>
                         <span>Não realizar uso indevido, como tentativas de invadir, copiar ou interferir com o funcionamento do site</span>
                     </div>
                 </div>
@@ -486,29 +490,27 @@
 
             <div class="section">
                 <h2>
-                    <span>⚖️</span>
                     3. Responsabilidade da Benetrip
                 </h2>
                 <p>A Benetrip não garante:</p>
                 
                 <div class="responsibility-list">
                     <div class="responsibility-item">
-                        <span class="icon">💰</span>
+                        <span class="icon"></span>
                         <span>Que os preços exibidos estarão sempre atualizados no momento da compra nos sites parceiros</span>
                     </div>
                     <div class="responsibility-item">
-                        <span class="icon">🗺️</span>
+                        <span class="icon"></span>
                         <span>Que todos os destinos sugeridos estarão disponíveis ou viáveis em todos os momentos</span>
                     </div>
                     <div class="responsibility-item">
-                        <span class="icon">🏨</span>
+                        <span class="icon"></span>
                         <span>Que haverá disponibilidade de passagens ou hospedagens nos valores estimados</span>
                     </div>
                 </div>
 
                 <div class="highlight-box info">
                     <div class="title">
-                        <span>🤖</span>
                         Como funcionamos
                     </div>
                     <p>Usamos inteligência artificial e dados públicos para gerar recomendações, mas a decisão final da compra é sempre feita em sites de terceiros.</p>
@@ -525,14 +527,12 @@
 
             <div class="section">
                 <h2>
-                    <span>🔗</span>
                     5. Links de terceiros
                 </h2>
                 <p>Nosso site pode conter links para sites parceiros (ex: buscadores de voos e hotéis). Ao clicar nesses links, você estará sujeito aos termos desses sites.</p>
                 
                 <div class="highlight-box">
                     <div class="title">
-                        <span>📋</span>
                         Responsabilidade externa
                     </div>
                     <p>A Benetrip não se responsabiliza por conteúdos, ofertas ou transações feitas fora da nossa plataforma.</p>
@@ -541,16 +541,14 @@
 
             <div class="section">
                 <h2>
-                    <span>🔒</span>
                     6. Privacidade e dados
                 </h2>
                 <p>O uso dos seus dados está descrito em nossa <a href="https://benetrip.com.br/privacidade.html/">Política de Privacidade</a>.</p>
-                <p>Nós cuidamos da sua informação com carinho, como a Tripinha cuida da sua viagem. 💙</p>
+                <p>Nós cuidamos da sua informação com carinho, como a Tripinha cuida da sua viagem.</p>
             </div>
 
             <div class="section">
                 <h2>
-                    <span>🔄</span>
                     7. Modificações nestes termos
                 </h2>
                 <p>A Benetrip pode alterar estes termos a qualquer momento. A versão mais recente estará sempre disponível no site.</p>
@@ -558,13 +556,12 @@
 
             <div class="contact-section">
                 <h3>
-                    <span>📞</span>
                     8. Fale com a gente
                 </h3>
                 <p>Dúvidas, sugestões ou problemas?</p>
                 <p>Entre em contato pelo e-mail:</p>
                 <a href="mailto:contato@benetrip.com.br">contato@benetrip.com.br</a>
-                <p style="margin-top: 12px; font-size: 14px;">Boa viagem com a Tripinha! ✈️🐾</p>
+                <p style="margin-top: 12px; font-size: 14px;">Boa viagem com a Tripinha!</p>
             </div>
         </div>
 
@@ -629,7 +626,7 @@
         });
 
         // Adicionar scroll suave ao topo ao clicar no header
-        document.querySelector('.header h1').addEventListener('click', function() {
+        document.querySelector('.header h1')?.addEventListener('click', function() {
             window.scrollTo({
                 top: 0,
                 behavior: 'smooth'
@@ -656,5 +653,9 @@
         window.addEventListener('load', adjustForMobile);
         window.addEventListener('resize', adjustForMobile);
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/benetrip-auth.js"></script>
+    <script src="assets/js/benetrip-login-modal.js"></script>
+    <script src="assets/js/benetrip-header.js"></script>
 </body>
 </html>

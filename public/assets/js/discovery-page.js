@@ -1,5 +1,8 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.1
+ * BENETRIP DISCOVERY PAGE v3.2
+ *
+ * v3.2: quadro "Maior queda" sem repetir o "Menor preço"; percentual com vírgula;
+ *       Tripinha em medalhão e rótulo "Escolha da Tripinha" sem emoji.
  *
  * v3.1:
  * - Hidrata a partir de window.__DISCOVERY_INITIAL__ (dados renderizados no
@@ -830,10 +833,13 @@ const DiscoveryPage = {
         const internacionais = destinos.filter(d => d.internacional).length;
 
         const maiorQueda = this.maioresQuedas(destinos, 1)[0];
-        const maiorQuedaHtml = maiorQueda ? `
+        const quedaRepete = maiorQueda && this.mesmoDestino(maiorQueda, maisBarato);
+        const maiorQuedaHtml = quedaRepete
+            ? this.renderDestaqueAlternativo(this.destaqueAlternativo(destinos, maisBarato))
+            : maiorQueda ? `
             <div class="stat-card stat-card-drop">
                 <div class="stat-label">Maior queda</div>
-                <div class="stat-value stat-value-drop">↓ ${Math.abs(maiorQueda.variacao.percentual)}%</div>
+                <div class="stat-value stat-value-drop">↓ ${this.fmtPct(maiorQueda.variacao.percentual)}%</div>
                 <div class="stat-detail">${this.esc(maiorQueda.nome)} · agora R$ ${this.fmt(maiorQueda.preco)}, ante média de R$ ${this.fmt(maiorQueda.variacao.preco_anterior)}</div>
             </div>` : '';
 
@@ -887,7 +893,7 @@ const DiscoveryPage = {
             const periodo = this.fmtPeriodo(d.data_ida, d.data_volta);
             return `
             <button class="queda-card" data-aeroporto="${d.aeroporto}" data-nome="${d.nome}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${d.data_ida || ''}" data-volta="${d.data_volta || ''}">
-                <span class="queda-badge">↓ ${Math.abs(d.variacao.percentual)}%</span>
+                <span class="queda-badge">↓ ${this.fmtPct(d.variacao.percentual)}%</span>
                 <span class="queda-nome">${d.nome}</span>
                 <span class="queda-precos"><s>R$ ${this.fmt(d.variacao.preco_anterior)}</s> <strong>R$ ${this.fmt(d.preco)}</strong></span>
                 ${periodo ? `<span class="queda-datas">${periodo}</span>` : ''}
@@ -925,9 +931,9 @@ const DiscoveryPage = {
         const periodo = this.fmtPeriodo(dest.data_ida, dest.data_volta);
         section.innerHTML = `
             <div class="tripinha-pick-card" data-aeroporto="${dest.aeroporto}" data-nome="${dest.nome}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${dest.data_ida || ''}" data-volta="${dest.data_volta || ''}">
-                <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
+                <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
                 <div class="pick-content">
-                    <span class="pick-label">🐾 Escolha da Tripinha</span>
+                    <span class="pick-label">Escolha da Tripinha</span>
                     <span class="pick-destino">${dest.nome} · <strong>R$ ${this.fmt(dest.preco)}</strong>${periodo ? ` <span class="pick-datas">(${periodo})</span>` : ''}</span>
                     ${pick.motivo ? `<span class="pick-motivo">${pick.motivo}</span>` : ''}
                 </div>
@@ -1087,7 +1093,7 @@ const DiscoveryPage = {
                 </div>`
             : '';
         const quedaDestaque = d.variacao?.direcao === 'desceu' && Math.abs(d.variacao.percentual) >= 5
-            ? `<span class="dest-badge-drop">↓ ${Math.abs(d.variacao.percentual)}%</span>`
+            ? `<span class="dest-badge-drop">↓ ${this.fmtPct(d.variacao.percentual)}%</span>`
             : '';
 
         // O voo pousa no aeroporto, não no atrativo turístico
@@ -1140,8 +1146,8 @@ const DiscoveryPage = {
 
     renderVariacao(v) {
         if (!v) return '';
-        if (v.direcao === 'desceu') return `<div class="stat-variation down">↓ ${Math.abs(v.percentual)}% ${this.labelVariacao(v)}</div>`;
-        if (v.direcao === 'subiu') return `<div class="stat-variation up">↑ ${Math.abs(v.percentual)}% ${this.labelVariacao(v)}</div>`;
+        if (v.direcao === 'desceu') return `<div class="stat-variation down">↓ ${this.fmtPct(v.percentual)}% ${this.labelVariacao(v)}</div>`;
+        if (v.direcao === 'subiu') return `<div class="stat-variation up">↑ ${this.fmtPct(v.percentual)}% ${this.labelVariacao(v)}</div>`;
         return `<div class="stat-variation stable">→ Estável</div>`;
     },
 
@@ -1423,6 +1429,43 @@ const DiscoveryPage = {
     // ============================================================
     // UTILITÁRIOS
     // ============================================================
+    // Percentual em pt-BR, sem sinal: 37.7 -> "37,7"
+    fmtPct(valor) {
+        return Math.abs(Number(valor) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    },
+
+    mesmoDestino(a, b) {
+        if (!a || !b) return false;
+        return (a.nome || '').toLowerCase() === (b.nome || '').toLowerCase()
+            && (a.pais || '').toLowerCase() === (b.pais || '').toLowerCase();
+    },
+
+    // Mesma regra de api/_lib/discovery-shared.js (destaqueAlternativo): quando
+    // a maior queda é a mesma cidade do menor preço, o segundo quadro mostra a
+    // praia mais barata ou, sem praia, o internacional mais barato.
+    destaqueAlternativo(destinos, excluir) {
+        const resto = (destinos || [])
+            .filter(d => d.preco > 0 && !this.mesmoDestino(d, excluir))
+            .sort((a, b) => a.preco - b.preco);
+        const praia = resto.find(d => (d.estilos || []).includes('praia'));
+        if (praia) return { rotulo: 'Praia mais barata', destino: praia };
+        const intl = resto.find(d => d.internacional);
+        if (intl) return { rotulo: 'Internacional mais barato', destino: intl };
+        return null;
+    },
+
+    renderDestaqueAlternativo(alt) {
+        if (!alt) return '';
+        const d = alt.destino;
+        const periodo = this.fmtPeriodo(d.data_ida, d.data_volta);
+        return `
+            <div class="stat-card">
+                <div class="stat-label">${this.esc(alt.rotulo)}</div>
+                <div class="stat-value">R$ ${this.fmt(d.preco)}</div>
+                <div class="stat-detail">${this.esc(d.nome)}${periodo ? ` &middot; ${this.esc(periodo)}` : ''}</div>
+            </div>`;
+    },
+
     fmt(valor) {
         if (!valor) return '0';
         return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });

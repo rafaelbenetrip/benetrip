@@ -1,7 +1,8 @@
 /**
  * BENETRIP - VOOS BARATOS
  * Encontre o período mais barato para viajar!
- * Versão: Calendar Heatmap v1.2 - Busca por aeroporto (benetrip-places.js)
+ * Versão: Calendar Heatmap v1.3 - Busca por aeroporto (benetrip-places.js)
+ * v1.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  */
 
 const BenetripVoosBaratos = {
@@ -435,7 +436,7 @@ const BenetripVoosBaratos = {
             </div>
 
             <div class="winner-card fade-in" style="animation-delay: 0.05s">
-                <div class="winner-badge">🏆 PERÍODO MAIS BARATO</div>
+                <div class="winner-badge">PERÍODO MAIS BARATO</div>
                 <div class="winner-price">${simbolo} ${cheapest.price.toLocaleString('pt-BR')}</div>
                 <div class="winner-price-label">ida e volta por pessoa</div>
                 ${this._renderWinnerFlightDetails(cheapest)}
@@ -452,7 +453,7 @@ const BenetripVoosBaratos = {
                 </div>
                 <a href="${(() => { const ra = this._realAirportsFromDetails(cheapest.flight_details); return this.buildGoogleFlightsUrl(originIataGF, destIataGF, cheapest.departure, cheapest.return, moedaSelecionada, ra.origin, ra.dest); })()}"
                    target="_blank" rel="noopener" class="winner-cta">
-                    ✈️ Ver no Google Flights${(() => { const ra = this._realAirportsFromDetails(cheapest.flight_details); return ra.origin ? ` (saindo de ${ra.origin})` : ''; })()}
+                    Ver no Google Flights${(() => { const ra = this._realAirportsFromDetails(cheapest.flight_details); return ra.origin ? ` (saindo de ${ra.origin})` : ''; })()}
                 </a>
             </div>
 
@@ -478,7 +479,7 @@ const BenetripVoosBaratos = {
             </div>
 
             <div class="chart-section fade-in" style="animation-delay: 0.2s">
-                <h3 class="chart-title">📊 Preço mais barato por mês</h3>
+                <h3 class="chart-title">Preço mais barato por mês</h3>
                 <p class="chart-hint">👆 Clique em um mês para ver todos os períodos disponíveis</p>
                 <div class="chart-bars" id="chart-bars">
                     ${this.renderChart(data.monthlyData, simbolo)}
@@ -488,7 +489,7 @@ const BenetripVoosBaratos = {
             <div class="month-detail-section" id="month-detail" style="display:none"></div>
 
             <div class="top-list-section fade-in" style="animation-delay: 0.25s">
-                <h3 class="top-list-title">🏅 Top 10 Períodos Mais Baratos</h3>
+                <h3 class="top-list-title">Top 10 Períodos Mais Baratos</h3>
                 <div class="voo-filtros" id="voo-filtros">
                     <button class="voo-filtro-chip active" data-voo-filtro="todos">Todos</button>
                     <button class="voo-filtro-chip" data-voo-filtro="direto">Voo direto</button>
@@ -502,7 +503,7 @@ const BenetripVoosBaratos = {
             </div>
 
             <div class="share-section fade-in" style="animation-delay: 0.3s">
-                <h3 class="share-title">📤 Compartilhar resultado</h3>
+                <h3 class="share-title">Compartilhar resultado</h3>
                 <p class="share-subtitle">Envie pra quem vai viajar com você!</p>
                 <div class="share-buttons">
                     <button class="btn-share btn-share-whatsapp" onclick="BenetripVoosBaratos.shareWhatsApp()">
@@ -773,7 +774,7 @@ const BenetripVoosBaratos = {
         if (monthPrices.length === 0) {
             container.innerHTML = `
                 <div class="month-detail-header">
-                    <h3>📅 ${monthLabel}</h3>
+                    <h3>${monthLabel}</h3>
                     <button class="btn-close-month" onclick="BenetripVoosBaratos.closeMonthDetail()">✕</button>
                 </div>
                 <p style="text-align:center;color:#666;padding:20px;">Nenhum período disponível neste mês.</p>
@@ -789,7 +790,7 @@ const BenetripVoosBaratos = {
         container.innerHTML = `
             <div class="month-detail-header">
                 <div>
-                    <h3>📅 ${monthLabel} · ${monthPrices.length} período${monthPrices.length > 1 ? 's' : ''}</h3>
+                    <h3>${monthLabel} · ${monthPrices.length} período${monthPrices.length > 1 ? 's' : ''}</h3>
                     <span class="month-detail-stats">
                         Mais barato: <strong style="color:var(--green)">${simbolo} ${cheapestInMonth.toLocaleString('pt-BR')}</strong>
                         · Média: <strong style="color:var(--blue)">${simbolo} ${avgInMonth.toLocaleString('pt-BR')}</strong>

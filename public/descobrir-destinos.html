@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- descobrir-destinos.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos;
+           moeda em real por padrão, com o link "Trocar moeda" abaixo do orçamento. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -111,6 +114,7 @@
     <script src="assets/js/benetrip-autosave.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
     <!-- Header -->
@@ -120,9 +124,8 @@
     <!-- Hero -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
-                 onerror="this.style.display='none'">
-            <h1>Descubra seu destino perfeito! 🎯</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Descubra seu destino perfeito!</h1>
             <p>Conte suas preferências e a Tripinha vasculha centenas de destinos com <strong>preços reais de passagens</strong> pra te sugerir os que mais combinam com você.</p>
         </div>
     </section>
@@ -141,7 +144,7 @@
                     
                     <!-- 1. Origem -->
                     <div class="form-group">
-                        <label for="origem">📍 De onde você vai sair?</label>
+                        <label for="origem">De onde você vai sair?</label>
                         <p class="hint">Digite o nome da cidade e selecione o aeroporto</p>
                         <div class="autocomplete-wrapper">
                             <input 
@@ -158,26 +161,22 @@
 
                     <!-- 2. Com quem vai viajar -->
                     <div class="form-group">
-                        <label>👥 Com quem você vai viajar?</label>
+                        <label>Com quem você vai viajar?</label>
                         <p class="hint">Escolha quem estará com você nessa aventura</p>
                         <div class="button-group" data-field="companhia">
                             <button type="button" class="btn-option" data-value="0">
-                                <span class="emoji">🧳</span>
                                 <span class="text">Sozinho(a)</span>
                                 <small>Aventura solo</small>
                             </button>
                             <button type="button" class="btn-option" data-value="1">
-                                <span class="emoji">❤️</span>
                                 <span class="text">Casal</span>
                                 <small>Viagem romântica</small>                                
                             </button>
                             <button type="button" class="btn-option" data-value="2">
-                                <span class="emoji">👨‍👩‍👧‍👦</span>
                                 <span class="text">Família</span>
                                 <small>Diversão para todos</small>
                             </button>
                             <button type="button" class="btn-option" data-value="3">
-                                <span class="emoji">🎉</span>
                                 <span class="text">Amigos</span>
                                 <small>Turma da diversão</small>
                             </button>
@@ -198,14 +197,13 @@
 
                     <!-- 2.2 Detalhes família (condicional para família) -->
                     <div class="form-group conditional" id="familia-group" style="display: none;">
-                        <label>👨‍👩‍👧‍👦 Detalhes da família</label>
+                        <label>Detalhes da família</label>
                         <p class="hint">Informe a composição da família para encontrarmos os melhores destinos e preços</p>
                         
                         <div class="familia-grid">
                             <!-- Adultos -->
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">🧑</span>
                                     <div>
                                         <strong>Adultos</strong>
                                         <small>12+ anos</small>
@@ -221,7 +219,6 @@
                             <!-- Crianças -->
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">👧</span>
                                     <div>
                                         <strong>Crianças</strong>
                                         <small>2–11 anos</small>
@@ -237,7 +234,6 @@
                             <!-- Bebês -->
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">👶</span>
                                     <div>
                                         <strong>Bebês</strong>
                                         <small>0–1 ano (no colo)</small>
@@ -256,26 +252,22 @@
 
                     <!-- 3. Preferências de viagem (MULTI-SELECT) -->
                     <div class="form-group">
-                        <label>🎯 O que você mais busca nessa viagem?</label>
+                        <label>O que você mais busca nessa viagem?</label>
                         <p class="hint">Escolha uma ou mais opções</p>
                         <div class="button-group multi-select" data-field="preferencias" data-multi="true">
                             <button type="button" class="btn-option" data-value="relax">
-                                <span class="emoji">🌊</span>
                                 <span class="text">Relax total</span>
                                 <small>Descansar, aproveitar sem pressa e recarregar as energias</small>
                             </button>
                             <button type="button" class="btn-option" data-value="aventura">
-                                <span class="emoji">🏔️</span>
                                 <span class="text">Aventura e emoção</span>
                                 <small>Trilhar, explorar e sentir a adrenalina</small>
                             </button>
                             <button type="button" class="btn-option" data-value="cultura">
-                                <span class="emoji">🏛️</span>
                                 <span class="text">Cultura e história</span>
                                 <small>Mergulhar em tradições, arte e sabores locais</small>
                             </button>
                             <button type="button" class="btn-option" data-value="urbano">
-                                <span class="emoji">🏙️</span>
                                 <span class="text">Agito urbano</span>
                                 <small>Ruas movimentadas, vida noturna e muita energia</small>
                             </button>
@@ -285,19 +277,16 @@
 
                     <!-- 3.1 Escopo de destinos -->
                     <div class="form-group">
-                        <label>🌍 Pra onde você quer ir?</label>
+                        <label>Pra onde você quer ir?</label>
                         <p class="hint">A Tripinha busca destinos de acordo com sua preferência</p>
                         <div class="button-group escopo-group" data-field="escopo-destino">
                             <button type="button" class="btn-option btn-full" data-value="tanto_faz">
-                                <span class="emoji">🗺️</span>
                                 <span class="text">Tanto faz, surpreenda-me!</span>
                             </button>
                             <button type="button" class="btn-option btn-full" data-value="nacional">
-                                <span class="emoji">🏠</span>
                                 <span class="text">Destinos nacionais</span>
                             </button>
                             <button type="button" class="btn-option btn-full" data-value="internacional">
-                                <span class="emoji">✈️</span>
                                 <span class="text">Destinos internacionais</span>
                             </button>
                         </div>
@@ -306,7 +295,7 @@
 
                     <!-- 4. Datas -->
                     <div class="form-group">
-                        <label for="datas">📅 Quando será a sua viagem?</label>
+                        <label for="datas">Quando será a sua viagem?</label>
                         <p class="hint">Selecione a data de ida e volta</p>
                         <input 
                             type="text" 
@@ -319,30 +308,9 @@
                         <input type="hidden" id="data-volta">
                     </div>
 
-                    <!-- 5. Moeda -->
-                    <div class="form-group" id="moeda-group">
-                        <label>💰 Qual moeda você prefere usar?</label>
-                        <p class="hint">Escolha a moeda para definir seu orçamento</p>
-                        <div class="button-group" data-field="moeda">
-                            <button type="button" class="btn-option" data-value="BRL">
-                                <span class="emoji">💰</span>
-                                <span class="text">Real (BRL)</span>
-                            </button>
-                            <button type="button" class="btn-option" data-value="USD">
-                                <span class="emoji">💵</span>
-                                <span class="text">Dólar (USD)</span>
-                            </button>
-                            <button type="button" class="btn-option" data-value="EUR">
-                                <span class="emoji">💶</span>
-                                <span class="text">Euro (EUR)</span>
-                            </button>
-                        </div>
-                        <input type="hidden" id="moeda" required>
-                    </div>
-
                     <!-- 6. Orçamento — v3.1.2: placeholder atualizado -->
                     <div class="form-group" id="orcamento-group">
-                        <label for="orcamento">💸 Qual é o seu orçamento para passagens por pessoa?</label>
+                        <label for="orcamento">Qual é o seu orçamento para passagens por pessoa?</label>
                         <p class="hint">Valor para ida e volta (por pessoa acima de 2 anos)</p>
                         <div class="currency-input-wrapper">
                             <span class="currency-symbol">R$</span>
@@ -354,11 +322,32 @@
                                 required
                             >
                         </div>
+                        <p class="moeda-resumo" id="moeda-resumo">
+                            <span id="moeda-resumo-texto">Valores em reais (R$).</span>
+                            <button type="button" class="link-trocar-moeda" id="btn-trocar-moeda" aria-expanded="false" aria-controls="moeda-group">Trocar moeda</button>
+                        </p>
+                    </div>
+
+                    <!-- 6b. Moeda: real por padrão; as outras opções ficam atrás do link "Trocar moeda" -->
+                    <div class="form-group" id="moeda-group" hidden>
+                        <label>Moeda do orçamento</label>
+                        <div class="button-group" data-field="moeda">
+                            <button type="button" class="btn-option active" data-value="BRL">
+                                <span class="text">Real (BRL)</span>
+                            </button>
+                            <button type="button" class="btn-option" data-value="USD">
+                                <span class="text">Dólar (USD)</span>
+                            </button>
+                            <button type="button" class="btn-option" data-value="EUR">
+                                <span class="text">Euro (EUR)</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="moeda" value="BRL" required>
                     </div>
 
                     <!-- 7. Observações livres para a Tripinha -->
                     <div class="form-group">
-                        <label for="observacoes">💬 Quer dar uma dica extra pra Tripinha? <small style="font-weight:400; color:#999;">(opcional)</small></label>
+                        <label for="observacoes">Quer dar uma dica extra pra Tripinha? <small style="font-weight:400; color:#999;">(opcional)</small></label>
                         <p class="hint">Conte o que não pode faltar, o que você quer evitar, ou qualquer detalhe que ajude a Tripinha a farejar o destino perfeito pra você!</p>
                         <textarea 
                             id="observacoes" 
@@ -371,7 +360,7 @@
 
                     <!-- Botão Submit -->
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        🔍 Descobrir Destinos Perfeitos
+                        Descobrir Destinos Perfeitos
                     </button>
                 </form>
             </div>
@@ -380,7 +369,7 @@
             <div id="loading-container" style="display: none;">
                 <div class="loading-card">
                     <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha pensando" class="tripinha-loading">
-                    <h2>🐕 Tripinha está procurando...</h2>
+                    <h2>Tripinha está procurando...</h2>
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
@@ -397,7 +386,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- Scripts -->

@@ -1,4 +1,6 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.0
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.1
+// v1.1: fala e escolha da Tripinha por template com números do snapshot (sem texto de LLM);
+//       Tripinha em medalhão e topo padrão (benetrip-base.css).
 // Vercel Function que renderiza /destinos-baratos e /destinos-baratos/:cidade
 // já com os destinos, preços e datas embutidos no HTML (server-side rendering).
 //
@@ -32,7 +34,7 @@ import {
     renderTripinhaPickHtml,
     buildGoogleFlightsUrl,
 } from './_lib/discovery-shared.js';
-import { avaliarEvidencias, aplicarGuardaDeLinguagem, gerarFallbackInsight } from './_lib/tripinha-shared.js';
+import { montarConteudoTripinha } from './_lib/tripinha-shared.js';
 
 const SITE_URL = 'https://benetrip.com.br';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/images/favicon/web-app-manifest-512x512.png`;
@@ -106,7 +108,7 @@ function sendErrorPage(res, status, title, message) {
 </head>
 <body>
 <div class="discovery-empty" style="padding-top:80px;">
-    <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" onerror="this.style.display='none'">
+    <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" onerror="this.style.display='none'">
     <h3>${escapeHtml(title)}</h3>
     <p>${escapeHtml(message)}</p>
     <p style="margin-top:16px;"><a href="/destinos-baratos" style="color:#E87722;font-weight:600;">Ver destinos baratos</a></p>
@@ -140,16 +142,15 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
 
     const chips = montarChips(cidadeAtual, cidades);
     const badge = temDestinos ? badgeAtualizacao(snapshot.data) : null;
-    // Guarda de linguagem na RENDERIZAÇÃO: snapshots antigos foram gerados
-    // antes da regra de evidência e ainda guardam frases de urgência. Sem
-    // evidência de queda relevante e recente, a frase é trocada pelo texto
-    // factual derivado dos próprios dados.
-    const evidencias = temDestinos ? avaliarEvidencias(destinos, { dataSnapshot: snapshot.data }) : null;
-    const insightBruto = temDestinos ? (snapshot.insight || null) : null;
-    const insight = temDestinos
-        ? (aplicarGuardaDeLinguagem(insightBruto, evidencias) || gerarFallbackInsight(cidadeAtual.nome, destinos, evidencias))
-        : null;
-    const tripinhaPick = temDestinos ? (snapshot.tripinha_pick || null) : null;
+    // Fala e escolha da Tripinha montadas aqui, do dado bruto já com a mesma
+    // variação dos cards. O texto gravado pelo LLM no snapshot (insight) não é
+    // mais exibido: ele citava números calculados com outra janela de
+    // histórico (balão "caiu R$ 225" contra card "R$ 578 -> R$ 360").
+    const conteudoTripinha = temDestinos
+        ? montarConteudoTripinha(cidadeAtual.nome, destinos, { dataSnapshot: snapshot.data })
+        : { insight: null, escolha: null };
+    const insight = conteudoTripinha.insight;
+    const tripinhaPick = conteudoTripinha.escolha;
     const quedasHtml = temDestinos ? renderQuedasHtml(destinos) : '';
     const pickHtml = temDestinos ? renderTripinhaPickHtml(tripinhaPick, destinos) : '';
 
@@ -193,6 +194,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Styles -->
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
     <link rel="stylesheet" href="/assets/css/discovery.css">
 
     <!-- Vercel Analytics -->
@@ -211,7 +213,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
          ======================================== -->
     <section class="discovery-hero">
         <div class="container hero-content">
-            <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar"
                  onerror="this.style.display='none'">
             <h1 id="hero-title">Destinos Baratos Saindo de ${escapeHtml(cidadeAtual.nome)}</h1>
             <p class="hero-subtitle" id="hero-subtitle">
@@ -268,7 +270,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
          pra SEO). O JS só busca via API quando o snapshot não tem insight.
          ======================================== -->
     <div class="tripinha-insight-bar" id="tripinha-insight-bar" style="${insight ? '' : 'display:none;'}">
-        <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="insight-avatar"
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="insight-avatar"
              onerror="this.style.display='none'">
         <p class="insight-text" id="tripinha-insight-text">${insight ? escapeHtml(insight) : ''}</p>
     </div>
@@ -344,7 +346,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
          BLOCO 7: EMPTY / ERROR STATE
          ======================================== -->
     <div class="discovery-empty" id="empty-state" style="${temDestinos ? 'display:none;' : ''}">
-        <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha"
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha"
              onerror="this.style.display='none'">
         <h3>Nenhum destino encontrado</h3>
         <p id="empty-message">Ainda não temos um snapshot de preços para ${escapeHtml(cidadeAtual.nome)}. Tente outra cidade de origem ou volte em algumas horas.</p>
@@ -374,7 +376,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
          BLOCO 9: CTA FINAL
          ======================================== -->
     <section class="discovery-cta" id="cta-section" style="${temDestinos ? '' : 'display:none;'}">
-        <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="cta-avatar"
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="cta-avatar"
              onerror="this.style.display='none'">
         <h2>Quer algo mais parecido com você?</h2>
         <p>A Tripinha analisa seu perfil e encontra destinos que combinam 100% com você.</p>

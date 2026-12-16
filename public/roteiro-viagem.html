@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- roteiro-viagem.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -50,6 +52,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
 
@@ -60,9 +63,8 @@
     <!-- Hero -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
-                 onerror="this.style.display='none'">
-            <h1>Monte seu roteiro perfeito! 🗺️</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Monte seu roteiro perfeito!</h1>
             <p>Conte pra Tripinha sobre sua viagem e ela cria um <strong>roteiro dia a dia personalizado</strong>, com dicas e links para cada lugar!</p>
         </div>
     </section>
@@ -78,7 +80,7 @@
                          1. DESTINOS (Multi-Destino v2.0)
                          ================================================ -->
                     <div class="form-group">
-                        <label>📍 Para onde você vai?</label>
+                        <label>Para onde você vai?</label>
                         <p class="hint">Adicione um ou mais destinos para sua viagem</p>
 
                         <!-- Container dinâmico dos destinos -->
@@ -98,12 +100,12 @@
 
                                 <div class="destino-card-body">
                                     <div class="form-group" style="margin-bottom:16px;">
-                                        <label for="destino-1">📍 Cidade e país</label>
+                                        <label for="destino-1">Cidade e país</label>
                                         <input type="text" id="destino-1" class="text-input" placeholder="Ex: Lisboa, Portugal" required autocomplete="off">
                                     </div>
 
                                     <div class="form-group" style="margin-bottom:16px;">
-                                        <label for="datas-roteiro-1">📅 Datas neste destino</label>
+                                        <label for="datas-roteiro-1">Datas neste destino</label>
                                         <input type="text" id="datas-roteiro-1" class="text-input" placeholder="Clique para selecionar" readonly required>
                                         <input type="hidden" id="data-chegada-1">
                                         <input type="hidden" id="data-saida-1">
@@ -111,11 +113,11 @@
 
                                     <div class="time-row">
                                         <div class="time-field">
-                                            <label for="horario-chegada-1">🛬 Chegada</label>
+                                            <label for="horario-chegada-1">Chegada</label>
                                             <input type="time" id="horario-chegada-1" class="time-input" value="14:00">
                                         </div>
                                         <div class="time-field">
-                                            <label for="horario-partida-1">🛫 Partida</label>
+                                            <label for="horario-partida-1">Partida</label>
                                             <input type="time" id="horario-partida-1" class="time-input" value="18:00">
                                         </div>
                                     </div>
@@ -140,26 +142,22 @@
 
                     <!-- 2. Com quem viaja -->
                     <div class="form-group">
-                        <label>👥 Com quem você vai viajar?</label>
+                        <label>Com quem você vai viajar?</label>
                         <p class="hint">Escolha quem estará com você</p>
                         <div class="button-group" data-field="companhia-roteiro">
                             <button type="button" class="btn-option" data-value="0">
-                                <span class="emoji">🧳</span>
                                 <span class="text">Sozinho(a)</span>
                                 <small>Aventura solo</small>
                             </button>
                             <button type="button" class="btn-option" data-value="1">
-                                <span class="emoji">❤️</span>
                                 <span class="text">Casal</span>
                                 <small>Viagem romântica</small>
                             </button>
                             <button type="button" class="btn-option" data-value="2">
-                                <span class="emoji">👨‍👩‍👧‍👦</span>
                                 <span class="text">Família</span>
                                 <small>Diversão para todos</small>
                             </button>
                             <button type="button" class="btn-option" data-value="3">
-                                <span class="emoji">🎉</span>
                                 <span class="text">Amigos</span>
                                 <small>Turma da diversão</small>
                             </button>
@@ -180,12 +178,11 @@
 
                     <!-- 2.2 Detalhes família (condicional) -->
                     <div class="form-group conditional" id="familia-roteiro-group" style="display: none;">
-                        <label>👨‍👩‍👧‍👦 Detalhes da família</label>
+                        <label>Detalhes da família</label>
                         <p class="hint">Informe a composição para personalizar o roteiro</p>
                         <div class="familia-grid">
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">🧑</span>
                                     <div><strong>Adultos</strong><small>12+ anos</small></div>
                                 </div>
                                 <div class="number-input-compact">
@@ -196,7 +193,6 @@
                             </div>
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">👧</span>
                                     <div><strong>Crianças</strong><small>2–11 anos</small></div>
                                 </div>
                                 <div class="number-input-compact">
@@ -207,7 +203,6 @@
                             </div>
                             <div class="familia-item">
                                 <div class="familia-label">
-                                    <span class="familia-emoji">👶</span>
                                     <div><strong>Bebês</strong><small>0–1 ano (no colo)</small></div>
                                 </div>
                                 <div class="number-input-compact">
@@ -222,23 +217,19 @@
 
                     <!-- 3. Tipo de experiência (multi-select) -->
                     <div class="form-group">
-                        <label>🎯 Que tipo de experiência você busca?</label>
+                        <label>Que tipo de experiência você busca?</label>
                         <p class="hint">Escolha uma ou mais opções</p>
                         <div class="button-group multi-select" data-field="preferencias-roteiro" data-multi="true">
                             <button type="button" class="btn-option" data-value="relax">
-                                <span class="emoji">🌊</span>
                                 <span class="text">Relax total</span>
                             </button>
                             <button type="button" class="btn-option" data-value="aventura">
-                                <span class="emoji">🏔️</span>
                                 <span class="text">Aventura</span>
                             </button>
                             <button type="button" class="btn-option" data-value="cultura">
-                                <span class="emoji">🏛️</span>
                                 <span class="text">Cultura</span>
                             </button>
                             <button type="button" class="btn-option" data-value="urbano">
-                                <span class="emoji">🏙️</span>
                                 <span class="text">Agito urbano</span>
                             </button>
                         </div>
@@ -247,21 +238,18 @@
 
                     <!-- 4. Intensidade -->
                     <div class="form-group">
-                        <label>⚡ Qual o ritmo do seu roteiro?</label>
+                        <label>Qual o ritmo do seu roteiro?</label>
                         <p class="hint">Escolha a intensidade das atividades por dia</p>
                         <div class="button-group button-group-3" data-field="intensidade-roteiro">
                             <button type="button" class="btn-option" data-value="leve">
-                                <span class="emoji">🧘</span>
                                 <span class="text">Leve</span>
                                 <small>Sem pressa</small>
                             </button>
                             <button type="button" class="btn-option" data-value="moderado">
-                                <span class="emoji">🚶</span>
                                 <span class="text">Moderado</span>
                                 <small>Equilibrado</small>
                             </button>
                             <button type="button" class="btn-option" data-value="intenso">
-                                <span class="emoji">🏃</span>
                                 <span class="text">Intenso</span>
                                 <small>Tudo ao máximo</small>
                             </button>
@@ -271,21 +259,18 @@
 
                     <!-- 5. Orçamento atividades -->
                     <div class="form-group">
-                        <label>💰 Orçamento para atividades</label>
+                        <label>Orçamento para atividades</label>
                         <p class="hint">Qual o nível de gasto com passeios e experiências?</p>
                         <div class="button-group button-group-3" data-field="orcamento-roteiro">
                             <button type="button" class="btn-option" data-value="economico">
-                                <span class="emoji">🪙</span>
                                 <span class="text">Econômico</span>
                                 <small>Gratuito e barato</small>
                             </button>
                             <button type="button" class="btn-option" data-value="medio">
-                                <span class="emoji">💵</span>
                                 <span class="text">Médio</span>
                                 <small>Mix equilibrado</small>
                             </button>
                             <button type="button" class="btn-option" data-value="alto">
-                                <span class="emoji">💎</span>
                                 <span class="text">Alto</span>
                                 <small>Experiências premium</small>
                             </button>
@@ -295,18 +280,15 @@
 
                     <!-- 6. Observações livres -->
                     <div class="form-group">
-                        <label for="observacoes-roteiro">📝 Algum pedido especial pra Tripinha?</label>
+                        <label for="observacoes-roteiro">Algum pedido especial pra Tripinha?</label>
                         <div class="observacoes-briefing">
                             <div class="briefing-item briefing-incluir">
-                                <span class="briefing-icon">✅</span>
                                 <span>O que <strong>não pode faltar</strong> no roteiro</span>
                             </div>
                             <div class="briefing-item briefing-excluir">
-                                <span class="briefing-icon">🚫</span>
                                 <span>O que <strong>não pode ter de jeito nenhum</strong></span>
                             </div>
                             <div class="briefing-item briefing-outros">
-                                <span class="briefing-icon">💡</span>
                                 <span>Restrições, necessidades ou desejos especiais</span>
                             </div>
                         </div>
@@ -324,7 +306,7 @@
 
                     <!-- Submit -->
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        🗺️ Gerar Meu Roteiro Personalizado
+                        Gerar Meu Roteiro Personalizado
                     </button>
                 </form>
             </div>
@@ -334,7 +316,7 @@
                 <div class="loading-card">
                     <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha pensando" class="tripinha-loading"
                          onerror="this.style.display='none'">
-                    <h2>🗺️ Tripinha montando seu roteiro...</h2>
+                    <h2>Tripinha montando seu roteiro...</h2>
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
@@ -350,7 +332,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- Scripts -->
