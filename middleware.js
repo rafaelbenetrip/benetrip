@@ -1,5 +1,15 @@
 /**
- * Vercel Edge Middleware - Prerendering com Prerender.io
+ * Vercel Edge Middleware v2.0 - Home por cidade + Prerendering com Prerender.io
+ *
+ * v2.0 — A home ("/") passa a ser renderizada no servidor por
+ *        api/home-page.js. O middleware lê a cidade do visitante
+ *        (header x-vercel-ip-city, só para IP no Brasil), associa a uma das
+ *        30 origens com snapshot e reescreve para /api/home-page?origem=XXX.
+ *        A cidade vai na query para o CDN guardar uma cópia por origem.
+ *        Sem cidade reconhecida: São Paulo. Bots recebem o mesmo HTML
+ *        (já completo), sem passar pelo Prerender.io.
+ *
+ * 0. HOME: ver v2.0 acima.
  *
  * COMO FUNCIONA:
  * ==============
@@ -23,6 +33,8 @@
  *   no painel da Vercel (Settings > Environment Variables)
  * - Ou diretamente no .env local para testes
  */
+
+import { origemDoVisitante, origemPorCodigo, ORIGEM_PADRAO } from './api/_lib/origem-detectada.js';
 
 // Lista de User-Agents de crawlers conhecidos
 const BOT_AGENTS = [
@@ -134,9 +146,30 @@ async function getPrerenderedPage(url, token) {
  * Edge Middleware principal
  * Executa no Edge Runtime da Vercel (rápido, global)
  */
+/**
+ * Home: escolhe a origem e reescreve para a função SSR.
+ * ?origem=XXX (código válido) tem prioridade, útil para conferir outra cidade.
+ */
+function rewriteHome(request, url) {
+  var pedida = origemPorCodigo(url.searchParams.get('origem'));
+  var detectada = origemDoVisitante({
+    cidade: request.headers.get('x-vercel-ip-city'),
+    pais: request.headers.get('x-vercel-ip-country')
+  });
+  var codigo = (pedida || detectada || { codigo: ORIGEM_PADRAO }).codigo;
+  var destino = new URL('/api/home-page?origem=' + codigo, url.origin);
+  return new Response(null, {
+    headers: { 'x-middleware-rewrite': destino.toString() }
+  });
+}
+
 export default async function middleware(request) {
   var url = new URL(request.url);
   var pathname = url.pathname;
+
+  if (pathname === '/') {
+    return rewriteHome(request, url);
+  }
 
   // Ignora rotas que não são páginas HTML
   if (!shouldProcess(pathname)) {

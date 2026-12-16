@@ -1,4 +1,7 @@
 // Regra do feriado em destaque (P0 — home + /escapadas)
+// v1.1 — a home passou a ser SSR (api/home-page.js); os testes que liam o
+//        radar em public/index.html foram trocados por um que garante a fonte
+//        única (janelas do Escapadas).
 // Feriado a menos de 7 dias sai de cartaz: a chamada passa para o próximo do
 // calendário. As duas superfícies (radar da home e barra da /escapadas) e a
 // lista de janelas pesquisadas precisam apontar para o MESMO feriado — o bug
@@ -64,19 +67,13 @@ test('o feriado em destaque sempre tem janela de voos para oferecer', () => {
     }
 });
 
-test('o radar da home usa a mesma faixa de antecedência do backend', () => {
-    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-    assert.match(html, new RegExp(`const MIN_DIAS = ${MIN_DIAS_FERIADO}, MAX_DIAS = ${MAX_DIAS_FERIADO};`));
-    assert.match(html, /diasAte\(f\) >= MIN_DIAS && diasAte\(f\) <= MAX_DIAS/);
-    // O radar só mostra feriado a 7+ dias: "é hoje/amanhã" viraria mentira.
-    assert.ok(!/É amanhã/.test(html.split('RADAR VAI E VEM')[0]));
-});
-
-test('a home e a /escapadas anunciam o mesmo feriado', () => {
-    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-    const slugsHome = [...html.matchAll(/\['([a-z-]+)', '[^']+', (?:new Date|mais)/g)].map((m) => m[1]);
-    const slugsBackend = proximosFeriados('2026-01-01', 12, 0).map((f) => f.slug);
-    for (const slug of slugsBackend) {
-        assert.ok(slugsHome.includes(slug), `home não conhece o feriado ${slug}`);
-    }
+// A home deixou de ter radar próprio em JS (public/index.html saiu na fase 2):
+// ela é renderizada por api/home-page.js a partir das MESMAS janelas do
+// Escapadas, então o feriado anunciado na home é sempre um que a /escapadas tem.
+test('a home tira os feriados das janelas do Escapadas', () => {
+    const src = readFileSync(new URL('../api/home-page.js', import.meta.url), 'utf8');
+    assert.match(src, /janelasAtivas\(/);
+    assert.match(src, /fetchSnapshotsEscapadas\(/);
+    assert.match(src, /feriadosDaHome\(/);
+    assert.ok(!/new Date\(\d{4}, \d+, \d+\)/.test(src), 'home não pode ter feriado com data fixa no código');
 });

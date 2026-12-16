@@ -1,7 +1,12 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.3 - ESCOPO NACIONAL + FIX GEO
+ * Versão GOOGLE FLIGHTS v4.5.4 - ESCOPO NACIONAL + FIX GEO
  * 
+ * v4.5.4: formulário abre com a origem provável (?origem= vindo da home ou
+ *         cidade do IP, via /api/sugestao-origem, sem API paga) e com as datas
+ *         do próximo feriado (mesmo calendário do Escapadas). Só preenche campo
+ *         vazio e tudo continua editável.
+ *
  * v4.5.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha);
  *         moeda em real por padrão, outras moedas atrás do link "Trocar moeda".
  *
@@ -83,9 +88,9 @@ const BenetripDiscovery = {
         console.error('[Benetrip ERROR]', ...args);
     },
     init() {
-        this.log('🐕 Benetrip Discovery v4.5.2 (Escopo Nacional) inicializando...');
+        this.log('🐕 Benetrip Discovery v4.5.4 inicializando...');
         
-        this.carregarCidades();
+        const cidadesProntas = this.carregarCidades();
         this.setupFormEvents();
         this.setupAutocomplete();
         this.setupCalendar();
@@ -96,6 +101,7 @@ const BenetripDiscovery = {
         this.setupCurrencyInput();
         this.setupObservacoesCounter();
         this.setupHistoryNavigation();
+        cidadesProntas.finally(() => this.preencherSugestao());
 
         if (typeof BenetripAnalytics !== 'undefined') BenetripAnalytics.toolViewed('descobrir-destinos');
 
@@ -285,6 +291,24 @@ const BenetripDiscovery = {
         }
         return null;
     },
+    // v4.5.4: item do JSON de cidades -> objeto de origem usado no formulário
+    paraOpcaoDeOrigem(cidade) {
+        return {
+            code: cidade.iata,
+            displayCode: cidade.iata_city_code || cidade.iata,
+            name: cidade.cidade,
+            state: cidade.sigla_estado,
+            country: cidade.pais,
+            countryCode: cidade.codigo_pais,
+            airport: cidade.aeroporto || null,
+            isCityCode: cidade.is_city_code || false,
+            aeroportosIncluidos: cidade.aeroportos_incluidos || null,
+            // v4.5: Dados geo do JSON para enviar ao backend
+            kgmid_pais: cidade.kgmid_pais || null,
+            continente: cidade.continente || null,
+            kgmid_continente: cidade.kgmid_continente || null
+        };
+    },
     // ================================================================
     // v4.5: buscarCidades inclui dados geo do JSON
     // ================================================================
@@ -303,21 +327,7 @@ const BenetripDiscovery = {
                 return nomeNorm.includes(termoNorm) || iataNorm.includes(termoNorm) || aeroNorm.includes(termoNorm);
             })
             .slice(0, 10)
-            .map(cidade => ({
-                code: cidade.iata,
-                displayCode: cidade.iata_city_code || cidade.iata,
-                name: cidade.cidade,
-                state: cidade.sigla_estado,
-                country: cidade.pais,
-                countryCode: cidade.codigo_pais,
-                airport: cidade.aeroporto || null,
-                isCityCode: cidade.is_city_code || false,
-                aeroportosIncluidos: cidade.aeroportos_incluidos || null,
-                // v4.5: Dados geo do JSON para enviar ao backend
-                kgmid_pais: cidade.kgmid_pais || null,
-                continente: cidade.continente || null,
-                kgmid_continente: cidade.kgmid_continente || null
-            }));
+            .map(cidade => this.paraOpcaoDeOrigem(cidade));
         
         // v4.4: Ordenar para que cidades agrupadas apareçam PRIMEIRO
         resultados.sort((a, b) => {
@@ -408,6 +418,57 @@ const BenetripDiscovery = {
         
         this.log('📍 Origem:', cidade.name, `| code: ${cidade.code} | display: ${codeDisplay} | agrupada: ${cidade.isCityCode} | geo: ${cidade.continente || '?'} | pais: ${cidade.country || '?'}`);
     },
+    // ================================================================
+    // v4.5.4: origem provável + datas do próximo feriado
+    // Fonte: /api/sugestao-origem (header de cidade do IP ou ?origem= da
+    // home; feriado do calendário do Escapadas). Nada é inventado: sem
+    // origem reconhecida o campo fica vazio, como antes. Só preenche o que
+    // a pessoa ainda não tocou.
+    // ================================================================
+    async preencherSugestao() {
+        const pedida = new URLSearchParams(window.location.search).get('origem') || '';
+        const query = /^[A-Za-z]{3}$/.test(pedida) ? `?origem=${encodeURIComponent(pedida.toUpperCase())}` : '';
+        let sugestao;
+        try {
+            const resp = await fetch(`/api/sugestao-origem${query}`);
+            if (!resp.ok) return;
+            sugestao = await resp.json();
+        } catch (e) {
+            return;
+        }
+
+        const inputOrigem = document.getElementById('origem');
+        if (sugestao.origem && inputOrigem && !this.state.origemSelecionada && !inputOrigem.value.trim()) {
+            const cidade = this.cidadeDaOrigemSugerida(sugestao.origem);
+            if (cidade) {
+                this.selecionarOrigem(this.paraOpcaoDeOrigem(cidade));
+                this.trocarDica(inputOrigem, `Deixei ${sugestao.origem.nome} preenchida. Se for sair de outro lugar, é só trocar.`);
+            }
+        }
+
+        const dataIda = document.getElementById('data-ida');
+        const f = sugestao.feriado;
+        if (f && this.calendario && dataIda && !dataIda.value) {
+            this.calendario.setDate([f.ida, f.volta], true);
+            const [ida, volta] = [f.ida, f.volta].map(iso => iso.split('-').reverse().slice(0, 2).join('/'));
+            this.trocarDica(document.getElementById('datas'), `Sugeri o feriado de ${f.nome}: ${ida} a ${volta}. Pode mudar à vontade.`);
+        }
+    },
+    cidadeDaOrigemSugerida(origem) {
+        if (!this.state.cidadesData || !origem) return null;
+        const nome = this.normalizarTexto(origem.nome);
+        const candidatas = this.state.cidadesData.filter(c =>
+            this.normalizarTexto(c.cidade) === nome &&
+            c.sigla_estado === origem.estado &&
+            (c.iata === origem.codigo || (c.aeroportos_incluidos || []).includes(origem.codigo))
+        );
+        // Cidade com vários aeroportos: a opção "todos os aeroportos" primeiro
+        return candidatas.find(c => c.is_city_code) || candidatas[0] || null;
+    },
+    trocarDica(campo, texto) {
+        const dica = campo?.closest('.form-group')?.querySelector('.hint');
+        if (dica) dica.textContent = texto;
+    },
     setupCalendar() {
         const input = document.getElementById('datas');
         const dataIda = document.getElementById('data-ida');
@@ -416,7 +477,7 @@ const BenetripDiscovery = {
         const amanha = new Date();
         amanha.setDate(amanha.getDate() + 1);
         
-        flatpickr(input, {
+        this.calendario = flatpickr(input, {
             mode: 'range',
             minDate: amanha,
             dateFormat: 'Y-m-d',
