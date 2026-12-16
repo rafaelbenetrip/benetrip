@@ -1,7 +1,10 @@
 /*
- * BENETRIP BASE v1.0
+ * BENETRIP BASE v1.1
  * Padrões visuais compartilhados por todas as páginas internas.
  *
+ * v1.1: topo padrão branco, com faixa laranja no alto e linha fina embaixo;
+ *       medalhão da Tripinha com contorno laranja. Sai o texto cinza escuro
+ *       sobre fundo laranja.
  * v1.0: reserva a altura do header injetado por JS (sem pulo de layout);
  *       topo padrão das páginas (o mesmo em todas: antes umas eram laranja
  *       com degradê e outras azuis); Tripinha sempre no mesmo medalhão;
@@ -11,8 +14,9 @@
  * Os seletores começam por `body` para valer sobre as regras antigas de
  * cada ferramenta (.hero-section h1 etc.) sem depender da ordem dos arquivos.
  *
- * Contraste: texto branco sobre o laranja #E87722 dá 2,96:1 e reprova até em
- * título grande. No topo laranja o texto é o cinza escuro #21272A (5,1:1).
+ * Contraste: texto branco sobre o laranja #E87722 dá 2,96:1 e sobre o azul
+ * #00A3E0 dá 2,87:1; os dois reprovam até em título grande. Por isso o topo é
+ * branco com texto #21272A (15,8:1) e o laranja fica como destaque.
  */
 
 /* ===== Header injetado: espaço reservado ===== */
@@ -23,8 +27,10 @@ body .hero-section,
 body .discovery-hero,
 body .profile-hero,
 body .bt-topo {
-    background: #E87722;
+    background: #FFFFFF;
     color: #21272A;
+    border-top: 6px solid #E87722;
+    border-bottom: 1px solid rgba(33, 39, 42, 0.12);
     padding: 28px 16px 32px;
     text-align: center;
     position: relative;
@@ -90,12 +96,12 @@ body .bt-topo-tripinha {
     width: 88px;
     height: 88px;
     border-radius: 50%;
-    border: 4px solid #FFFFFF;
+    border: 4px solid #E87722;
     background: #FFFFFF;
     object-fit: cover;
     display: block;
     margin: 0 auto 14px;
-    box-shadow: 0 6px 20px rgba(33, 39, 42, 0.18);
+    box-shadow: none;
     animation: none;
 }
 

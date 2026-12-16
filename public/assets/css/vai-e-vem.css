@@ -1,5 +1,7 @@
 /* ========================================
-   BENETRIP VAI E VEM v1.1
+   BENETRIP VAI E VEM v1.2
+   v1.2: chips de persona com contorno cinza (o topo passou a ser branco e o
+         chip branco sumia no fundo).
    v1.1: botão "Farejar Minha Rota" sai do modo fixo enquanto uma linha de chips
          (dias, meses, moeda) passa pelo rodapé da tela (antes cobria os chips);
          chips de persona com texto escuro sobre branco (contraste no topo laranja).
@@ -42,7 +44,7 @@
 
 .persona-chip {
     background: #FFFFFF;
-    border: 1px solid #FFFFFF;
+    border: 1px solid rgba(33, 39, 42, 0.22);
     color: #21272A;
     padding: 6px 14px;
     border-radius: 999px;

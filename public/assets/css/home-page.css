@@ -1,13 +1,17 @@
 /*
- * BENETRIP HOME PAGE v1.0
+ * BENETRIP HOME PAGE v1.1
  * Estilos da home renderizada no servidor (api/home-page.js).
  *
+ * v1.1: topo branco com o laranja de destaque (faixa no alto, sublinhado no
+ *       nome da cidade, contorno da Tripinha, do balão e do botão secundário).
+ *       Sai o texto cinza escuro sobre fundo laranja.
  * v1.0: topo laranja no padrão das páginas internas, com a Tripinha e o balão
  *       da melhor oferta; faixa de baratos com rolagem horizontal no celular;
  *       próximos feriados; três entradas por momento da viagem; rodapé.
  *
  * Paleta: #E87722, #00A3E0, #FFFFFF, #21272A. Cinzas são transparências do
- * #21272A. Texto sobre o laranja é sempre #21272A (branco reprova em contraste).
+ * #21272A. Nenhum texto fica sobre laranja ou azul: branco nessas cores reprova em
+ * contraste (2,96:1 e 2,87:1), e o laranja fica como destaque.
  * Nada começa invisível: o conteúdo aparece sem depender de rolagem ou JS.
  */
 
@@ -43,8 +47,10 @@ a:focus-visible, button:focus-visible, input:focus-visible {
    1. TOPO
    ============================================================ */
 .home-topo {
-    background: var(--h-laranja);
+    background: var(--h-branco);
     color: var(--h-escuro);
+    border-top: 6px solid var(--h-laranja);
+    border-bottom: 1px solid var(--h-linha);
     padding: 18px 16px 24px;
 }
 
@@ -68,7 +74,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     color: var(--h-escuro);
 }
 
-.home-titulo-cidade { white-space: nowrap; }
+.home-titulo-cidade {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--h-laranja);
+    text-decoration-thickness: 6px;
+    text-underline-offset: 6px;
+}
 
 /* Tripinha + balão */
 .home-tripinha {
@@ -83,9 +95,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     height: 96px;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 4px solid var(--h-branco);
+    border: 4px solid var(--h-laranja);
     background: var(--h-branco);
-    box-shadow: 0 6px 20px rgba(33, 39, 42, 0.18);
 }
 
 .home-balao {
@@ -98,20 +109,20 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     background: var(--h-branco);
     color: var(--h-escuro);
     text-decoration: none;
+    border: 2px solid var(--h-laranja);
     border-radius: var(--h-raio);
     padding: 10px;
-    box-shadow: 0 6px 20px rgba(33, 39, 42, 0.16);
 }
 
 /* rabinho do balão apontando para a Tripinha */
 .home-balao::before {
     content: '';
     position: absolute;
-    left: -8px;
+    left: -10px;
     top: 28px;
     border-width: 8px 8px 8px 0;
     border-style: solid;
-    border-color: transparent var(--h-branco) transparent transparent;
+    border-color: transparent var(--h-laranja) transparent transparent;
 }
 
 .home-balao-foto {
@@ -168,7 +179,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     border-radius: 999px;
     padding: 0 16px;
     height: 48px;
-    box-shadow: 0 4px 14px rgba(33, 39, 42, 0.14);
+    border: 2px solid rgba(33, 39, 42, 0.22);
 }
 
 .home-origem-campo svg { color: var(--h-escuro); flex-shrink: 0; }
@@ -252,6 +263,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .home-cta-secundario {
     background: var(--h-branco);
     color: var(--h-escuro);
+    box-shadow: inset 0 0 0 2px var(--h-laranja);
 }
 
 .home-cta-secundario:hover { box-shadow: inset 0 0 0 2px var(--h-escuro); }
@@ -568,10 +580,10 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     .home-balao { width: 100%; max-width: 420px; padding: 14px; }
     .home-balao::before {
         left: 50%;
-        top: -8px;
+        top: -10px;
         transform: translateX(-50%);
         border-width: 0 8px 8px 8px;
-        border-color: transparent transparent var(--h-branco) transparent;
+        border-color: transparent transparent var(--h-laranja) transparent;
     }
     .home-balao-foto { width: 88px; height: 88px; }
     .home-balao-texto { font-size: 0.95rem; }
