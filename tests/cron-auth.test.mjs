@@ -1,4 +1,5 @@
-// tests/cron-auth.test.mjs v1.0
+// tests/cron-auth.test.mjs v1.1
+// v1.1: o cron api/cron/instagram-post.js entra nos mesmos testes de recusa.
 // v1.0: autenticação das rotas do Instagram falha fechada. Só caminhos de
 //       recusa: nenhum teste chama as rotas com o segredo certo, e o fetch
 //       global é trocado por um que falha, para provar que nada sai daqui.
@@ -7,6 +8,7 @@ import assert from 'node:assert/strict';
 import { verificarCronSecret } from '../api/_lib/cron-auth.js';
 import generatePost from '../api/instagram/generate-post.js';
 import publish from '../api/instagram/publish.js';
+import instagramPostCron from '../api/cron/instagram-post.js';
 
 const SEGREDO = 'segredo-de-teste-123';
 let fetchOriginal;
@@ -68,7 +70,11 @@ test('helper: com CRON_SECRET recusa ausente, errado, prefixo e sufixo', () => {
     }
 });
 
-for (const [nome, handler] of [['generate-post', generatePost], ['publish', publish]]) {
+for (const [nome, handler] of [
+    ['generate-post', generatePost],
+    ['publish', publish],
+    ['cron instagram-post', instagramPostCron],
+]) {
     test(`${nome}: sem CRON_SECRET responde 503 e não faz nada`, async () => {
         delete process.env.CRON_SECRET;
         const res = resFalsa();

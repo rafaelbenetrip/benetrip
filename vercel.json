@@ -4,10 +4,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/recommendations.js": {
-      "memory": 1024,
-      "maxDuration": 300
-    },
     "api/flight-search.js": {
       "memory": 1024,
       "maxDuration": 90
@@ -115,7 +111,13 @@
     { "source": "/multidatas.html", "destination": "/comparar-voos", "statusCode": 308 },
     { "source": "/create-itinerary", "destination": "/roteiro-viagem", "statusCode": 308 },
     { "source": "/create-itinerary.html", "destination": "/roteiro-viagem", "statusCode": 308 },
-    { "source": "/index.html", "destination": "/", "statusCode": 308 }
+    { "source": "/index.html", "destination": "/", "statusCode": 308 },
+    { "source": "/chat", "destination": "/descobrir-destinos", "statusCode": 301 },
+    { "source": "/chat.html", "destination": "/descobrir-destinos", "statusCode": 301 },
+    { "source": "/chat/index", "destination": "/descobrir-destinos", "statusCode": 301 },
+    { "source": "/chat/index.html", "destination": "/descobrir-destinos", "statusCode": 301 },
+    { "source": "/destinos", "destination": "/descobrir-destinos", "statusCode": 301 },
+    { "source": "/destinos.html", "destination": "/descobrir-destinos", "statusCode": 301 }
   ],
   "rewrites": [
     { "source": "/", "destination": "/api/home-page" },
