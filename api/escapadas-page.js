@@ -1,4 +1,5 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.1
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.2
+// v1.2: cards com "Montar roteiro" e "Ver semana mais barata" abaixo do link do Google Flights.
 // v1.1: sem ?janela=, a página abre na janela de menor preço recomendável.
 //       Tripinha em medalhão, topo padrão (benetrip-base.css), sem emoji nos chips e na barra de feriado.
 // Renderiza /escapadas e /escapadas/:cidade: viagens de fim de semana e
@@ -351,7 +352,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
                 <span class="section-count" id="section-count">${recomendados.length} destino${recomendados.length !== 1 ? 's' : ''}${naoRecomendados.length > 0 ? ` &middot; ${naoRecomendados.length} fora` : ''}</span>
             </div>
         </div>
-        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${recomendados.map((d) => renderCardHtml(d, { escapada: true, href: hrefDoDestino(d, cidadeAtual), compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
+        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${recomendados.map((d) => renderCardHtml(d, { escapada: true, href: hrefDoDestino(d, cidadeAtual), origem: cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
     </main>
 
     <!-- ========================================
@@ -459,6 +460,7 @@ function renderNaoRecomendadosHtml(naoRecomendados, cidadeAtual, porAeroporto) {
             const card = renderCardHtml({ ...d, posicao: i + 1 }, {
                 escapada: true,
                 href: hrefDoDestino(d, cidadeAtual),
+                origem: cidadeAtual.codigo,
                 compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0,
             });
             return `<div class="nao-recomendado-item">

@@ -1,6 +1,8 @@
 /* ========================================
    DISCOVERY PAGES - BENETRIP
-   Versão: 3.0
+   Versão: 3.1
+   v3.1: card em <article class="dest-item"> com a barra de links
+         "Montar roteiro" e "Ver semana mais barata" (Destinos Baratos e Escapadas).
    Cores: Laranja #E87722, Azul #00A3E0
    ======================================== */
 
@@ -825,6 +827,53 @@ a.dest-card {
 }
 
 .dest-card-inner { display: flex; gap: 0; }
+
+/* Card com links secundários: a caixa visual passa para o <article>, o link
+   do Google Flights ocupa o corpo e a barra de ações fica embaixo. */
+.dest-item {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+.dest-item:hover { box-shadow: var(--shadow-hover); }
+.dest-item > .dest-card {
+    flex: 1;
+    border-radius: 0;
+    box-shadow: none;
+}
+.dest-item > .dest-card:hover { box-shadow: none; transform: none; }
+
+.dest-acoes {
+    display: flex;
+    border-top: 1px solid rgba(33, 39, 42, 0.1);
+}
+.dest-acao {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--gray-dark);
+    text-decoration: underline;
+    text-decoration-color: var(--orange-primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+.dest-acao + .dest-acao { border-left: 1px solid rgba(33, 39, 42, 0.1); }
+.dest-acao:hover { background: rgba(232, 119, 34, 0.08); }
+.dest-acao:focus-visible { outline: 3px solid var(--blue-secondary); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dest-item, .dest-card { transition: none; }
+}
 
 .dest-image-wrapper {
     width: 120px;

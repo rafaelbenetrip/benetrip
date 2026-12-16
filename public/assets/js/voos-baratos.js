@@ -1,7 +1,10 @@
 /**
  * BENETRIP - VOOS BARATOS
  * Encontre o período mais barato para viajar!
- * Versão: Calendar Heatmap v1.3 - Busca por aeroporto (benetrip-places.js)
+ * Versão: Calendar Heatmap v1.4 - Busca por aeroporto (benetrip-places.js)
+ * v1.4: ?buscar=0 na URL só preenche origem, destino, duração e mês, sem
+ *       disparar a busca (link "Ver semana mais barata" dos cards do Destinos
+ *       Baratos e do Escapadas). Sem o parâmetro, o comportamento é o de antes.
  * v1.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  */
 
@@ -28,7 +31,7 @@ const BenetripVoosBaratos = {
     // INICIALIZAÇÃO
     // ================================================================
     init() {
-        this.log('🐕 Benetrip Voos Baratos v1.2 (busca por aeroporto) inicializando...');
+        this.log('🐕 Benetrip Voos Baratos v1.4 (busca por aeroporto) inicializando...');
         this.preencherViaURL();
         this.setupAutocomplete('origem', 'origem-results', 'origem-data', 'origemSelecionada');
         this.setupAutocomplete('destino', 'destino-results', 'destino-data', 'destinoSelecionado');
@@ -41,6 +44,7 @@ const BenetripVoosBaratos = {
     // ================================================================
     // PRÉ-PREENCHIMENTO VIA URL (vindo da página de discovery)
     // Params: ?origem=GRU&destino=REC&nome=Recife&duracao=7&data_ida=2026-09-12&data_volta=2026-09-19
+    // &buscar=0 (v1.4): só preenche; a busca fica para o clique da pessoa.
     // data_ida/data_volta são as datas do preço mostrado no card de destinos
     // baratos: usadas para pré-selecionar o mês correspondente no calendário.
     // ================================================================
@@ -95,6 +99,12 @@ const BenetripVoosBaratos = {
         }
 
         // Auto-trigger: se origem e destino preenchidos via URL, buscar direto
+        // (a menos que o link tenha pedido só o preenchimento, com buscar=0)
+        const soPreencher = params.get('buscar') === '0';
+        if (soPreencher) {
+            this.log('📝 buscar=0: formulário preenchido, busca aguarda o clique.');
+            return;
+        }
         if (this.state.origemSelecionada && this.state.destinoSelecionado) {
             this.log('🚀 Auto-trigger: origem e destino preenchidos via URL, buscando direto...');
             setTimeout(() => {

@@ -1,4 +1,9 @@
-// api/home-page.js - BENETRIP HOME SSR v1.0
+// api/home-page.js - BENETRIP HOME SSR v1.1
+// v1.1: CORREÇÃO da queda da home em produção (FUNCTION_INVOCATION_FAILED):
+//       a leitura do CSS usava new URL(..., import.meta.url), que quebra no
+//       build CommonJS da Vercel ao carregar o módulo. Agora lê só por
+//       process.cwd() e qualquer falha volta para o <link> do CSS. A lista de
+//       cidades do autocomplete vem de ORIGENS (sem fs), não do JSON.
 // v1.0: home renderizada no servidor, com preços reais da origem do visitante.
 //       CSS da home embutido, foto da oferta pré-carregada e scripts com defer
 //       (desempenho no celular igual ou melhor que a home estática anterior).
@@ -15,7 +20,6 @@
 // a seção que depende do dado simplesmente não aparece (e o cache fica curto).
 
 import {
-    carregarCidades,
     escapeHtml,
     fetchSnapshotComVariacao,
     fmt,
@@ -23,7 +27,7 @@ import {
     buildGoogleFlightsUrl,
 } from './_lib/discovery-shared.js';
 import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO } from './_lib/escapadas-shared.js';
-import { ORIGEM_PADRAO, origemPorCodigo } from './_lib/origem-detectada.js';
+import { ORIGEM_PADRAO, ORIGENS, origemPorCodigo } from './_lib/origem-detectada.js';
 import {
     selecionarFaixa,
     falaDoBalao,
@@ -48,17 +52,14 @@ const CSS_HOME_URL = '/assets/css/home-page.css';
 const CSS_HOME = lerCssHome();
 
 function lerCssHome() {
-    const candidatos = [
-        path.join(process.cwd(), 'public', 'assets', 'css', 'home-page.css'),
-        new URL('../public/assets/css/home-page.css', import.meta.url),
-    ];
-    for (const c of candidatos) {
-        try {
-            const css = readFileSync(c, 'utf8');
-            // Nunca deixa o conteúdo fechar a tag <style> antes da hora
-            if (css && !/<\/style/i.test(css)) return css;
-        } catch { /* tenta o próximo */ }
-    }
+    // Sem import.meta: a Vercel compila as funções de api/ para CommonJS e
+    // import.meta.url chega vazio (foi o que derrubou a home na v1.0).
+    try {
+        const arquivo = path.join(process.cwd(), 'public', 'assets', 'css', 'home-page.css');
+        const css = readFileSync(arquivo, 'utf8');
+        // Nunca deixa o conteúdo fechar a tag <style> antes da hora
+        if (css && !/<\/style/i.test(css)) return css;
+    } catch { /* sem o arquivo no bundle: usa o <link> */ }
     return null;
 }
 
@@ -105,7 +106,8 @@ export default async function handler(req, res) {
     const faixa = selecionarFaixa(snapshot?.destinos || []);
     const html = renderPage({
         origem,
-        cidades: carregarCidades(),
+        // Lista pura (sem leitura de arquivo), espelho testado do JSON de cidades
+        cidades: ORIGENS,
         faixa,
         fala: falaDoBalao(faixa[0]),
         credito: credibilidade(snapshot, agora),

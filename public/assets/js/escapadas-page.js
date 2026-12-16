@@ -1,5 +1,7 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.1
+ * BENETRIP ESCAPADAS PAGE v1.2
+ * v1.2: card dentro de <article class="dest-item"> com "Montar roteiro" e
+ *       "Ver semana mais barata" abaixo do link do Google Flights.
  * v1.1: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  * v1.1: "boa" e "aceitável" no mesmo grupo na ordenação (antes um destino
  *       aceitável mais barato ficava atrás de todos os "boa"); quadro "Maior
@@ -670,6 +672,50 @@ const EscapadasPage = {
         return mapa;
     },
 
+    // ================================================================
+    // LINKS SECUNDÁRIOS DO CARD (espelha api/_lib/discovery-shared.js)
+    // Só preenchem formulário existente: o Voos Baratos recebe buscar=0
+    // e não dispara busca sozinho.
+    // ================================================================
+    noitesEntre(ida, volta) {
+        const iso = /^\d{4}-\d{2}-\d{2}$/;
+        if (!iso.test(ida || '') || !iso.test(volta || '')) return null;
+        const n = Math.round((Date.parse(volta + 'T12:00:00Z') - Date.parse(ida + 'T12:00:00Z')) / 86400000);
+        return n > 0 ? n : null;
+    },
+
+    hrefMontarRoteiro(d) {
+        const params = new URLSearchParams({ destino: d.nome || '' });
+        if (d.pais) params.set('pais', d.pais);
+        if (this.noitesEntre(d.data_ida, d.data_volta)) {
+            params.set('data_ida', d.data_ida);
+            params.set('data_volta', d.data_volta);
+        }
+        return '/roteiro-viagem?' + params.toString();
+    },
+
+    hrefSemanaMaisBarata(d) {
+        const params = new URLSearchParams({
+            origem: String(this.state.origemAtual || '').toUpperCase(),
+            destino: String(d.aeroporto || '').toUpperCase(),
+            nome: d.nome || '',
+        });
+        const dias = this.noitesEntre(d.data_ida, d.data_volta) || Number(d.duracao_ideal?.ideal) || null;
+        if (dias) params.set('duracao', String(Math.min(30, Math.max(3, dias))));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d.data_ida || '')) params.set('data_ida', d.data_ida);
+        params.set('buscar', '0');
+        return '/voos-baratos?' + params.toString();
+    },
+
+    renderAcoesCard(d) {
+        const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(this.state.origemAtual || ''));
+        const nome = this.esc(d.nome);
+        return `<div class="dest-acoes">
+                <a class="dest-acao" href="${this.esc(this.hrefMontarRoteiro(d))}" aria-label="Montar roteiro em ${nome}">Montar roteiro</a>
+                ${temRota ? `<a class="dest-acao" href="${this.esc(this.hrefSemanaMaisBarata(d))}" aria-label="Ver semana mais barata para ${nome}">Ver semana mais barata</a>` : ''}
+            </div>`;
+    },
+
     renderCard(d, posicaoExibida, opts) {
         const options = opts || {};
         const imgSrc = this.safeHref(d.imagem) || '/assets/images/tripinha/avatar-pensando.png';
@@ -703,6 +749,7 @@ const EscapadasPage = {
             : '';
 
         return `
+            <article class="dest-item">
             <a class="dest-card${!viab.recomendavel ? ' dest-card-inviavel' : ''}" href="${this.safeHref(this.hrefDoDestino(d))}" target="_blank" rel="noopener nofollow" data-aeroporto="${this.esc(aeroporto)}" data-nome="${nome}" data-duracao="${noites || ''}" data-ida="${this.esc(d.data_ida || '')}" data-volta="${this.esc(d.data_volta || '')}">
                 <div class="dest-card-inner">
                     <div class="dest-image-wrapper">
@@ -738,7 +785,9 @@ const EscapadasPage = {
                         </div>
                     </div>
                 </div>
-            </a>`;
+            </a>
+            ${this.renderAcoesCard(d)}
+            </article>`;
     },
 
     renderStats(destinos) {
