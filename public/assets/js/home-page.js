@@ -1,6 +1,11 @@
 /**
- * BENETRIP HOME PAGE v1.0
+ * BENETRIP HOME PAGE v1.1
  * Comportamento da home renderizada no servidor (api/home-page.js).
+ *
+ * v1.1 — Medição (fase 4), via BenetripAnalytics (Vercel Web Analytics):
+ *   - gf_home { rota, posicao }: card da faixa (posição 1..N) ou balão da
+ *     Tripinha (posicao 'balao'), ambos saem para o Google Flights;
+ *   - feriado_home { origem, janela }: card de feriado.
  *
  * v1.0 — Primeira versão:
  *   - Campo "Saindo de outra cidade?" com autocomplete sobre as 30 cidades
@@ -235,9 +240,34 @@
         mostrarContinuar();
     }
 
+    // ============================================================
+    // MEDIÇÃO DE CLIQUES (sem dado pessoal: só códigos de aeroporto,
+    // posição e id da janela de feriado)
+    // ============================================================
+    function iniciarMedicao() {
+        var origem = dados.origem && dados.origem.codigo;
+        document.addEventListener('click', function (e) {
+            var A = window.BenetripAnalytics;
+            if (!A || !e.target || !e.target.closest) return;
+            var saida = e.target.closest('a.hc-card, a.home-balao');
+            if (saida) {
+                var pos = saida.getAttribute('data-posicao');
+                A.saidaGoogleFlights('home', {
+                    origem: origem,
+                    destino: saida.getAttribute('data-aeroporto'),
+                    posicao: /^\d+$/.test(pos || '') ? Number(pos) : pos,
+                });
+                return;
+            }
+            var feriado = e.target.closest('a.hf-card');
+            if (feriado) A.feriadoHome({ origem: origem, janela: feriado.getAttribute('data-janela') });
+        });
+    }
+
     function iniciar() {
         iniciarAutocomplete();
         iniciarContinuar();
+        iniciarMedicao();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

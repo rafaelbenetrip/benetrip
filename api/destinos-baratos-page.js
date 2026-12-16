@@ -1,4 +1,5 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.2
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.3
+// v1.3: carrega benetrip-analytics.js (medição de cliques, fase 4).
 // v1.2: cards com "Montar roteiro" e "Ver semana mais barata" abaixo do link do Google Flights.
 // v1.1: fala e escolha da Tripinha por template com números do snapshot (sem texto de LLM);
 //       Tripinha em medalhão e topo padrão (benetrip-base.css).
@@ -426,6 +427,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     <script src="/assets/js/benetrip-header.js"></script>
     <script src="/assets/js/benetrip-auth.js"></script>
     <script src="/assets/js/benetrip-shared-ui.js"></script>
+    <script src="/assets/js/benetrip-analytics.js"></script>
     <script src="/assets/js/discovery-page.js"></script>
 </body>
 </html>`;

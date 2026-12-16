@@ -1,5 +1,7 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.2
+ * BENETRIP ESCAPADAS PAGE v1.3
+ * v1.3: medição de cliques (fase 4): saída para o Google Flights com rota e
+ *       posição e os links "Montar roteiro" e "Ver semana mais barata".
  * v1.2: card dentro de <article class="dest-item"> com "Montar roteiro" e
  *       "Ver semana mais barata" abaixo do link do Google Flights.
  * v1.1: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
@@ -42,6 +44,7 @@ const EscapadasPage = {
         this.cidadesAutomaticas = inicial.cidadesAutomaticas || [];
 
         this.bindEvents();
+        this.setupMedicao();
 
         // Deep link de busca ao vivo (?origem=RAO): links compartilhados de
         // cidades fora das 30 reconstroem a busca ao abrir
@@ -51,6 +54,42 @@ const EscapadasPage = {
             const isAuto = this.cidadesAutomaticas.some(c => c.codigo === code);
             if (!isAuto) this.selecionarCidadeLive(code);
         }
+    },
+
+    // ================================================================
+    // MEDIÇÃO DE CLIQUES (fase 4) — BenetripAnalytics, sem dado pessoal:
+    //   gf_escapadas { rota, posicao }: card que sai para o Google Flights
+    //     (posição na lista; "fora N" na seção de não recomendados)
+    //   montar_roteiro / semana_mais_barata { rota, pagina }
+    // Um ouvinte só no documento: vale para os cards do servidor e para os
+    // redesenhados pelo JS.
+    // ================================================================
+    setupMedicao() {
+        document.addEventListener('click', (e) => {
+            const A = window.BenetripAnalytics;
+            if (!A || !e.target?.closest) return;
+            if (e.target.closest('.dest-share-btn')) return;
+            const acao = e.target.closest('a.dest-acao');
+            const card = e.target.closest('a.dest-card');
+            if (!acao && !card) return;
+            const item = e.target.closest('.dest-item');
+            const principal = item?.querySelector('a.dest-card') || card;
+            const dados = { origem: this.state.origemAtual, destino: principal?.dataset.aeroporto };
+
+            if (acao) {
+                if ((acao.getAttribute('href') || '').startsWith('/roteiro-viagem')) A.montarRoteiro('escapadas', dados);
+                else A.semanaMaisBarata('escapadas', dados);
+                return;
+            }
+            // Sem datas o card cai no calendário interno: não é saída
+            if (!(card.getAttribute('href') || '').startsWith('https://www.google.com/')) return;
+            const naoRecomendado = card.closest('.nao-recomendados-section');
+            const lista = naoRecomendado || card.closest('.destinations-grid');
+            const itens = lista ? Array.from(lista.querySelectorAll('a.dest-card')) : [];
+            const n = itens.indexOf(card) + 1;
+            const posicao = n > 0 ? (naoRecomendado ? `fora ${n}` : n) : null;
+            A.saidaGoogleFlights('escapadas', { ...dados, posicao });
+        });
     },
 
     // Destinos da janela ativa, respeitando o modo (snapshot ou ao vivo)
