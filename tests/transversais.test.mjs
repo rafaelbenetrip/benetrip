@@ -1,4 +1,5 @@
 // Testes dos padrões transversais (P2): preço por pessoa e analytics
+// Atualizado para benetrip-analytics.js v1.1 (máximo de 2 propriedades por evento).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -107,15 +108,13 @@ test('todos os eventos pedidos pela auditoria existem', () => {
     }
 });
 
-test('evento válido carrega os campos esperados', () => {
+// Plano Pro da Vercel: 2 propriedades por evento (benetrip-analytics.js v1.1)
+test('evento válido leva as 2 propriedades mais úteis', () => {
     const r = Analytics.searchCompleted('descobrir-destinos', {
         duracaoMs: 4200, resultados: 12, escopo: 'nacional', flexivel: false,
     });
     assert.equal(r.evento, 'search_completed');
-    assert.equal(r.props.duracao_ms, 4200);
-    assert.equal(r.props.resultados, 12);
-    assert.equal(r.props.escopo, 'nacional');
-    assert.equal(r.props.flexivel, false);
+    assert.deepEqual(r.props, { ferramenta: 'descobrir-destinos', resultados: 12 });
 });
 
 test('analytics não quebra sem ferramenta configurada', () => {

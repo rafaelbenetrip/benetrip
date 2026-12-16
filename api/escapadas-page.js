@@ -1,4 +1,5 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.2
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.3
+// v1.3: carrega benetrip-analytics.js (medição de cliques, fase 4).
 // v1.2: cards com "Montar roteiro" e "Ver semana mais barata" abaixo do link do Google Flights.
 // v1.1: sem ?janela=, a página abre na janela de menor preço recomendável.
 //       Tripinha em medalhão, topo padrão (benetrip-base.css), sem emoji nos chips e na barra de feriado.
@@ -430,6 +431,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
     <!-- Scripts -->
     <script src="/assets/js/benetrip-header.js"></script>
     <script src="/assets/js/benetrip-shared-ui.js"></script>
+    <script src="/assets/js/benetrip-analytics.js"></script>
     <script src="/assets/js/escapadas-page.js"></script>
 </body>
 </html>`;

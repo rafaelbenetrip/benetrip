@@ -1,5 +1,9 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.3
+ * BENETRIP DISCOVERY PAGE v3.4
+ *
+ * v3.4: medição de cliques (fase 4): saída para o Google Flights com rota e
+ *       posição (cards, "Escolha da Tripinha" e "Maiores quedas") e os links
+ *       "Montar roteiro" e "Ver semana mais barata".
  *
  * v3.3: card dentro de <article class="dest-item"> com "Montar roteiro" e
  *       "Ver semana mais barata" abaixo do link do Google Flights.
@@ -60,6 +64,7 @@ const DiscoveryPage = {
         console.log('🔍 Discovery Page v3.1');
         await this.carregarCidadesAutomaticas();
         this.bindEvents();
+        this.setupMedicao();
 
         const inicial = window.__DISCOVERY_INITIAL__;
         if (inicial && Array.isArray(inicial.destinos)) {
@@ -148,6 +153,43 @@ const DiscoveryPage = {
     // ============================================================
     // BIND DE EVENTOS
     // ============================================================
+    // ================================================================
+    // MEDIÇÃO DE CLIQUES (fase 4) — BenetripAnalytics, sem dado pessoal:
+    //   gf_destinos_baratos { rota, posicao }: card que sai para o Google Flights
+    //     (posição na lista; "fora N" na seção de não recomendados)
+    //   cards de destaque, que não são <a>, medem em navegarParaVoos
+    //   montar_roteiro / semana_mais_barata { rota, pagina }
+    // Um ouvinte só no documento: vale para os cards do servidor e para os
+    // redesenhados pelo JS.
+    // ================================================================
+    setupMedicao() {
+        document.addEventListener('click', (e) => {
+            const A = window.BenetripAnalytics;
+            if (!A || !e.target?.closest) return;
+            if (e.target.closest('.dest-share-btn')) return;
+            const acao = e.target.closest('a.dest-acao');
+            const card = e.target.closest('a.dest-card');
+            if (!acao && !card) return;
+            const item = e.target.closest('.dest-item');
+            const principal = item?.querySelector('a.dest-card') || card;
+            const dados = { origem: this.state.origemAtual, destino: principal?.dataset.aeroporto };
+
+            if (acao) {
+                if ((acao.getAttribute('href') || '').startsWith('/roteiro-viagem')) A.montarRoteiro('destinos_baratos', dados);
+                else A.semanaMaisBarata('destinos_baratos', dados);
+                return;
+            }
+            // Sem datas o card cai no calendário interno: não é saída
+            if (!(card.getAttribute('href') || '').startsWith('https://www.google.com/')) return;
+            const naoRecomendado = card.closest('.nao-recomendados-section');
+            const lista = naoRecomendado || card.closest('.destinations-grid');
+            const itens = lista ? Array.from(lista.querySelectorAll('a.dest-card')) : [];
+            const n = itens.indexOf(card) + 1;
+            const posicao = n > 0 ? (naoRecomendado ? `fora ${n}` : n) : null;
+            A.saidaGoogleFlights('destinos_baratos', { ...dados, posicao });
+        });
+    },
+
     bindEvents() {
         // === BUSCA DE CIDADE (hero) ===
         const cityInput = document.getElementById('city-search-input');
@@ -911,8 +953,8 @@ const DiscoveryPage = {
             <div class="quedas-row">${cards}</div>`;
         section.style.display = 'block';
 
-        section.querySelectorAll('.queda-card').forEach(card => {
-            card.addEventListener('click', () => this.navegarParaVoos(card.dataset));
+        section.querySelectorAll('.queda-card').forEach((card, i) => {
+            card.addEventListener('click', () => this.navegarParaVoos(card.dataset, `queda ${i + 1}`));
         });
     },
 
@@ -945,7 +987,7 @@ const DiscoveryPage = {
         section.style.display = 'block';
 
         section.querySelector('.tripinha-pick-card')?.addEventListener('click', (e) => {
-            this.navegarParaVoos(e.currentTarget.dataset);
+            this.navegarParaVoos(e.currentTarget.dataset, 'escolha');
         });
     },
 
@@ -973,10 +1015,13 @@ const DiscoveryPage = {
     // Usado pelos cards de "Maiores quedas" e "Escolha da Tripinha", que não
     // são <a>. Busca externa abre em nova aba; se o popup for bloqueado, abre
     // na mesma aba.
-    navegarParaVoos(dataset) {
+    navegarParaVoos(dataset, posicao) {
         const href = this.hrefDoDestino(dataset);
         if (!href) return;
         if (href.startsWith('https://')) {
+            window.BenetripAnalytics?.saidaGoogleFlights('destinos_baratos', {
+                origem: this.state.origemAtual, destino: dataset.aeroporto, posicao,
+            });
             // Sem a flag 'noopener' (com ela o retorno é sempre null e não dá
             // pra detectar bloqueio); corta o opener manualmente.
             const w = window.open(href, '_blank');

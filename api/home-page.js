@@ -1,4 +1,6 @@
-// api/home-page.js - BENETRIP HOME SSR v1.1
+// api/home-page.js - BENETRIP HOME SSR v1.2
+// v1.2: medição (fase 4): carrega benetrip-analytics.js; cards, balão e feriados
+//       levam data-aeroporto / data-posicao / data-janela para os eventos.
 // v1.1: CORREÇÃO da queda da home em produção (FUNCTION_INVOCATION_FAILED):
 //       a leitura do CSS usava new URL(..., import.meta.url), que quebra no
 //       build CommonJS da Vercel ao carregar o módulo. Agora lê só por
@@ -227,6 +229,7 @@ ${renderRodape(origem, ano)}
     <script src="/assets/js/benetrip-auth.js" defer></script>
     <script src="/assets/js/benetrip-login-modal.js" defer></script>
     <script src="/assets/js/benetrip-header.js" defer></script>
+    <script src="/assets/js/benetrip-analytics.js" defer></script>
     <script src="/assets/js/home-page.js" defer></script>
 </body>
 </html>`;
@@ -238,7 +241,7 @@ ${renderRodape(origem, ano)}
 function renderTopo({ origem, cidade, faixa, fala }) {
     const oferta = faixa[0] || null;
     const balao = fala && oferta ? `
-            <a class="home-balao" href="${escapeHtml(hrefVoo(origem, oferta))}" target="_blank" rel="noopener nofollow">
+            <a class="home-balao" href="${escapeHtml(hrefVoo(origem, oferta))}" target="_blank" rel="noopener nofollow" data-aeroporto="${escapeHtml(String(oferta.aeroporto).toUpperCase())}" data-posicao="balao">
                 <img class="home-balao-foto" src="${escapeHtml(oferta.imagem)}" alt="" width="72" height="72" fetchpriority="high">
                 <span class="home-balao-texto">
                     Farejei <strong>${escapeHtml(fala.nome)}</strong> por <strong>${escapeHtml(fala.preco)}</strong> ida e volta${fala.periodo ? `, ${escapeHtml(fala.periodo).replace('→', '&rarr;')}` : ''}.${fala.detalhe ? ` ${escapeHtml(fala.detalhe)}` : ''}
@@ -285,7 +288,7 @@ function renderFaixa({ origem, cidade, faixa, credito }) {
         const periodo = fmtPeriodo(d.data_ida, d.data_volta);
         return `
                 <li class="hc-item">
-                    <a class="hc-card" href="${escapeHtml(hrefVoo(origem, d))}" target="_blank" rel="noopener nofollow">
+                    <a class="hc-card" href="${escapeHtml(hrefVoo(origem, d))}" target="_blank" rel="noopener nofollow" data-aeroporto="${escapeHtml(String(d.aeroporto).toUpperCase())}" data-posicao="${i + 1}">
                         <span class="hc-foto">
                             <img src="${escapeHtml(d.imagem)}" alt="" width="400" height="270" ${i === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async">
                             ${selo ? `<span class="hc-queda" title="Abaixo da média recente de preço">&darr; ${escapeHtml(selo)}</span>` : ''}
@@ -322,7 +325,7 @@ function renderFeriados({ cidade, feriados }) {
     if (feriados.length === 0) return '';
     const cards = feriados.map((f) => `
                 <li>
-                    <a class="hf-card" href="${escapeHtml(f.href)}">
+                    <a class="hf-card" href="${escapeHtml(f.href)}" data-janela="${escapeHtml(f.id)}">
                         <span class="hf-quando">em ${f.diasAte} dia${f.diasAte === 1 ? '' : 's'}</span>
                         <span class="hf-nome">${escapeHtml(f.nome)}</span>
                         <span class="hf-datas">${escapeHtml(f.datas)} &middot; ${f.noites} noite${f.noites === 1 ? '' : 's'} &middot; ${escapeHtml(f.folga)}</span>

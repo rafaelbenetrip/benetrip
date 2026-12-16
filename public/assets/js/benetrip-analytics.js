@@ -1,5 +1,15 @@
 /**
- * BENETRIP ANALYTICS v1.0 — eventos das ferramentas
+ * BENETRIP ANALYTICS v1.1 — eventos das ferramentas
+ *
+ * v1.1: CORREÇÃO do formato: as propriedades vão em `data`, como o script da
+ *       Vercel lê (va('event', { name, data })). Antes iam soltas no objeto e
+ *       chegavam ao painel só com o nome do evento.
+ *       Plano Pro da Vercel: no máximo 2 propriedades por evento; o que passa
+ *       disso é cortado aqui, na ordem em que as chaves foram passadas.
+ *       Eventos novos de navegação (fase 4): saída para o Google Flights por
+ *       página (gf_home, gf_destinos_baratos, gf_escapadas, com rota e
+ *       posição), card de feriado da home e os links "Montar roteiro" e
+ *       "Ver semana mais barata" (com rota e página).
  *
  * Envia para o Vercel Analytics (window.va), já presente nas páginas. Sem
  * ferramenta configurada, os eventos só aparecem no console em modo debug —
@@ -29,7 +39,25 @@
         'alert_requested',
         'itinerary_generated',
         'itinerary_constraint_violation',
+        // v1.1 — navegação entre as páginas de preço e as ferramentas
+        'gf_home',
+        'gf_destinos_baratos',
+        'gf_escapadas',
+        'feriado_home',
+        'montar_roteiro',
+        'semana_mais_barata',
     ];
+
+    // Plano Pro da Vercel Web Analytics: 2 propriedades por evento
+    const MAX_PROPRIEDADES = 2;
+
+    // Página -> evento de saída para o Google Flights (a página vai no nome
+    // do evento para sobrar espaço para rota e posição)
+    const EVENTO_GF = {
+        home: 'gf_home',
+        destinos_baratos: 'gf_destinos_baratos',
+        escapadas: 'gf_escapadas',
+    };
 
     // Campos que jamais podem sair daqui, mesmo que alguém os passe por engano
     const CAMPOS_PROIBIDOS = [
@@ -52,15 +80,30 @@
         return saida;
     }
 
+    // Mantém as primeiras MAX_PROPRIEDADES chaves, na ordem recebida
+    function limitar(payload) {
+        return Object.fromEntries(Object.entries(payload).slice(0, MAX_PROPRIEDADES));
+    }
+
+    // "GRU" + "rec" -> "GRU-REC"; só códigos de 3 letras (nada de texto livre)
+    function rota(origem, destino) {
+        const o = String(origem || '').toUpperCase();
+        const d = String(destino || '').toUpperCase();
+        const iata = /^[A-Z]{3}$/;
+        if (iata.test(o) && iata.test(d)) return `${o}-${d}`;
+        if (iata.test(o)) return o;
+        return iata.test(d) ? d : null;
+    }
+
     function track(evento, props = {}) {
         if (!EVENTOS.includes(evento)) {
             console.warn(`[Analytics] Evento desconhecido: ${evento}`);
             return null;
         }
-        const payload = sanitizar(props);
+        const payload = limitar(sanitizar(props));
         try {
             if (typeof window !== 'undefined' && typeof window.va === 'function') {
-                window.va('event', { name: evento, ...payload });
+                window.va('event', { name: evento, data: payload });
             }
         } catch (err) {
             // Analytics nunca pode derrubar a página
@@ -76,8 +119,9 @@
         track,
         toolViewed: (ferramenta) => track('tool_viewed', { ferramenta }),
         searchSubmitted: (ferramenta, dados) => track('search_submitted', { ferramenta, ...dados }),
+        // Com o limite de 2 propriedades, a segunda é a mais útil de cada evento
         searchCompleted: (ferramenta, { duracaoMs, resultados, escopo, flexivel } = {}) =>
-            track('search_completed', { ferramenta, duracao_ms: duracaoMs, resultados, escopo, flexivel }),
+            track('search_completed', { ferramenta, resultados, duracao_ms: duracaoMs, escopo, flexivel }),
         searchFailed: (ferramenta, { duracaoMs, motivo } = {}) =>
             track('search_failed', { ferramenta, duracao_ms: duracaoMs, motivo }),
         emptyResult: (ferramenta, dados) => track('empty_result', { ferramenta, ...dados }),
@@ -90,5 +134,18 @@
         alertRequested: (ferramenta, dados) => track('alert_requested', { ferramenta, ...dados }),
         itineraryGenerated: (dados) => track('itinerary_generated', dados),
         itineraryConstraintViolation: (dados) => track('itinerary_constraint_violation', dados),
+
+        // v1.1 — navegação
+        MAX_PROPRIEDADES,
+        rota,
+        // pagina: 'home' | 'destinos_baratos' | 'escapadas'
+        // posicao: número do card na lista, ou um rótulo curto ('balao', 'escolha', 'queda 2')
+        saidaGoogleFlights: (pagina, { origem, destino, posicao } = {}) =>
+            EVENTO_GF[pagina] ? track(EVENTO_GF[pagina], { rota: rota(origem, destino), posicao }) : null,
+        feriadoHome: ({ origem, janela } = {}) => track('feriado_home', { origem: rota(origem), janela }),
+        montarRoteiro: (pagina, { origem, destino } = {}) =>
+            track('montar_roteiro', { rota: rota(origem, destino), pagina }),
+        semanaMaisBarata: (pagina, { origem, destino } = {}) =>
+            track('semana_mais_barata', { rota: rota(origem, destino), pagina }),
     };
 });
