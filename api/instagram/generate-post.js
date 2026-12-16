@@ -1,4 +1,7 @@
-// api/instagram/generate-post.js - Gerador de Conteúdo para Instagram v2.0
+// api/instagram/generate-post.js - Gerador de Conteúdo para Instagram v2.1
+//
+// v2.1: autenticação falha fechada (api/_lib/cron-auth.js). Sem CRON_SECRET
+//       definida responde 503; antes, a rota ficava aberta a qualquer um.
 //
 // Sistema de 7 formatos diferentes (1 por dia da semana).
 // Cada formato usa dados REAIS do Supabase + IA (Cerebras) para caption.
@@ -14,6 +17,7 @@ import {
     formatoOrigens, formatoRoteiro, formatoRanking,
     formatoDodia, ORIGENS_NOMES, flagPais, ESTILO_EMOJI,
 } from './formats.js';
+import { verificarCronSecret } from '../_lib/cron-auth.js';
 
 export const maxDuration = 60;
 
@@ -350,12 +354,9 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     if (req.method === 'OPTIONS') return res.status(200).end();
 
-    // Auth
-    const authHeader = req.headers['authorization'];
-    const cronSecret = process.env.CRON_SECRET;
-    const isAuth = (cronSecret && authHeader === `Bearer ${cronSecret}`) ||
-                   (cronSecret && req.query?.key === cronSecret) || !cronSecret;
-    if (!isAuth) return res.status(401).json({ error: 'Não autorizado' });
+    // Auth: falha fechada (sem CRON_SECRET responde 503 e não gera nada)
+    const auth = verificarCronSecret(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.erro });
 
     try {
         const body = req.method === 'POST' ? req.body || {} : req.query || {};
