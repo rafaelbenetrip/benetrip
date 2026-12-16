@@ -1,4 +1,8 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.1
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.2
+// v1.2: card com dois links secundários abaixo do clique principal (que segue
+//       indo ao Google Flights): "Montar roteiro" (/roteiro-viagem com destino
+//       e datas na URL) e "Ver semana mais barata" (/voos-baratos com a rota na
+//       URL e buscar=0, que só preenche o formulário, sem disparar busca).
 // v1.1: estilos corrigidos na leitura (destination-styles.js); percentual com
 //       vírgula; quadro "Maior queda" vira praia/internacional mais barato
 //       quando repete o destino do "Menor preço"; Tripinha em medalhão e
@@ -458,13 +462,63 @@ export function renderAeroportoDisclosureHtml({
     return `<div class="airport-disclosure dest-via-aeroporto" data-aeroporto="${escapeHtml(iata)}">${partes.join('')}</div>`;
 }
 
+// ============================================================
+// LINKS SECUNDÁRIOS DO CARD (fase 3: ferramentas ligadas entre si)
+// Só preenchem formulário existente; nenhum dispara busca sozinho.
+// Espelhados em public/assets/js/discovery-page.js e escapadas-page.js.
+// ============================================================
+const ISO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+function noitesEntre(ida, volta) {
+    if (!ISO_DATA.test(ida || '') || !ISO_DATA.test(volta || '')) return null;
+    const n = Math.round((Date.parse(`${volta}T12:00:00Z`) - Date.parse(`${ida}T12:00:00Z`)) / 86400000);
+    return n > 0 ? n : null;
+}
+
+export function hrefMontarRoteiro(d) {
+    const params = new URLSearchParams({ destino: normalizarNomeDestino(d.nome, d.aeroporto) });
+    if (d.pais) params.set('pais', d.pais);
+    if (noitesEntre(d.data_ida, d.data_volta)) {
+        params.set('data_ida', d.data_ida);
+        params.set('data_volta', d.data_volta);
+    }
+    return `/roteiro-viagem?${params.toString()}`;
+}
+
+// Voos Baratos aceita de 3 a 30 dias. A duração sai das datas do preço do
+// card; sem datas, da duração ideal do snapshot; fora da faixa, o mais perto.
+export function hrefSemanaMaisBarata(d, origemCodigo) {
+    const params = new URLSearchParams({
+        origem: String(origemCodigo || '').toUpperCase(),
+        destino: String(d.aeroporto || '').toUpperCase(),
+        nome: normalizarNomeDestino(d.nome, d.aeroporto),
+    });
+    const dias = noitesEntre(d.data_ida, d.data_volta) || Number(d.duracao_ideal?.ideal) || null;
+    if (dias) params.set('duracao', String(Math.min(30, Math.max(3, dias))));
+    if (ISO_DATA.test(d.data_ida || '')) params.set('data_ida', d.data_ida);
+    params.set('buscar', '0');
+    return `/voos-baratos?${params.toString()}`;
+}
+
+export function renderAcoesCardHtml(d, origemCodigo) {
+    const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(origemCodigo || ''));
+    const nome = escapeHtml(normalizarNomeDestino(d.nome, d.aeroporto));
+    return `<div class="dest-acoes">
+                <a class="dest-acao" href="${escapeHtml(hrefMontarRoteiro(d))}" aria-label="Montar roteiro em ${nome}">Montar roteiro</a>
+                ${temRota ? `<a class="dest-acao" href="${escapeHtml(hrefSemanaMaisBarata(d, origemCodigo))}" aria-label="Ver semana mais barata para ${nome}">Ver semana mais barata</a>` : ''}
+            </div>`;
+}
+
 // opts.escapada: card de /escapadas — preço é de ida e volta em datas fixas
 // e a duração é em noites (min === max).
 // opts.href: card vira um <a target="_blank"> (link real, imune a bloqueio
 // de popup) em vez de <article> clicável via JS.
+// opts.origem: código da origem; com ele o card ganha a barra de links
+// secundários e vai dentro de <article class="dest-item"> (link não pode
+// ficar dentro de link).
 // Proteção contra .map(renderCardHtml), que passa o índice como 2º argumento.
 export function renderCardHtml(d, opts) {
-    const { escapada = false, href = null, compartilhamAeroporto = 0 } = (opts && typeof opts === 'object') ? opts : {};
+    const { escapada = false, href = null, compartilhamAeroporto = 0, origem = null } = (opts && typeof opts === 'object') ? opts : {};
     const imgSrc = d.imagem ? escapeHtml(d.imagem) : 'assets/images/tripinha/avatar-pensando.png';
     // Grafia canônica quando o fornecedor devolve o nome com acento errado
     const nomeCanonico = normalizarNomeDestino(d.nome, d.aeroporto);
@@ -502,7 +556,7 @@ export function renderCardHtml(d, opts) {
         : '<article class="dest-card"';
     const tagFecha = href ? '</a>' : '</article>';
 
-    return `
+    const card = `
         ${tagAbre} data-aeroporto="${aeroporto}" data-nome="${nome}" data-duracao="${duracaoIdeal}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
             <div class="dest-card-inner">
                 <div class="dest-image-wrapper">
@@ -534,6 +588,12 @@ export function renderCardHtml(d, opts) {
                 </div>
             </div>
         ${tagFecha}`;
+
+    if (!origem) return card;
+    return `
+        <article class="dest-item">${card}
+            ${renderAcoesCardHtml(d, origem)}
+        </article>`;
 }
 
 // Lugares e aeroportos são contagens diferentes: vários destinos turísticos

@@ -1,4 +1,5 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.1
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.2
+// v1.2: cards com "Montar roteiro" e "Ver semana mais barata" abaixo do link do Google Flights.
 // v1.1: fala e escolha da Tripinha por template com números do snapshot (sem texto de LLM);
 //       Tripinha em medalhão e topo padrão (benetrip-base.css).
 // Vercel Function que renderiza /destinos-baratos e /destinos-baratos/:cidade
@@ -367,7 +368,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
                 <span class="section-count" id="section-count">${contagem.lugares} lugar${contagem.lugares !== 1 ? 'es' : ''} &middot; ${contagem.aeroportos} aeroporto${contagem.aeroportos !== 1 ? 's' : ''}</span>
             </div>
         </div>
-        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${destinos.map((d) => renderCardHtml(d, { href: hrefDoDestino(d, cidadeAtual), compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
+        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${destinos.map((d) => renderCardHtml(d, { href: hrefDoDestino(d, cidadeAtual), origem: cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
     </main>
 
     ${renderOutrasCidadesHtml(cidades, cidadeAtual)}

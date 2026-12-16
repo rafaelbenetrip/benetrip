@@ -1,6 +1,10 @@
 /**
  * BENETRIP - ROTEIRO DE VIAGEM
- * v2.2 - Calendário encadeado + cidades repetidas + timeout awareness
+ * v2.3 - Calendário encadeado + cidades repetidas + timeout awareness
+ * 
+ * Changelog v2.3: lê ?destino=&pais=&data_ida=&data_volta= da URL e preenche o
+ * primeiro destino (link "Montar roteiro" dos cards do Destinos Baratos e do
+ * Escapadas). Só preenche; o roteiro só é gerado quando a pessoa pede.
  * 
  * Changelog v2.2: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  * 
@@ -38,7 +42,7 @@ const BenetripRoteiro = {
     // INICIALIZAÇÃO
     // ================================================================
     init() {
-        this.log('🗺️ Benetrip Roteiro v2.1 inicializando...');
+        this.log('🗺️ Benetrip Roteiro v2.3 inicializando...');
         this.setupOptionButtons();
         this.setupCompanhiaConditional();
         this.setupFamiliaInputs();
@@ -48,7 +52,41 @@ const BenetripRoteiro = {
         this.setupObservacoesCounter();
         this.setupCalendarForDestino(1);
         this.setupAdicionarDestino();
+        this.preencherViaURL();
         this.log('✅ Inicialização completa');
+    },
+
+    // ================================================================
+    // v2.3: PRÉ-PREENCHIMENTO VIA URL
+    // ?destino=Recife&pais=Brasil&data_ida=2027-02-25&data_volta=2027-03-03
+    // Datas só entram se forem válidas, em ordem e a partir de amanhã (o
+    // mesmo limite do calendário). Campo já preenchido não é sobrescrito.
+    // ================================================================
+    preencherViaURL() {
+        const params = new URLSearchParams(window.location.search);
+        const destino = (params.get('destino') || '').trim().slice(0, 120);
+        const pais = (params.get('pais') || '').trim().slice(0, 80);
+        const ida = params.get('data_ida') || '';
+        const volta = params.get('data_volta') || '';
+
+        const input = document.getElementById('destino-1');
+        if (destino && input && !input.value.trim()) {
+            const jaTemPais = pais && destino.toLowerCase().includes(pais.toLowerCase());
+            input.value = pais && !jaTemPais ? `${destino}, ${pais}` : destino;
+        }
+
+        const iso = /^\d{4}-\d{2}-\d{2}$/;
+        if (!iso.test(ida) || !iso.test(volta) || volta < ida) return;
+        const amanha = new Date();
+        amanha.setDate(amanha.getDate() + 1);
+        if (ida < this.formatarDataISO(amanha)) return;
+
+        const fp = this.state.flatpickrInstances?.[1];
+        const chegada = document.getElementById('data-chegada-1');
+        if (fp && chegada && !chegada.value) {
+            fp.setDate([ida, volta], true);
+            this.log('📅 Datas vindas da URL:', ida, '→', volta);
+        }
     },
 
     // ================================================================
