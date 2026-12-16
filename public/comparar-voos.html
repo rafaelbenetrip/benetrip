@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- comparar-voos.html v1.1 (primeira versão registrada no cabeçalho)
+<!-- comparar-voos.html v1.2 (primeira versão registrada no cabeçalho)
+     v1.2: carrega tokens.css antes dos outros estilos; cores só por var(--cor-*).
      v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
@@ -40,6 +41,8 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
+    <!-- Cores (tokens.css vem antes de qualquer outro estilo) -->
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <!-- Flatpickr -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -238,10 +241,10 @@
     <script src="assets/js/benetrip-header.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
-    <script src="assets/js/benetrip-places.js?v=1.0"></script>
+    <script src="assets/js/benetrip-places.js?v=1.1"></script>
     <script src="assets/js/benetrip-flight-links.js?v=1.0"></script>
     <script src="assets/js/benetrip-shared-ui.js?v=1.0"></script>
-    <script src="assets/js/comparar-voos.js?v=2.3"></script>
-    <script src="assets/js/vai-e-vem-promo.js?v=1.0" defer></script>
+    <script src="assets/js/comparar-voos.js?v=2.4"></script>
+    <script src="assets/js/vai-e-vem-promo.js?v=1.1" defer></script>
 </body>
 </html>

@@ -1,9 +1,14 @@
 /**
  * ============================================
- * BENETRIP LOGIN MODAL - benetrip-login-modal.js v2.0
+ * BENETRIP LOGIN MODAL - benetrip-login-modal.js v2.1
  * ============================================
  * Modal de login/cadastro reutilizavel.
  * Segue identidade visual da Benetrip.
+ *
+ * v2.1: cores só de tokens.css (THEME aponta para var(--cor-*)); botão
+ *       primário e opção selecionada no padrão do site; barra de força da
+ *       senha em laranja com rótulo em texto; sucesso e aviso como caixa de
+ *       informação; logo do Google mantido com as cores dele (exceção).
  *
  * NOVIDADES v2.0:
  * - Magic link (login sem senha)
@@ -24,16 +29,19 @@ const BenetripLoginModal = (function () {
     'use strict';
 
     const THEME = {
-        primary: '#E87722',
-        primaryHover: '#D06A1D',
-        secondary: '#00A3E0',
-        secondaryHover: '#008FC4',
-        dark: '#21272A',
-        white: '#FFFFFF',
-        lightGray: '#F5F5F5',
-        mediumGray: '#E0E0E0',
-        error: '#E53935',
-        success: '#43A047',
+        primary: 'var(--cor-acao)',
+        primaryHover: 'var(--cor-acao-hover)',
+        primaryText: 'var(--cor-acao-texto)',
+        secondary: 'var(--cor-link)',
+        secondaryHover: 'var(--cor-link)',
+        dark: 'var(--cor-texto)',
+        muted: 'var(--cor-texto-secundario)',
+        white: 'var(--cor-fundo-card)',
+        lightGray: 'var(--cor-fundo-pagina)',
+        mediumGray: 'var(--cor-borda-campo)',
+        line: 'var(--cor-borda)',
+        error: 'var(--cor-erro)',
+        success: 'var(--cor-texto)',
     };
 
     let modalElement = null;
@@ -196,6 +204,7 @@ const BenetripLoginModal = (function () {
                                         </button>
                                     </div>
                                     <div class="benetrip-password-strength" id="benetrip-password-strength"></div>
+                                    <div class="benetrip-password-strength-label" id="benetrip-password-strength-label" aria-live="polite"></div>
                                     <div class="benetrip-password-checklist" id="benetrip-password-checklist">
                                         <div class="benetrip-check-item" data-check="length">
                                             <span class="benetrip-check-icon">&#x25CB;</span>
@@ -349,7 +358,7 @@ const BenetripLoginModal = (function () {
                 position: fixed;
                 top: 0; left: 0;
                 width: 100%; height: 100%;
-                background: rgba(0, 0, 0, 0.5);
+                background: var(--cor-sobreposicao);
                 backdrop-filter: blur(4px);
                 z-index: 10000;
                 display: flex;
@@ -369,7 +378,7 @@ const BenetripLoginModal = (function () {
                 max-width: 420px;
                 max-height: 90vh;
                 overflow-y: auto;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                box-shadow: var(--sombra-elevada);
                 transform: translateY(20px) scale(0.95);
                 transition: transform 0.3s ease;
                 position: relative;
@@ -389,7 +398,7 @@ const BenetripLoginModal = (function () {
                 top: 12px; right: 12px;
                 background: none; border: none;
                 cursor: pointer; padding: 8px;
-                border-radius: 50%; color: #666;
+                border-radius: 50%; color: ${THEME.muted};
                 transition: all 0.2s;
             }
             .benetrip-modal-close:hover {
@@ -418,7 +427,7 @@ const BenetripLoginModal = (function () {
             }
             .benetrip-modal-subtitle {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 14px; color: #666; margin: 0;
+                font-size: 14px; color: ${THEME.muted}; margin: 0;
             }
 
             /* Feedback Message */
@@ -430,19 +439,19 @@ const BenetripLoginModal = (function () {
                 font-family: 'Montserrat', sans-serif;
             }
             .benetrip-modal-message.error {
-                background: #FFEBEE;
+                background: ${THEME.white};
                 color: ${THEME.error};
-                border: 1px solid #FFCDD2;
+                border: 1px solid ${THEME.error};
             }
             .benetrip-modal-message.success {
-                background: #E8F5E9;
-                color: ${THEME.success};
-                border: 1px solid #C8E6C9;
+                background: var(--cor-info-fundo);
+                color: ${THEME.dark};
+                border: none;
             }
             .benetrip-modal-message.info {
-                background: #E3F2FD;
-                color: #1565C0;
-                border: 1px solid #BBDEFB;
+                background: var(--cor-info-fundo);
+                color: ${THEME.dark};
+                border: none;
             }
 
             /* Body */
@@ -464,7 +473,7 @@ const BenetripLoginModal = (function () {
                 color: ${THEME.dark}; transition: all 0.2s;
             }
             .benetrip-btn-social:hover {
-                border-color: #bbb;
+                border-color: ${THEME.dark};
                 background: ${THEME.lightGray};
             }
             .benetrip-btn-social:active { transform: scale(0.98); }
@@ -477,11 +486,11 @@ const BenetripLoginModal = (function () {
             .benetrip-divider::before,
             .benetrip-divider::after {
                 content: ''; flex: 1; height: 1px;
-                background: ${THEME.mediumGray};
+                background: ${THEME.line};
             }
             .benetrip-divider span {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 12px; color: #999; white-space: nowrap;
+                font-size: 12px; color: ${THEME.muted}; white-space: nowrap;
             }
 
             /* Form */
@@ -513,9 +522,9 @@ const BenetripLoginModal = (function () {
             }
             .benetrip-input-group input:focus {
                 border-color: ${THEME.secondary};
-                box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.1);
+                box-shadow: none;
             }
-            .benetrip-input-group input::placeholder { color: #aaa; }
+            .benetrip-input-group input::placeholder { color: ${THEME.muted}; }
 
             /* Password wrapper */
             .benetrip-password-wrapper { position: relative; }
@@ -524,7 +533,7 @@ const BenetripLoginModal = (function () {
                 position: absolute; right: 10px; top: 50%;
                 transform: translateY(-50%);
                 background: none; border: none;
-                cursor: pointer; color: #999; padding: 4px;
+                cursor: pointer; color: ${THEME.muted}; padding: 4px;
             }
             .benetrip-password-toggle:hover { color: ${THEME.dark}; }
 
@@ -533,6 +542,12 @@ const BenetripLoginModal = (function () {
                 height: 3px; border-radius: 3px;
                 margin-top: 4px; transition: all 0.3s;
             }
+            .benetrip-password-strength-label {
+                font-family: 'Montserrat', sans-serif;
+                font-size: 12px; color: ${THEME.dark};
+                margin-top: 4px; min-height: 0;
+            }
+            .benetrip-password-strength-label:empty { display: none; }
 
             /* Password checklist */
             .benetrip-password-checklist {
@@ -541,7 +556,7 @@ const BenetripLoginModal = (function () {
             }
             .benetrip-check-item {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 12px; color: #999;
+                font-size: 12px; color: ${THEME.muted};
                 display: flex; align-items: center; gap: 6px;
                 transition: color 0.2s;
             }
@@ -561,11 +576,11 @@ const BenetripLoginModal = (function () {
             /* Primary button */
             .benetrip-btn-primary {
                 width: 100%; padding: 13px 16px;
-                border: none; border-radius: 10px;
+                border: none; border-radius: 12px; min-height: 48px;
                 background: ${THEME.primary};
-                color: ${THEME.white};
+                color: ${THEME.primaryText};
                 font-family: 'Poppins', sans-serif;
-                font-size: 15px; font-weight: 600;
+                font-size: 15px; font-weight: 700;
                 cursor: pointer; transition: all 0.2s;
                 display: flex; align-items: center; justify-content: center;
                 gap: 8px; margin-top: 4px;
@@ -587,19 +602,19 @@ const BenetripLoginModal = (function () {
                 border-radius: 8px; transition: all 0.2s;
             }
             .benetrip-btn-magic:hover {
-                background: rgba(0, 163, 224, 0.08);
+                background: ${THEME.lightGray};
                 color: ${THEME.secondaryHover};
             }
 
             /* Magic link info */
             .benetrip-magic-info {
-                background: rgba(0, 163, 224, 0.06);
+                background: var(--cor-info-fundo);
                 border-radius: 10px; padding: 14px;
                 margin-bottom: 16px;
             }
             .benetrip-magic-info p {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 13px; color: #555;
+                font-size: 13px; color: ${THEME.dark};
                 margin: 0; line-height: 1.5;
             }
 
@@ -608,7 +623,7 @@ const BenetripLoginModal = (function () {
                 width: 100%; padding: 10px;
                 background: none; border: none;
                 font-family: 'Montserrat', sans-serif;
-                font-size: 13px; color: #999;
+                font-size: 13px; color: ${THEME.muted};
                 cursor: pointer; transition: color 0.2s;
             }
             .benetrip-btn-skip:hover { color: ${THEME.dark}; }
@@ -624,7 +639,7 @@ const BenetripLoginModal = (function () {
             }
             .benetrip-onboarding-welcome p {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 13px; color: #666; margin: 0;
+                font-size: 13px; color: ${THEME.muted}; margin: 0;
             }
 
             /* Option grid */
@@ -645,14 +660,14 @@ const BenetripLoginModal = (function () {
                 text-align: center;
             }
             .benetrip-option-btn:hover {
-                border-color: ${THEME.primary};
-                background: rgba(232, 119, 34, 0.04);
+                border-color: var(--cor-marca-laranja);
+                background: ${THEME.lightGray};
             }
             .benetrip-option-btn.selected {
-                border-color: ${THEME.primary};
-                background: rgba(232, 119, 34, 0.1);
-                color: ${THEME.primary};
-                font-weight: 600;
+                border: 2px solid var(--cor-selecionado-borda);
+                background: var(--cor-destaque-fundo);
+                color: ${THEME.dark};
+                font-weight: 700;
             }
 
             /* Cooldown warning */
@@ -666,10 +681,10 @@ const BenetripLoginModal = (function () {
             .benetrip-switch-view {
                 text-align: center;
                 font-family: 'Montserrat', sans-serif;
-                font-size: 13px; color: #666; margin: 16px 0 0;
+                font-size: 13px; color: ${THEME.muted}; margin: 16px 0 0;
             }
             .benetrip-switch-view a {
-                color: ${THEME.primary};
+                color: ${THEME.secondary};
                 font-weight: 600; text-decoration: none;
             }
             .benetrip-switch-view a:hover { text-decoration: underline; }
@@ -680,7 +695,7 @@ const BenetripLoginModal = (function () {
             }
             .benetrip-modal-footer p {
                 font-family: 'Montserrat', sans-serif;
-                font-size: 11px; color: #999;
+                font-size: 11px; color: ${THEME.muted};
                 margin: 0; line-height: 1.5;
             }
             .benetrip-modal-footer a {
@@ -1089,12 +1104,15 @@ const BenetripLoginModal = (function () {
         if (/\d/.test(password)) strength++;
         if (/[^A-Za-z0-9]/.test(password)) strength++;
 
-        const colors = ['#E53935', '#FF9800', '#FFC107', '#8BC34A', '#43A047'];
+        // Barra sempre laranja; o nível vem escrito no rótulo, não na cor
         const widths = ['20%', '40%', '60%', '80%', '100%'];
+        const rotulos = ['Força da senha: muito fraca', 'Força da senha: fraca', 'Força da senha: média', 'Força da senha: boa', 'Força da senha: forte'];
 
         const level = Math.min(strength, 4);
-        strengthEl.style.background = password.length > 0 ? colors[level] : 'transparent';
+        strengthEl.style.background = password.length > 0 ? 'var(--cor-marca-laranja)' : 'transparent';
         strengthEl.style.width = password.length > 0 ? widths[level] : '0';
+        const labelEl = document.getElementById('benetrip-password-strength-label');
+        if (labelEl) labelEl.textContent = password.length > 0 ? rotulos[level] : '';
     }
 
     // ==========================================

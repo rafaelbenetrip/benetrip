@@ -1,4 +1,6 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.3
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.4
+// v1.4: carrega tokens.css antes dos outros estilos (também na página de erro);
+//       link da página de erro em var(--cor-link).
 // v1.3: carrega benetrip-analytics.js (medição de cliques, fase 4).
 // v1.2: cards com "Montar roteiro" e "Ver semana mais barata" abaixo do link do Google Flights.
 // v1.1: sem ?janela=, a página abre na janela de menor preço recomendável.
@@ -115,6 +117,7 @@ function sendErrorPage(res, status, title, message) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)} | Benetrip</title>
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/discovery.css">
 </head>
 <body>
@@ -122,7 +125,7 @@ function sendErrorPage(res, status, title, message) {
     <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" onerror="this.style.display='none'">
     <h3>${escapeHtml(title)}</h3>
     <p>${escapeHtml(message)}</p>
-    <p style="margin-top:16px;"><a href="/escapadas" style="color:#E87722;font-weight:600;">Ver escapadas de fim de semana</a></p>
+    <p style="margin-top:16px;"><a href="/escapadas" style="color:var(--cor-link);font-weight:600;">Ver escapadas de fim de semana</a></p>
 </div>
 </body>
 </html>`;
@@ -208,6 +211,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Styles -->
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="/assets/css/benetrip-base.css">
     <link rel="stylesheet" href="/assets/css/discovery.css">
     <link rel="stylesheet" href="/assets/css/escapadas.css">

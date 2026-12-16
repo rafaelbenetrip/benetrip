@@ -1,7 +1,9 @@
 /**
  * ============================================
- * BENETRIP MINHA CONTA - PREFERÊNCIAS v2.0
+ * BENETRIP MINHA CONTA - PREFERÊNCIAS v2.2
  * ============================================
+ * v2.2 (a página já pedia ?v=2.1): cores só de tokens.css (var(--cor-*)); botões, chip selecionado e
+ *       "Limpar" no padrão do site, sem vermelho.
  * Integra preferências de viagem DENTRO da aba Perfil existente.
  * Não cria tab separada — expande o Perfil com seção de preferências.
  *
@@ -20,15 +22,13 @@ const MinhaContaPrefs = (function () {
     'use strict';
 
     const THEME = {
-        orange: '#E87722',
-        blue: '#00A3E0',
-        dark: '#21272A',
-        gray100: '#F5F5F5',
-        gray200: '#E8E8E8',
-        gray400: '#9E9E9E',
-        gray600: '#616161',
-        green: '#43A047',
-        red: '#E53935'
+        acao: 'var(--cor-acao)',
+        acaoHover: 'var(--cor-acao-hover)',
+        acaoTexto: 'var(--cor-acao-texto)',
+        laranja: 'var(--cor-marca-laranja)',
+        link: 'var(--cor-link)',
+        dark: 'var(--cor-texto)',
+        muted: 'var(--cor-texto-secundario)'
     };
 
     let currentPrefs = null;
@@ -77,7 +77,7 @@ const MinhaContaPrefs = (function () {
                 <div class="prefs-empty">
                     <div class="prefs-empty-icon">🎯</div>
                     <p class="prefs-empty-text">Nenhuma preferência salva ainda.</p>
-                    <p class="prefs-empty-hint">Faça uma busca em <a href="descobrir-destinos.html" style="color:${THEME.orange};font-weight:600;">Descobrir Destinos</a> 
+                    <p class="prefs-empty-hint">Faça uma busca em <a href="descobrir-destinos.html" style="color:${THEME.link};font-weight:600;">Descobrir Destinos</a> 
                     e suas preferências serão salvas automaticamente, ou configure aqui!</p>
                     <button class="prefs-btn-edit" onclick="MinhaContaPrefs.enterEditMode()">
                         ✏️ Configurar Preferências
@@ -315,7 +315,7 @@ const MinhaContaPrefs = (function () {
 
                 <!-- Observações -->
                 <div class="pref-field">
-                    <label class="pref-label">💬 Dicas extras para a Tripinha <small style="font-weight:400;color:#999;">(opcional)</small></label>
+                    <label class="pref-label">💬 Dicas extras para a Tripinha <small style="font-weight:400;color:var(--cor-texto-secundario);">(opcional)</small></label>
                     <textarea id="pref-observacoes" class="pref-textarea" rows="3" maxlength="500"
                               placeholder="Ex: Prefiro praias calmas, adoro gastronomia, não gosto de frio...">${p.observacoes || ''}</textarea>
                     <p class="pref-obs-counter"><span id="pref-obs-count">${(p.observacoes || '').length}</span>/500</p>
@@ -651,7 +651,7 @@ const MinhaContaPrefs = (function () {
         const toast = document.createElement('div');
         toast.id = 'prefs-toast';
         toast.textContent = msg;
-        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#21272A;color:white;padding:12px 24px;border-radius:12px;font-family:"Montserrat",sans-serif;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.3);z-index:10001;opacity:0;transition:all 0.3s ease;pointer-events:none;';
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--cor-texto);color:var(--cor-texto-inverso);padding:12px 24px;border-radius:12px;font-family:"Montserrat",sans-serif;font-size:14px;font-weight:500;box-shadow:var(--sombra-elevada);z-index:10001;opacity:0;transition:all 0.3s ease;pointer-events:none;';
         document.body.appendChild(toast);
         requestAnimationFrame(() => { toast.style.opacity = '1'; toast.style.transform = 'translateX(-50%) translateY(0)'; });
         setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(-50%) translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 2500);
@@ -669,7 +669,7 @@ const MinhaContaPrefs = (function () {
             /* Separador */
             .prefs-separator {
                 height: 1px;
-                background: var(--gray-200, #E8E8E8);
+                background: var(--cor-borda);
                 margin: 28px 0;
             }
 
@@ -689,12 +689,12 @@ const MinhaContaPrefs = (function () {
                 font-family: 'Poppins', sans-serif;
                 font-size: 1rem;
                 font-weight: 700;
-                color: var(--dark, #21272A);
+                color: var(--cor-texto);
                 margin: 0 0 2px;
             }
             .prefs-section-subtitle {
                 font-size: 0.78rem;
-                color: var(--gray-600, #616161);
+                color: var(--cor-texto-secundario);
                 margin: 0;
                 line-height: 1.4;
             }
@@ -703,15 +703,15 @@ const MinhaContaPrefs = (function () {
             .prefs-loading {
                 text-align: center;
                 padding: 24px;
-                color: var(--gray-400, #9E9E9E);
+                color: var(--cor-texto-secundario);
                 font-size: 0.85rem;
             }
 
             /* Empty state */
             .prefs-empty { text-align: center; padding: 20px 0; }
             .prefs-empty-icon { font-size: 2.5rem; margin-bottom: 8px; }
-            .prefs-empty-text { font-size: 0.9rem; font-weight: 600; color: var(--dark); margin: 0 0 4px; }
-            .prefs-empty-hint { font-size: 0.8rem; color: var(--gray-600); margin: 0 0 16px; line-height: 1.5; }
+            .prefs-empty-text { font-size: 0.9rem; font-weight: 600; color: var(--cor-texto); margin: 0 0 4px; }
+            .prefs-empty-hint { font-size: 0.8rem; color: var(--cor-texto-secundario); margin: 0 0 16px; line-height: 1.5; }
 
             /* View mode — grid */
             .prefs-grid {
@@ -724,16 +724,16 @@ const MinhaContaPrefs = (function () {
             }
             .prefs-item {
                 padding: 10px 12px;
-                background: var(--gray-50, #FAFAFA);
+                background: var(--cor-fundo-pagina);
                 border-radius: 10px;
-                border: 1px solid var(--gray-200, #E8E8E8);
+                border: 1px solid var(--cor-borda);
             }
             .prefs-item-full { grid-column: 1 / -1; }
             .prefs-label {
                 display: block;
                 font-size: 0.7rem;
                 font-weight: 600;
-                color: var(--gray-400, #9E9E9E);
+                color: var(--cor-texto-secundario);
                 text-transform: uppercase;
                 letter-spacing: 0.3px;
                 margin-bottom: 4px;
@@ -741,12 +741,12 @@ const MinhaContaPrefs = (function () {
             .prefs-value {
                 font-size: 0.82rem;
                 font-weight: 500;
-                color: var(--dark);
+                color: var(--cor-texto);
                 line-height: 1.4;
             }
             .prefs-updated {
                 font-size: 0.72rem;
-                color: var(--gray-400);
+                color: var(--cor-texto-secundario);
                 text-align: right;
                 margin-top: 12px;
             }
@@ -756,30 +756,32 @@ const MinhaContaPrefs = (function () {
             .prefs-btn-edit {
                 flex: 1;
                 padding: 11px 16px;
-                background: ${THEME.orange};
-                color: white;
+                background: ${THEME.acao};
+                color: ${THEME.acaoTexto};
                 border: none;
-                border-radius: 10px;
+                border-radius: 12px;
+                min-height: 48px;
                 font-family: 'Poppins', sans-serif;
                 font-size: 0.85rem;
-                font-weight: 600;
+                font-weight: 700;
                 cursor: pointer;
                 transition: 0.2s;
             }
-            .prefs-btn-edit:hover { background: #D06A1D; }
+            .prefs-btn-edit:hover { background: ${THEME.acaoHover}; }
             .prefs-btn-clear {
                 padding: 11px 16px;
-                background: none;
-                border: 1.5px solid ${THEME.red};
-                color: ${THEME.red};
-                border-radius: 10px;
+                background: var(--cor-fundo-card);
+                border: 1.5px solid ${THEME.laranja};
+                color: ${THEME.dark};
+                border-radius: 12px;
+                min-height: 48px;
                 font-family: 'Poppins', sans-serif;
                 font-size: 0.85rem;
                 font-weight: 600;
                 cursor: pointer;
                 transition: 0.2s;
             }
-            .prefs-btn-clear:hover { background: #FFEBEE; }
+            .prefs-btn-clear:hover { background: var(--cor-fundo-pagina); }
 
             /* Edit mode */
             .pref-field { margin-bottom: 18px; }
@@ -787,35 +789,35 @@ const MinhaContaPrefs = (function () {
                 display: block;
                 font-size: 0.82rem;
                 font-weight: 600;
-                color: var(--dark, #21272A);
+                color: var(--cor-texto);
                 margin-bottom: 6px;
             }
             .pref-hint {
                 font-size: 0.75rem;
-                color: var(--gray-400, #9E9E9E);
+                color: var(--cor-texto-secundario);
                 margin: -2px 0 8px;
             }
             .pref-input {
                 width: 100%;
                 padding: 11px 14px;
-                border: 1.5px solid var(--gray-200, #E8E8E8);
+                border: 1.5px solid var(--cor-borda-campo);
                 border-radius: 10px;
                 font-family: 'Montserrat', sans-serif;
                 font-size: 0.9rem;
-                color: var(--dark);
+                color: var(--cor-texto);
                 outline: none;
                 transition: 0.2s;
                 box-sizing: border-box;
             }
-            .pref-input:focus { border-color: ${THEME.blue}; box-shadow: 0 0 0 3px rgba(0,163,224,0.1); }
+            .pref-input:focus { border-color: var(--cor-foco); box-shadow: none; }
             .pref-textarea {
                 width: 100%;
                 padding: 11px 14px;
-                border: 1.5px solid var(--gray-200, #E8E8E8);
+                border: 1.5px solid var(--cor-borda-campo);
                 border-radius: 10px;
                 font-family: 'Montserrat', sans-serif;
                 font-size: 0.9rem;
-                color: var(--dark);
+                color: var(--cor-texto);
                 outline: none;
                 transition: 0.2s;
                 resize: vertical;
@@ -823,8 +825,8 @@ const MinhaContaPrefs = (function () {
                 line-height: 1.5;
                 box-sizing: border-box;
             }
-            .pref-textarea:focus { border-color: ${THEME.blue}; box-shadow: 0 0 0 3px rgba(0,163,224,0.1); }
-            .pref-obs-counter { text-align: right; font-size: 0.72rem; color: var(--gray-400); margin-top: 4px; }
+            .pref-textarea:focus { border-color: var(--cor-foco); box-shadow: none; }
+            .pref-obs-counter { text-align: right; font-size: 0.72rem; color: var(--cor-texto-secundario); margin-top: 4px; }
 
             /* Autocomplete */
             .pref-autocomplete-wrapper { position: relative; }
@@ -835,9 +837,9 @@ const MinhaContaPrefs = (function () {
                 left: 0;
                 right: 0;
                 background: white;
-                border: 1px solid var(--gray-200);
+                border: 1px solid var(--cor-borda);
                 border-radius: 10px;
-                box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+                box-shadow: var(--sombra-elevada);
                 z-index: 100;
                 max-height: 240px;
                 overflow-y: auto;
@@ -847,41 +849,41 @@ const MinhaContaPrefs = (function () {
                 cursor: pointer;
                 font-size: 0.82rem;
                 transition: 0.15s;
-                border-bottom: 1px solid var(--gray-100, #F5F5F5);
+                border-bottom: 1px solid var(--cor-fundo-pagina);
             }
-            .pref-ac-item:hover { background: var(--gray-100); }
-            .pref-ac-item strong { color: ${THEME.orange}; margin-right: 6px; }
-            .pref-ac-item small { display: block; color: var(--gray-400); font-size: 0.72rem; margin-top: 2px; }
-            .pref-ac-empty { padding: 12px 14px; color: var(--gray-400); font-size: 0.82rem; }
+            .pref-ac-item:hover { background: var(--cor-fundo-pagina); }
+            .pref-ac-item strong { color: ${THEME.dark}; margin-right: 6px; }
+            .pref-ac-item small { display: block; color: var(--cor-texto-secundario); font-size: 0.72rem; margin-top: 2px; }
+            .pref-ac-empty { padding: 12px 14px; color: var(--cor-texto-secundario); font-size: 0.82rem; }
 
             /* Chips */
             .pref-chips { display: flex; flex-wrap: wrap; gap: 8px; }
             .pref-chip {
                 padding: 8px 14px;
-                background: var(--gray-100, #F5F5F5);
-                border: 1.5px solid var(--gray-200, #E8E8E8);
+                background: var(--cor-fundo-pagina);
+                border: 1.5px solid var(--cor-borda);
                 border-radius: 20px;
                 font-family: 'Montserrat', sans-serif;
                 font-size: 0.8rem;
                 font-weight: 500;
-                color: var(--gray-600, #616161);
+                color: var(--cor-texto-secundario);
                 cursor: pointer;
                 transition: 0.2s;
             }
-            .pref-chip:hover { border-color: var(--gray-300, #D0D0D0); background: var(--gray-200); }
+            .pref-chip:hover { border-color: var(--cor-borda-campo); background: var(--cor-borda); }
             .pref-chip.active {
-                background: rgba(232, 119, 34, 0.12);
-                border-color: ${THEME.orange};
-                color: ${THEME.orange};
-                font-weight: 600;
+                background: var(--cor-destaque-fundo);
+                border: 2px solid var(--cor-selecionado-borda);
+                color: ${THEME.dark};
+                font-weight: 700;
             }
 
             /* Conditional */
             .pref-conditional {
                 padding: 14px;
-                background: var(--gray-50, #FAFAFA);
+                background: var(--cor-fundo-pagina);
                 border-radius: 10px;
-                border: 1px solid var(--gray-200, #E8E8E8);
+                border: 1px solid var(--cor-borda);
             }
 
             /* Number controls */
@@ -896,25 +898,25 @@ const MinhaContaPrefs = (function () {
                 display: flex;
                 align-items: center;
                 gap: 0;
-                border: 1.5px solid var(--gray-200, #E8E8E8);
+                border: 1.5px solid var(--cor-borda);
                 border-radius: 10px;
                 overflow: hidden;
             }
             .pref-num-btn {
                 width: 36px;
                 height: 36px;
-                background: var(--gray-100, #F5F5F5);
+                background: var(--cor-fundo-pagina);
                 border: none;
                 cursor: pointer;
                 font-size: 1.1rem;
                 font-weight: 600;
-                color: var(--dark);
+                color: var(--cor-texto);
                 transition: 0.15s;
                 display: flex;
                 align-items: center;
                 justify-content: center;
             }
-            .pref-num-btn:hover { background: var(--gray-200); }
+            .pref-num-btn:hover { background: var(--cor-borda); }
             .pref-number-ctrl input {
                 width: 40px;
                 text-align: center;
@@ -922,7 +924,7 @@ const MinhaContaPrefs = (function () {
                 font-family: 'Poppins', sans-serif;
                 font-size: 0.9rem;
                 font-weight: 600;
-                color: var(--dark);
+                color: var(--cor-texto);
                 background: white;
             }
 
@@ -934,7 +936,7 @@ const MinhaContaPrefs = (function () {
                 top: 50%;
                 transform: translateY(-50%);
                 font-weight: 600;
-                color: var(--gray-600, #616161);
+                color: var(--cor-texto-secundario);
                 font-size: 0.9rem;
             }
             .pref-currency-wrapper .pref-input { padding-left: 42px; }
@@ -944,30 +946,32 @@ const MinhaContaPrefs = (function () {
             .prefs-btn-save {
                 flex: 1;
                 padding: 13px 16px;
-                background: ${THEME.orange};
-                color: white;
+                background: ${THEME.acao};
+                color: ${THEME.acaoTexto};
                 border: none;
-                border-radius: 10px;
+                border-radius: 12px;
+                min-height: 48px;
                 font-family: 'Poppins', sans-serif;
                 font-size: 0.9rem;
-                font-weight: 600;
+                font-weight: 700;
                 cursor: pointer;
                 transition: 0.2s;
             }
-            .prefs-btn-save:hover { background: #D06A1D; }
+            .prefs-btn-save:hover { background: ${THEME.acaoHover}; }
             .prefs-btn-cancel {
                 padding: 13px 20px;
-                background: var(--gray-100, #F5F5F5);
-                border: none;
-                border-radius: 10px;
+                background: var(--cor-fundo-card);
+                border: 1.5px solid ${THEME.laranja};
+                border-radius: 12px;
+                min-height: 48px;
                 font-family: 'Montserrat', sans-serif;
                 font-size: 0.85rem;
-                font-weight: 600;
-                color: var(--gray-600, #616161);
+                font-weight: 700;
+                color: ${THEME.dark};
                 cursor: pointer;
                 transition: 0.2s;
             }
-            .prefs-btn-cancel:hover { background: var(--gray-200); }
+            .prefs-btn-cancel:hover { background: var(--cor-fundo-pagina); }
         `;
         document.head.appendChild(style);
     }

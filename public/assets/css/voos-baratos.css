@@ -1,33 +1,19 @@
 /* ========================================
    VOOS BARATOS - BENETRIP
-   Versão: Calendar Heatmap v1.0
-   Cores: Laranja #E87722, Azul #00A3E0
+   Versão: Calendar Heatmap v1.1
+   v1.1: toda cor virou var(--cor-*) de tokens.css; card vencedor sem verde,
+         barras sólidas na escala barata/neutra/cara com legenda, selecionado padrão.
    ======================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600&display=swap');
 
 :root {
-    --orange: #E87722;
-    --orange-dark: #D66A1A;
-    --orange-light: #FFF3E8;
-    --blue: #00A3E0;
-    --blue-dark: #0091CC;
-    --blue-light: #E6F7FF;
-    --green: #2ECC71;
-    --green-dark: #27AE60;
-    --green-light: #E8F8F0;
-    --red: #E74C3C;
-    --gray-dark: #21272A;
-    --gray-medium: #666;
-    --gray-light: #F5F7FA;
-    --gray-border: #E0E4E8;
-    --white: #FFFFFF;
     --radius: 16px;
     --radius-sm: 12px;
     --radius-xs: 8px;
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
-    --shadow-hover: 0 6px 24px rgba(0, 0, 0, 0.15);
+    --shadow: var(--sombra-card);
+    --shadow-lg: var(--sombra-elevada);
+    --shadow-hover: var(--sombra-elevada);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -39,8 +25,8 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: var(--gray-light);
-    color: var(--gray-dark);
+    background-color: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
@@ -56,7 +42,7 @@ body {
    HEADER
    ======================================== */
 .header {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     padding: 20px 0;
     box-shadow: var(--shadow);
     position: sticky;
@@ -79,7 +65,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 16px;
     font-weight: 600;
-    color: var(--orange);
+    color: var(--cor-laranja-texto);
     margin: 0;
 }
 
@@ -87,11 +73,12 @@ body {
    HERO / INTRO
    ======================================== */
 .hero-section {
-    background: linear-gradient(135deg, var(--orange) 0%, #F59E42 100%);
+    background: var(--cor-fundo-card);
     padding: 40px 0 48px;
     text-align: center;
     position: relative;
     overflow: hidden;
+    border-bottom: 1px solid var(--cor-borda);
 }
 
 .hero-section::before {
@@ -101,8 +88,9 @@ body {
     right: -20%;
     width: 400px;
     height: 400px;
-    background: rgba(255,255,255,0.08);
+    background: var(--cor-fundo-card);
     border-radius: 50%;
+    display: none;
 }
 
 .hero-section::after {
@@ -112,8 +100,9 @@ body {
     left: -10%;
     width: 300px;
     height: 300px;
-    background: rgba(255,255,255,0.06);
+    background: var(--cor-fundo-card);
     border-radius: 50%;
+    display: none;
 }
 
 .hero-content {
@@ -125,21 +114,21 @@ body {
     width: 80px;
     height: 80px;
     margin-bottom: 16px;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    filter: none;
 }
 
 .hero-section h1 {
     font-family: 'Poppins', sans-serif;
     font-size: 28px;
     font-weight: 800;
-    color: var(--white);
+    color: var(--cor-texto);
     margin-bottom: 8px;
     letter-spacing: -0.5px;
 }
 
 .hero-section p {
     font-size: 15px;
-    color: rgba(255,255,255,0.9);
+    color: var(--cor-texto-secundario);
     max-width: 500px;
     margin: 0 auto;
 }
@@ -155,7 +144,7 @@ body {
 }
 
 .form-card {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 32px 28px;
     box-shadow: var(--shadow-lg);
@@ -181,7 +170,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -197,18 +186,18 @@ body {
 .form-input {
     width: 100%;
     padding: 14px 16px;
-    border: 2px solid var(--gray-border);
+    border: 2px solid var(--cor-borda-campo);
     border-radius: var(--radius-xs);
     font-size: 15px;
     font-family: 'Montserrat', sans-serif;
     transition: var(--transition);
-    background: var(--white);
+    background: var(--cor-fundo-card);
 }
 
 .form-input:focus {
     outline: none;
-    border-color: var(--orange);
-    box-shadow: 0 0 0 3px rgba(232, 119, 34, 0.15);
+    border-color: var(--cor-foco);
+    box-shadow: var(--sombra-card);
 }
 
 .autocomplete-results {
@@ -216,8 +205,8 @@ body {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--white);
-    border: 2px solid var(--orange);
+    background: var(--cor-fundo-card);
+    border: 2px solid var(--cor-marca-laranja);
     border-top: none;
     border-radius: 0 0 var(--radius-xs) var(--radius-xs);
     max-height: 280px;
@@ -234,7 +223,7 @@ body {
     align-items: center;
     gap: 12px;
     transition: var(--transition);
-    border-bottom: 1px solid var(--gray-light);
+    border-bottom: 1px solid var(--cor-borda);
 }
 
 .autocomplete-item:last-child {
@@ -242,12 +231,12 @@ body {
 }
 
 .autocomplete-item:hover {
-    background-color: var(--orange-light);
+    background-color: var(--cor-fundo-pagina);
 }
 
 .item-code {
-    background-color: var(--orange);
-    color: var(--white);
+    background-color: var(--cor-marca-laranja);
+    color: var(--cor-texto);
     padding: 4px 8px;
     border-radius: 6px;
     font-weight: 700;
@@ -265,7 +254,7 @@ body {
 .item-name {
     font-weight: 600;
     font-size: 14px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -273,7 +262,7 @@ body {
 
 .item-country {
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -281,7 +270,7 @@ body {
    ======================================== */
 .duration-display {
     font-weight: 700;
-    color: var(--orange);
+    color: var(--cor-laranja-texto);
 }
 
 .duration-slider-wrap {
@@ -293,7 +282,7 @@ body {
 
 .duration-tick {
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     white-space: nowrap;
     min-width: 20px;
     text-align: center;
@@ -305,7 +294,7 @@ body {
     flex: 1;
     height: 6px;
     border-radius: 3px;
-    background: var(--gray-border);
+    background: var(--cor-borda);
     outline: none;
     cursor: pointer;
     transition: var(--transition);
@@ -317,10 +306,10 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--cor-marca-laranja);
     cursor: pointer;
-    border: 2px solid var(--white);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    border: 2px solid var(--cor-borda);
+    box-shadow: var(--sombra-card);
     transition: var(--transition);
 }
 
@@ -328,15 +317,15 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--cor-marca-laranja);
     cursor: pointer;
-    border: 2px solid var(--white);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    border: 2px solid var(--cor-borda);
+    box-shadow: var(--sombra-card);
 }
 
 .duration-slider:hover::-webkit-slider-thumb,
 .duration-slider:focus::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.18);
+    box-shadow: var(--sombra-card);
 }
 
 .duration-marks {
@@ -345,7 +334,7 @@ body {
     margin-top: 4px;
     padding: 0 0;
     font-size: 10px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -359,27 +348,30 @@ body {
 .currency-chip {
     flex: 1;
     padding: 12px 8px;
-    border: 2px solid var(--gray-border);
+    border: 2px solid var(--cor-borda);
     border-radius: var(--radius-xs);
-    background: var(--white);
+    background: var(--cor-fundo-card);
     cursor: pointer;
     transition: var(--transition);
     text-align: center;
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .currency-chip:hover {
-    border-color: var(--blue);
-    background: var(--blue-light);
+    border-color: var(--cor-marca-azul);
+    background: var(--cor-fundo-pagina);
 }
 
 .currency-chip.active {
-    border-color: var(--blue);
-    background: var(--blue);
-    color: var(--white);
+    border-color: var(--cor-selecionado-borda);
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 /* ========================================
@@ -388,23 +380,24 @@ body {
 .btn-submit {
     width: 100%;
     padding: 18px;
-    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
-    color: var(--white);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
     transition: var(--transition);
-    box-shadow: 0 4px 16px rgba(232, 119, 34, 0.35);
+    box-shadow: none;
     margin-top: 8px;
     letter-spacing: 0.3px;
+    min-height: 48px;
 }
 
 .btn-submit:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 24px rgba(232, 119, 34, 0.45);
+    box-shadow: var(--sombra-elevada);
 }
 
 .btn-submit:active {
@@ -426,7 +419,7 @@ body {
 }
 
 .loading-card {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 48px 32px;
     text-align: center;
@@ -448,7 +441,7 @@ body {
 
 .loading-card h2 {
     font-family: 'Poppins', sans-serif;
-    color: var(--orange);
+    color: var(--cor-laranja-texto);
     font-size: 20px;
     margin-bottom: 24px;
 }
@@ -461,14 +454,14 @@ body {
 .progress-track {
     width: 100%;
     height: 8px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     border-radius: 4px;
     overflow: hidden;
 }
 
 .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, var(--orange), var(--blue), var(--orange));
+    background: var(--cor-marca-laranja);
     background-size: 200% 100%;
     width: 0%;
     transition: width 0.5s ease;
@@ -482,13 +475,13 @@ body {
 
 .loading-msg {
     font-size: 14px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin-top: 12px;
 }
 
 .loading-tip {
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     opacity: 0.7;
     margin-top: 8px;
     font-style: italic;
@@ -508,21 +501,24 @@ body {
     align-items: center;
     gap: 6px;
     padding: 10px 20px;
-    background: var(--white);
-    color: var(--orange);
-    border: 2px solid var(--orange);
-    border-radius: 50px;
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1.5px solid var(--cor-marca-laranja);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: var(--transition);
     margin-bottom: 20px;
+    min-height: 48px;
+    box-shadow: none;
 }
 
 .btn-back:hover {
-    background: var(--orange);
-    color: var(--white);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+    border-color: var(--cor-marca-laranja);
 }
 
 /* Fallback Notice */
@@ -531,12 +527,12 @@ body {
     align-items: flex-start;
     gap: 10px;
     padding: 14px 18px;
-    background: #fff8e1;
-    border: 1px solid #ffe082;
-    border-left: 4px solid var(--orange);
+    background: var(--cor-aviso-fundo);
+    border: none;
+    border-left: 4px solid var(--cor-aviso-texto);
     border-radius: var(--radius-xs);
     font-size: 13px;
-    color: #5f4c00;
+    color: var(--cor-aviso-texto);
     margin-bottom: 4px;
 }
 
@@ -547,19 +543,21 @@ body {
 }
 
 .fallback-text strong {
-    color: #3d2f00;
+    color: var(--cor-aviso-texto);
 }
 
 /* Winner Card - O período mais barato */
 .winner-card {
-    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 32px 28px;
-    color: var(--white);
+    color: var(--cor-texto);
     margin-bottom: 24px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(46, 204, 113, 0.3);
+    box-shadow: var(--sombra-card);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-marca-laranja);
 }
 
 .winner-card::before {
@@ -569,15 +567,16 @@ body {
     right: -15%;
     width: 200px;
     height: 200px;
-    background: rgba(255,255,255,0.1);
+    background: var(--cor-fundo-card);
     border-radius: 50%;
+    display: none;
 }
 
 .winner-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255,255,255,0.2);
+    background: var(--cor-fundo-card);
     padding: 6px 16px;
     border-radius: 50px;
     font-family: 'Poppins', sans-serif;
@@ -586,6 +585,8 @@ body {
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 16px;
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-marca-laranja);
 }
 
 .winner-price {
@@ -594,19 +595,21 @@ body {
     font-weight: 800;
     line-height: 1.1;
     margin-bottom: 4px;
+    color: var(--cor-texto);
 }
 
 .winner-price-label {
     font-size: 14px;
-    opacity: 0.85;
+    opacity: 1;
     margin-bottom: 16px;
+    color: var(--cor-texto-secundario);
 }
 
 .winner-dates {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: rgba(255,255,255,0.15);
+    background: var(--cor-fundo-pagina);
     padding: 14px 20px;
     border-radius: var(--radius-xs);
     margin-bottom: 16px;
@@ -639,21 +642,23 @@ body {
     align-items: center;
     gap: 8px;
     padding: 14px 28px;
-    background: var(--white);
-    color: var(--green-dark);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     border: none;
-    border-radius: var(--radius-xs);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-size: 15px;
     font-weight: 700;
     text-decoration: none;
     transition: var(--transition);
     cursor: pointer;
+    min-height: 48px;
+    box-shadow: none;
 }
 
 .winner-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    box-shadow: var(--sombra-elevada);
 }
 
 /* Stats Row */
@@ -665,7 +670,7 @@ body {
 }
 
 .stat-card {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius-sm);
     padding: 20px 16px;
     text-align: center;
@@ -674,7 +679,7 @@ body {
 
 .stat-card-label {
     font-size: 11px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 4px;
@@ -684,17 +689,17 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
-.stat-card-value.blue { color: var(--blue); }
-.stat-card-value.orange { color: var(--orange); }
-.stat-card-value.green { color: var(--green); }
+.stat-card-value.blue { color: var(--cor-texto); }
+.stat-card-value.orange { color: var(--cor-texto); }
+.stat-card-value.green { color: var(--cor-texto); }
 
 /* Tripinha Message */
 .tripinha-tip {
-    background: var(--orange-light);
-    border-left: 4px solid var(--orange);
+    background: var(--cor-destaque-fundo);
+    border-left: 4px solid var(--cor-marca-laranja);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: 16px 20px;
     margin-bottom: 24px;
@@ -711,19 +716,19 @@ body {
 
 .tripinha-tip-text {
     font-size: 14px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     line-height: 1.6;
 }
 
 .tripinha-tip-text strong {
-    color: var(--orange);
+    color: var(--cor-texto);
 }
 
 /* ========================================
    GRÁFICO MENSAL (barras)
    ======================================== */
 .chart-section {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 24px;
     margin-bottom: 24px;
@@ -734,7 +739,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 20px;
 }
 
@@ -745,7 +750,7 @@ body {
     height: 180px;
     padding-bottom: 32px;
     position: relative;
-    border-bottom: 2px solid var(--gray-light);
+    border-bottom: 2px solid var(--cor-borda);
 }
 
 .chart-bar-wrapper {
@@ -769,15 +774,15 @@ body {
 }
 
 .chart-bar.cheapest {
-    background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+    background: var(--cor-queda);
 }
 
 .chart-bar.normal {
-    background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
+    background: var(--cor-borda-campo);
 }
 
 .chart-bar.expensive {
-    background: linear-gradient(180deg, var(--orange) 0%, var(--orange-dark) 100%);
+    background: var(--cor-alta);
 }
 
 .chart-bar:hover {
@@ -795,7 +800,7 @@ body {
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .chart-bar-month {
@@ -805,7 +810,7 @@ body {
     transform: translateX(-50%);
     font-size: 12px;
     font-weight: 600;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     white-space: nowrap;
 }
 
@@ -813,7 +818,7 @@ body {
    LISTA TOP 10
    ======================================== */
 .top-list-section {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 24px;
     box-shadow: var(--shadow);
@@ -823,7 +828,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 16px;
 }
 
@@ -839,38 +844,38 @@ body {
     gap: 14px;
     padding: 14px 16px;
     border-radius: var(--radius-xs);
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     transition: var(--transition);
 }
 
 .top-item:hover {
-    background: var(--blue-light);
+    background: var(--cor-fundo-pagina);
     transform: translateX(4px);
 }
 
 .top-item.rank-1 {
-    background: var(--green-light);
-    border: 2px solid var(--green);
+    background: var(--cor-fundo-card);
+    border: 2px solid var(--cor-queda);
 }
 
 .top-rank {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--gray-border);
+    background: var(--cor-borda);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     flex-shrink: 0;
 }
 
 .top-item.rank-1 .top-rank {
-    background: var(--green);
-    color: var(--white);
+    background: var(--cor-queda);
+    color: var(--cor-texto-inverso);
 }
 
 .top-info {
@@ -881,12 +886,12 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .top-weekday {
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin-top: 2px;
 }
 
@@ -894,13 +899,12 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 20px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     text-align: right;
 }
 
 .top-item.rank-1 .top-price {
-    color: var(--green-dark);
-}
+    color: var(--cor-texto); font-weight: 700; }
 
 .top-link {
     display: flex;
@@ -909,15 +913,16 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--blue);
-    color: var(--white);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     text-decoration: none;
     flex-shrink: 0;
     transition: var(--transition);
+    border: 1.5px solid var(--cor-marca-laranja);
 }
 
 .top-link:hover {
-    background: var(--blue-dark);
+    background: var(--cor-fundo-pagina);
     transform: scale(1.1);
 }
 
@@ -930,16 +935,16 @@ body {
    FOOTER
    ======================================== */
 .footer {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     padding: 20px 0;
     text-align: center;
-    border-top: 1px solid var(--gray-border);
+    border-top: 1px solid var(--cor-borda);
     margin-top: 40px;
 }
 
 .footer p {
     font-size: 13px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -952,6 +957,7 @@ body {
 
     .hero-section h1 {
         font-size: 22px;
+        color: var(--cor-texto);
     }
 
     .form-card {
@@ -977,12 +983,14 @@ body {
 
     .winner-price {
         font-size: 36px;
+        color: var(--cor-texto);
     }
 
     .winner-dates {
         flex-direction: column;
         gap: 8px;
         text-align: center;
+        background: var(--cor-fundo-pagina);
     }
 
     .winner-arrow {
@@ -1030,7 +1038,7 @@ body {
    ======================================== */
 .chart-hint {
     font-size: 13px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin-bottom: 16px;
     text-align: center;
 }
@@ -1040,9 +1048,9 @@ body {
 }
 
 .chart-bar.selected {
-    outline: 3px solid var(--gray-dark);
+    outline: 3px solid var(--cor-texto);
     outline-offset: 2px;
-    box-shadow: 0 0 0 6px rgba(33, 39, 42, 0.12);
+    box-shadow: var(--sombra-card);
 }
 
 .chart-bar.selected::after {
@@ -1052,19 +1060,19 @@ body {
     left: 50%;
     transform: translateX(-50%);
     font-size: 10px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 /* ========================================
    MÊS DETAIL (lista ao clicar no gráfico)
    ======================================== */
 .month-detail-section {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 24px;
     margin-bottom: 24px;
     box-shadow: var(--shadow);
-    border-top: 4px solid var(--blue);
+    border-top: 4px solid var(--cor-marca-azul);
 }
 
 .month-detail-header {
@@ -1079,13 +1087,13 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .month-detail-stats {
     display: block;
     font-size: 13px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin-top: 4px;
 }
 
@@ -1093,8 +1101,8 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 2px solid var(--gray-border);
-    background: var(--white);
+    border: 2px solid var(--cor-borda);
+    background: var(--cor-fundo-card);
     font-size: 16px;
     cursor: pointer;
     display: flex;
@@ -1102,13 +1110,13 @@ body {
     justify-content: center;
     flex-shrink: 0;
     transition: var(--transition);
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 .btn-close-month:hover {
-    background: var(--gray-light);
-    border-color: var(--gray-medium);
-    color: var(--gray-dark);
+    background: var(--cor-fundo-pagina);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto);
 }
 
 .month-detail-list {
@@ -1123,7 +1131,7 @@ body {
    TRIP SUMMARY (header dos resultados)
    ======================================== */
 .trip-summary {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 24px;
     margin-bottom: 20px;
@@ -1150,13 +1158,13 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 28px;
     font-weight: 800;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     letter-spacing: 2px;
 }
 
 .trip-summary-name {
     font-size: 13px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1164,7 +1172,7 @@ body {
 }
 
 .trip-summary-arrow {
-    color: var(--orange);
+    color: var(--cor-laranja-texto);
     flex-shrink: 0;
 }
 
@@ -1181,8 +1189,8 @@ body {
 
 .trip-meta-chip {
     font-size: 12px;
-    color: var(--gray-medium);
-    background: var(--gray-light);
+    color: var(--cor-texto-secundario);
+    background: var(--cor-fundo-pagina);
     padding: 4px 12px;
     border-radius: 20px;
     white-space: nowrap;
@@ -1216,12 +1224,12 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--cor-fundo-pagina);
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--cor-texto);
     backdrop-filter: blur(4px);
 }
 
@@ -1229,7 +1237,7 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 4px;
-    background: #fff;
+    background: var(--cor-fundo-card);
 }
 
 /* ========================================
@@ -1246,11 +1254,11 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     padding: 3px 10px;
     border-radius: 12px;
     font-size: 11px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     white-space: nowrap;
 }
 
@@ -1276,18 +1284,20 @@ body {
 }
 
 .insight-low {
-    background: var(--green-light);
-    color: var(--green-dark);
+    background: var(--cor-fundo-card);
+    color: var(--cor-queda);
+    border: 1px solid var(--cor-queda);
 }
 
 .insight-typical {
-    background: var(--blue-light);
-    color: var(--blue-dark);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
 }
 
 .insight-high {
-    background: var(--orange-light);
-    color: var(--orange-dark);
+    background: var(--cor-fundo-card);
+    color: var(--cor-alta);
+    border: 1px solid var(--cor-borda);
 }
 
 @media (max-width: 768px) {
@@ -1297,6 +1307,8 @@ body {
     .winner-detail-chip {
         font-size: 12px;
         padding: 4px 10px;
+        background: var(--cor-fundo-pagina);
+        color: var(--cor-texto);
     }
     .top-item-details {
         gap: 4px;
@@ -1307,7 +1319,7 @@ body {
    SHARE SECTION
    ======================================== */
 .share-section {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--radius);
     padding: 28px 24px;
     margin-top: 24px;
@@ -1319,13 +1331,13 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 700;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 4px;
 }
 
 .share-subtitle {
     font-size: 14px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin-bottom: 20px;
 }
 
@@ -1356,32 +1368,45 @@ body {
 }
 
 .btn-share-whatsapp {
-    background: #25D366;
-    color: var(--white);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border: 1.5px solid var(--cor-marca-laranja);
+    border-radius: 12px;
+    min-height: 48px;
+    box-shadow: none;
 }
 
 .btn-share-whatsapp:hover {
-    background: #1FB855;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+    border-color: var(--cor-marca-laranja);
+}
+
+.btn-share-whatsapp svg {
+    color: var(--cor-whatsapp);
 }
 
 .btn-share-copy {
-    background: var(--gray-light);
-    color: var(--gray-dark);
-    border: 2px solid var(--gray-border);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1.5px solid var(--cor-marca-laranja);
+    font-weight: 700;
+    border-radius: 12px;
+    min-height: 48px;
+    box-shadow: none;
 }
 
 .btn-share-copy:hover {
-    background: var(--blue-light);
-    border-color: var(--blue);
-    color: var(--blue-dark);
+    background: var(--cor-fundo-pagina);
+    border-color: var(--cor-marca-laranja);
+    color: var(--cor-texto);
 }
 
 .btn-share-copy.copied {
-    background: var(--green-light);
-    border-color: var(--green);
-    color: var(--green-dark);
+    background: var(--cor-fundo-card);
+    border-color: var(--cor-marca-laranja);
+    color: var(--cor-texto);
 }
 
 @media (max-width: 768px) {
@@ -1404,8 +1429,8 @@ body {
 }
 
 .autocomplete-city-group {
-    background: #FFF8F0;
-    border-left: 3px solid #E87722;
+    background: var(--cor-fundo-pagina);
+    border-left: 3px solid var(--cor-marca-laranja);
 }
 
 /* Filtros de voo da lista (não alteram as estatísticas) */
@@ -1417,25 +1442,28 @@ body {
 }
 
 .voo-filtro-chip {
-    border: 1px solid var(--gray-border, #e0e0e0);
-    background: #fff;
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-fundo-card);
     border-radius: 999px;
     padding: 6px 14px;
     font-size: 12px;
     font-weight: 600;
-    color: #555;
+    color: var(--cor-texto-secundario);
     cursor: pointer;
 }
 
 .voo-filtro-chip.active {
-    background: var(--orange, #E87722);
-    border-color: var(--orange, #E87722);
-    color: #fff;
+    background: var(--cor-destaque-fundo);
+    border-color: var(--cor-selecionado-borda);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 .voo-filtros-nota {
     font-size: 11px;
-    color: #777;
+    color: var(--cor-texto-secundario);
     margin: 0 0 12px;
     line-height: 1.45;
 }
@@ -1443,7 +1471,7 @@ body {
 .top-list-vazio {
     text-align: center;
     font-size: 13px;
-    color: #666;
+    color: var(--cor-texto-secundario);
     padding: 20px 12px;
 }
 
@@ -1451,8 +1479,8 @@ body {
     display: block;
     margin: 10px auto 0;
     border: none;
-    background: var(--orange, #E87722);
-    color: #fff;
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     border-radius: 8px;
     padding: 8px 16px;
     font-size: 12px;
@@ -1464,7 +1492,40 @@ body {
     display: block;
     font-size: 10px;
     font-weight: 700;
-    color: var(--green, #2e9e5b);
+    color: var(--cor-texto);
     text-transform: uppercase;
     letter-spacing: .04em;
 }
+
+/* v1.1: seta na escala de preço e legenda do gráfico */
+.insight-low::before { content: '↓ '; }
+.insight-high::before { content: '↑ '; }
+
+.chart-legenda {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+    padding: 0;
+    margin: 40px 0 0;
+    font-size: 12px;
+    color: var(--cor-texto-secundario);
+}
+
+.chart-legenda li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart-legenda-cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.chart-legenda-cor.cheapest { background: var(--cor-queda); }
+.chart-legenda-cor.normal { background: var(--cor-borda-campo); }
+.chart-legenda-cor.expensive { background: var(--cor-alta); }

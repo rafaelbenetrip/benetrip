@@ -1,6 +1,7 @@
 /**
  * ============================================
- * BENETRIP AUTO-SAVE MODULE v2.0
+ * BENETRIP AUTO-SAVE MODULE v2.1
+ * v2.1: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * ============================================
  * Salva automaticamente TODAS as simulações do usuário
  * em cada uma das 6 ferramentas da Benetrip.
@@ -512,7 +513,7 @@ const BenetripAutoSave = (function () {
         const toast = document.createElement('div');
         toast.id = 'benetrip-save-toast';
         toast.textContent = message;
-        toast.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#21272A;color:white;padding:12px 24px;border-radius:12px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.3);z-index:10001;opacity:0;transition:all 0.3s ease;pointer-events:none;white-space:nowrap;`;
+        toast.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--cor-texto);color:var(--cor-texto-inverso);padding:12px 24px;border-radius:12px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:500;box-shadow:var(--sombra-elevada);z-index:10001;opacity:0;transition:all 0.3s ease;pointer-events:none;white-space:nowrap;`;
         document.body.appendChild(toast);
         requestAnimationFrame(() => { toast.style.opacity = '1'; toast.style.transform = 'translateX(-50%) translateY(0)'; });
         setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(-50%) translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 2500);

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- voos.html v1.1 (primeira versão registrada no cabeçalho)
+<!-- voos.html v1.2 (primeira versão registrada no cabeçalho)
+     v1.2: carrega tokens.css antes dos outros estilos; cores só por var(--cor-*).
      v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos;
            removido um </header> solto; topo da busca no padrão das outras ferramentas. -->
 <html lang="pt-BR">
@@ -36,8 +37,9 @@
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-touch-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="assets/css/voos.css?v=4.2">
+    <link rel="stylesheet" href="assets/css/voos.css?v=4.3">
     <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script src="assets/js/benetrip-autosave.js"></script>
@@ -157,7 +159,7 @@
         <div class="route-bar-inner">
             <div class="route-cities">
                 <span class="route-city" id="rb-origin">---</span>
-                <svg class="route-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E87722" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <svg class="route-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--cor-marca-laranja)"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 <span class="route-city" id="rb-dest">---</span>
             </div>
             <div class="route-meta">
@@ -180,7 +182,7 @@
         <div id="state-loading" class="state-panel" style="display:none">
             <div class="state-card">
                 <div class="loader-wrap">
-                    <svg class="loader-plane" width="48" height="48" viewBox="0 0 24 24" fill="#E87722"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                    <svg class="loader-plane" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="color:var(--cor-marca-laranja)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
                 </div>
                 <h2>Buscando as melhores ofertas...</h2>
                 <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -368,11 +370,11 @@
     <script src="assets/js/benetrip-header.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
-    <script src="assets/js/benetrip-places.js?v=1.0"></script>
+    <script src="assets/js/benetrip-places.js?v=1.1"></script>
     <script src="assets/js/benetrip-price.js?v=1.0"></script>
     <script src="assets/js/benetrip-proposals.js?v=1.0"></script>
     <script src="assets/js/benetrip-shared-ui.js?v=1.0"></script>
-    <script src="assets/js/voos.js?v=4.4"></script>
-    <script src="assets/js/vai-e-vem-promo.js?v=1.0" defer></script>
+    <script src="assets/js/voos.js?v=4.5"></script>
+    <script src="assets/js/vai-e-vem-promo.js?v=1.1" defer></script>
 </body>
 </html>

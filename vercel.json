@@ -103,7 +103,7 @@
     "api/home-page.js": {
       "memory": 1024,
       "maxDuration": 15,
-      "includeFiles": "public/assets/css/home-page.css"
+      "includeFiles": "public/assets/css/{tokens,home-page}.css"
     },
     "api/sugestao-origem.js": {
       "memory": 256,

@@ -1,22 +1,19 @@
 /* ========================================
    DESCOBRIR DESTINOS - BENETRIP
-   Cores: Laranja #E87722, Azul #00A3E0
+   v3.2 - Cores vindas de tokens.css (sistema de cores, fase 2)
    v3.1 - Família detalhada + Multi-select
    v3.1: moeda em real por padrão; a escolha de outra moeda virou o link
          discreto "Trocar moeda" logo abaixo do orçamento.
+   v3.2: toda cor virou var(--cor-*) de tokens.css; selecionado padrão,
+         botão primário único, cards de resultado brancos, avisos em âmbar.
    ======================================== */
 
 :root {
-    --orange-primary: #E87722;
-    --blue-secondary: #00A3E0;
-    --gray-dark: #21272A;
-    --gray-light: #F5F5F5;
-    --white: #FFFFFF;
     --border-radius: 16px;
     --border-radius-sm: 12px;
     --border-radius-lg: 20px;
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.15);
+    --shadow: var(--sombra-card);
+    --shadow-hover: var(--sombra-elevada);
     --transition: all 0.3s ease;
 }
 
@@ -28,8 +25,8 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: var(--gray-light);
-    color: var(--gray-dark);
+    background-color: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
@@ -44,7 +41,7 @@ body {
    HEADER
    ======================================== */
 .header {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     padding: 24px 0;
     box-shadow: var(--shadow);
     text-align: center;
@@ -59,7 +56,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 600;
-    color: var(--orange-primary);
+    color: var(--cor-laranja-texto);
     margin: 0;
 }
 
@@ -74,7 +71,7 @@ body {
    FORMULÁRIO
    ======================================== */
 .descobrir-form {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 32px 24px;
     box-shadow: var(--shadow);
@@ -89,13 +86,13 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 16px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 8px;
 }
 
 .hint {
     font-size: 13px;
-    color: #666;
+    color: var(--cor-texto-secundario);
     margin-bottom: 12px;
 }
 
@@ -109,7 +106,7 @@ body {
 #origem {
     width: 100%;
     padding: 14px 18px;
-    border: 2px solid #E0E0E0;
+    border: 2px solid var(--cor-borda-campo);
     border-radius: var(--border-radius-sm);
     font-size: 15px;
     font-family: 'Montserrat', sans-serif;
@@ -118,7 +115,7 @@ body {
 
 #origem:focus {
     outline: none;
-    border-color: var(--orange-primary);
+    border-color: var(--cor-foco);
 }
 
 .autocomplete-results {
@@ -126,8 +123,8 @@ body {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--white);
-    border: 2px solid var(--orange-primary);
+    background: var(--cor-fundo-card);
+    border: 2px solid var(--cor-marca-laranja);
     border-top: none;
     border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
     max-height: 300px;
@@ -146,12 +143,12 @@ body {
 }
 
 .autocomplete-item:hover {
-    background-color: #FFF8F3;
+    background-color: var(--cor-fundo-pagina);
 }
 
 .item-code {
-    background-color: var(--orange-primary);
-    color: var(--white);
+    background-color: var(--cor-marca-laranja);
+    color: var(--cor-texto);
     padding: 4px 8px;
     border-radius: 6px;
     font-weight: 700;
@@ -167,12 +164,12 @@ body {
 .item-name {
     font-weight: 600;
     font-size: 14px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .item-country {
     font-size: 12px;
-    color: #666;
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -189,8 +186,8 @@ body {
 }
 
 .btn-option {
-    background: var(--white);
-    border: 2px solid #E0E0E0;
+    background: var(--cor-fundo-card);
+    border: 2px solid var(--cor-borda);
     border-radius: var(--border-radius-sm);
     padding: 16px 12px;
     cursor: pointer;
@@ -210,28 +207,33 @@ body {
 
 .btn-option .text {
     font-weight: 500;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .btn-option:hover {
-    border-color: var(--orange-primary);
-    background-color: #FFF8F3;
+    border-color: var(--cor-marca-laranja);
+    background-color: var(--cor-fundo-pagina);
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
 }
 
 .btn-option.active {
-    border-color: var(--orange-primary);
-    background-color: var(--orange-primary);
+    border-color: var(--cor-selecionado-borda);
+    background-color: var(--cor-destaque-fundo);
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 .btn-option.active .text {
-    color: var(--white);
-    font-weight: 600;
+    color: var(--cor-texto);
+    font-weight: 700;
 }
 
 .btn-option.active small {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--cor-texto-secundario);
 }
 
 .btn-full {
@@ -244,9 +246,14 @@ body {
    MULTI-SELECT HINT
    ======================================== */
 .multi-select .btn-option.active {
-    background-color: var(--orange-primary);
-    border-color: var(--orange-primary);
+    background-color: var(--cor-destaque-fundo);
+    border-color: var(--cor-selecionado-borda);
     position: relative;
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 .multi-select .btn-option.active::after {
@@ -256,8 +263,8 @@ body {
     right: 10px;
     font-size: 14px;
     font-weight: 700;
-    color: var(--white);
-    background: rgba(0, 0, 0, 0.15);
+    color: var(--cor-texto-inverso);
+    background: var(--cor-selecionado-borda);
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -274,7 +281,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 16px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     padding: 16px;
     border-radius: var(--border-radius-sm);
 }
@@ -284,8 +291,8 @@ body {
     height: 44px;
     border-radius: 50%;
     border: none;
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     font-size: 24px;
     font-weight: 700;
     cursor: pointer;
@@ -296,7 +303,7 @@ body {
 }
 
 .btn-number:hover {
-    background: #D66A1A;
+    background: var(--cor-acao-hover);
     transform: scale(1.1);
 }
 
@@ -312,7 +319,7 @@ body {
     font-family: 'Poppins', sans-serif;
     border: none;
     background: transparent;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 /* ========================================
@@ -328,7 +335,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     border-radius: var(--border-radius-sm);
     padding: 14px 16px;
 }
@@ -347,13 +354,13 @@ body {
     font-family: 'Poppins', sans-serif;
     font-size: 15px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     display: block;
 }
 
 .familia-label small {
     font-size: 12px;
-    color: #888;
+    color: var(--cor-texto-secundario);
 }
 
 /* Compact number input for family rows */
@@ -368,8 +375,8 @@ body {
     height: 36px;
     border-radius: 50%;
     border: none;
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     font-size: 20px;
     font-weight: 700;
     cursor: pointer;
@@ -380,7 +387,7 @@ body {
 }
 
 .btn-number-sm:hover {
-    background: #D66A1A;
+    background: var(--cor-acao-hover);
     transform: scale(1.1);
 }
 
@@ -396,13 +403,13 @@ body {
     font-family: 'Poppins', sans-serif;
     border: none;
     background: transparent;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .familia-hint {
     text-align: center;
     font-weight: 500;
-    color: var(--orange-primary) !important;
+    color: var(--cor-laranja-texto) !important;
     margin-top: 8px;
 }
 
@@ -412,31 +419,34 @@ body {
 #datas {
     width: 100%;
     padding: 14px 18px;
-    border: 2px solid #E0E0E0;
+    border: 2px solid var(--cor-borda-campo);
     border-radius: var(--border-radius-sm);
     font-size: 15px;
     font-family: 'Montserrat', sans-serif;
-    background: var(--white);
+    background: var(--cor-fundo-card);
     cursor: pointer;
     transition: var(--transition);
 }
 
 #datas:focus {
     outline: none;
-    border-color: var(--orange-primary);
+    border-color: var(--cor-foco);
 }
 
 .flatpickr-day.selected,
 .flatpickr-day.startRange,
 .flatpickr-day.endRange {
-    background: var(--orange-primary) !important;
-    border-color: var(--orange-primary) !important;
-    color: var(--white) !important;
+    background: var(--cor-destaque-fundo) !important;
+    color: var(--cor-texto) !important;
+    border: 2px solid var(--cor-selecionado-borda) !important;
+    font-weight: 700;
 }
 
 .flatpickr-day.inRange {
-    background: rgba(232, 119, 34, 0.1) !important;
-    border-color: rgba(232, 119, 34, 0.1) !important;
+    background: var(--cor-destaque-fundo) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--cor-texto) !important;
 }
 
 /* ========================================
@@ -453,14 +463,14 @@ body {
     left: 18px;
     font-weight: 600;
     font-size: 16px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     pointer-events: none;
 }
 
 #orcamento {
     width: 100%;
     padding: 14px 18px 14px 45px;
-    border: 2px solid #E0E0E0;
+    border: 2px solid var(--cor-borda-campo);
     border-radius: var(--border-radius-sm);
     font-size: 18px;
     font-weight: 600;
@@ -470,7 +480,7 @@ body {
 
 #orcamento:focus {
     outline: none;
-    border-color: var(--orange-primary);
+    border-color: var(--cor-foco);
 }
 
 /* ========================================
@@ -478,7 +488,7 @@ body {
    ======================================== */
 .slider-container {
     padding: 16px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     border-radius: var(--border-radius-sm);
 }
 
@@ -486,7 +496,7 @@ body {
     width: 100%;
     height: 8px;
     border-radius: 4px;
-    background: #E0E0E0;
+    background: var(--cor-borda);
     outline: none;
     -webkit-appearance: none;
     margin: 12px 0;
@@ -498,9 +508,9 @@ body {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--orange-primary);
+    background: var(--cor-marca-laranja);
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--sombra-card);
     transition: var(--transition);
 }
 
@@ -512,17 +522,17 @@ body {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--orange-primary);
+    background: var(--cor-marca-laranja);
     cursor: pointer;
     border: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--sombra-card);
 }
 
 .slider-labels {
     display: flex;
     justify-content: space-between;
     font-size: 12px;
-    color: #666;
+    color: var(--cor-texto-secundario);
     margin-top: 8px;
 }
 
@@ -531,11 +541,11 @@ body {
     margin-top: 12px;
     font-size: 16px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .slider-value strong {
-    color: var(--orange-primary);
+    color: var(--cor-laranja-texto);
     font-size: 20px;
 }
 
@@ -545,21 +555,22 @@ body {
 .btn-submit {
     width: 100%;
     padding: 18px;
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     border: none;
-    border-radius: var(--border-radius-lg);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 700;
     cursor: pointer;
     transition: var(--transition);
-    box-shadow: var(--shadow);
+    box-shadow: none;
     margin-top: 16px;
+    min-height: 48px;
 }
 
 .btn-submit:hover {
-    background: #D66A1A;
+    background: var(--cor-acao-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
 }
@@ -577,7 +588,7 @@ body {
    LOADING STATE
    ======================================== */
 .loading-card {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 48px 24px;
     text-align: center;
@@ -598,7 +609,7 @@ body {
 
 .loading-card h2 {
     font-family: 'Poppins', sans-serif;
-    color: var(--orange-primary);
+    color: var(--cor-laranja-texto);
     font-size: 22px;
     margin-bottom: 24px;
 }
@@ -606,7 +617,7 @@ body {
 .progress-bar {
     width: 100%;
     height: 12px;
-    background: #E0E0E0;
+    background: var(--cor-borda);
     border-radius: 6px;
     overflow: hidden;
     margin-bottom: 16px;
@@ -614,14 +625,14 @@ body {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--orange-primary), var(--blue-secondary));
+    background: var(--cor-marca-laranja);
     width: 0%;
     transition: width 0.5s ease;
 }
 
 #loading-message {
     font-size: 15px;
-    color: #666;
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -632,7 +643,7 @@ body {
 }
 
 .resultado-header {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 24px;
     margin-bottom: 24px;
@@ -643,45 +654,51 @@ body {
 .resultado-header h1 {
     font-family: 'Poppins', sans-serif;
     font-size: 24px;
-    color: var(--orange-primary);
+    color: var(--cor-laranja-texto);
     margin-bottom: 8px;
 }
 
 .resultado-header p {
-    color: #666;
+    color: var(--cor-texto-secundario);
     font-size: 14px;
 }
 
 /* Top Destino */
 .top-destino {
-    background: linear-gradient(135deg, var(--orange-primary), #FF9A56);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 32px 24px;
     margin-bottom: 24px;
-    color: var(--white);
-    box-shadow: var(--shadow-hover);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-card);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-marca-laranja);
 }
 
 .top-destino .badge {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--cor-fundo-card);
     padding: 6px 16px;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 12px;
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-marca-laranja);
 }
 
 .top-destino h2 {
     font-family: 'Poppins', sans-serif;
     font-size: 28px;
     margin-bottom: 8px;
+    color: var(--cor-texto);
 }
 
 .top-destino .preco {
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 16px;
+    color: var(--cor-texto);
 }
 
 .top-destino .descricao {
@@ -692,22 +709,29 @@ body {
 }
 
 .btn-ver-voos {
-    display: inline-block;
-    background: var(--white);
-    color: var(--orange-primary);
+    display: inline-flex;
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
     padding: 14px 32px;
-    border-radius: var(--border-radius-lg);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
     font-size: 16px;
     text-decoration: none;
     transition: var(--transition);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: none;
+    border: none;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .btn-ver-voos:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    background: var(--cor-acao-hover);
+    color: var(--cor-acao-texto);
+    box-shadow: none;
 }
 
 /* Alternativas */
@@ -718,7 +742,7 @@ body {
 .alternativas-section h3 {
     font-family: 'Poppins', sans-serif;
     font-size: 20px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 16px;
     padding-left: 8px;
 }
@@ -729,7 +753,7 @@ body {
 }
 
 .destino-card {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius);
     padding: 20px;
     box-shadow: var(--shadow);
@@ -744,61 +768,72 @@ body {
 .destino-card h4 {
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 8px;
 }
 
 .destino-card .preco {
     font-size: 16px;
     font-weight: 700;
-    color: var(--orange-primary);
+    color: var(--cor-texto);
     margin-bottom: 12px;
 }
 
 .destino-card .descricao {
     font-size: 14px;
-    color: #666;
+    color: var(--cor-texto-secundario);
     margin-bottom: 16px;
     line-height: 1.6;
 }
 
 .destino-card .btn-ver-voos {
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     padding: 10px 24px;
     font-size: 14px;
+    font-weight: 700;
+    border: 1.5px solid var(--cor-marca-laranja);
+    border-radius: 12px;
+    min-height: 48px;
+    box-shadow: none;
 }
 
 /* Destino Surpresa */
 .surpresa-card {
-    background: linear-gradient(135deg, var(--blue-secondary), #33B5E5);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 32px 24px;
-    color: var(--white);
-    box-shadow: var(--shadow-hover);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-card);
     margin-top: 24px;
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-marca-azul);
 }
 
 .surpresa-card .badge {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--cor-fundo-card);
     padding: 6px 16px;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 12px;
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-marca-laranja);
 }
 
 .surpresa-card h3 {
     font-family: 'Poppins', sans-serif;
     font-size: 24px;
     margin-bottom: 8px;
+    color: var(--cor-texto);
 }
 
 .surpresa-card .preco {
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 16px;
+    color: var(--cor-texto);
 }
 
 .surpresa-card .descricao {
@@ -812,15 +847,15 @@ body {
    FOOTER
    ======================================== */
 .footer {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     padding: 24px 0;
     text-align: center;
-    border-top: 1px solid #E0E0E0;
+    border-top: 1px solid var(--cor-borda);
 }
 
 .footer p {
     font-size: 14px;
-    color: #666;
+    color: var(--cor-texto-secundario);
 }
 
 /* ========================================
@@ -888,15 +923,15 @@ body {
 }
 
 .banner-info {
-    background: #E8F4FD;
-    border-left: 4px solid #00A3E0;
-    color: #1a5276;
+    background: var(--cor-info-fundo);
+    border-left: 4px solid var(--cor-marca-azul);
+    color: var(--cor-texto);
 }
 
 .banner-aviso {
-    background: #FFF3E0;
-    border-left: 4px solid #E87722;
-    color: #7d4e00;
+    background: var(--cor-aviso-fundo);
+    border-left: 4px solid var(--cor-aviso-texto);
+    color: var(--cor-aviso-texto);
 }
 
 /* Tela "Sem Resultados" */
@@ -918,20 +953,20 @@ body {
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
     font-size: 1.5rem;
-    color: #21272A;
+    color: var(--cor-texto);
     margin-bottom: 12px;
 }
 
 .sem-resultados-msg {
     font-family: 'Montserrat', sans-serif;
     font-size: 1rem;
-    color: #555;
+    color: var(--cor-texto-secundario);
     line-height: 1.6;
     margin-bottom: 28px;
 }
 
 .sem-resultados-dicas {
-    background: #F8F9FA;
+    background: var(--cor-fundo-pagina);
     border-radius: 12px;
     padding: 20px 24px;
     text-align: left;
@@ -942,17 +977,17 @@ body {
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: 1.05rem;
-    color: #21272A;
+    color: var(--cor-texto);
     margin: 0 0 14px 0;
 }
 
 .sem-resultados-dicas .dica {
     font-family: 'Montserrat', sans-serif;
     font-size: 0.9rem;
-    color: #444;
+    color: var(--cor-texto);
     padding: 8px 0;
     line-height: 1.5;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--cor-borda);
 }
 
 .sem-resultados-dicas .dica:last-child {
@@ -970,12 +1005,12 @@ body {
 
 /* Resumo de critérios */
 .criterios-resumo {
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     padding: 20px 24px;
     margin-bottom: 20px;
     box-shadow: var(--shadow);
-    border-left: 4px solid var(--orange-primary);
+    border-left: 4px solid var(--cor-marca-laranja);
 }
 
 .criterios-titulo {
@@ -985,7 +1020,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: 15px;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
     margin-bottom: 16px;
 }
 
@@ -1003,7 +1038,7 @@ body {
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
     border-radius: 10px;
 }
 
@@ -1012,13 +1047,13 @@ body {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #999;
+    color: var(--cor-texto-secundario);
 }
 
 .criterio-valor {
     font-size: 14px;
     font-weight: 500;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 /* Ressalva das dicas do viajante: quando o ranqueador cai no fallback
@@ -1026,8 +1061,8 @@ body {
    continua visível (ela escreveu, tem direito de ver), mas com o aviso do que
    de fato aconteceu, em vez de figurar como critério usado. */
 .criterio-item-ressalva {
-    background: #FFF6E9;
-    border: 1px solid #F0D3A8;
+    background: var(--cor-aviso-fundo);
+    border: 1px solid var(--cor-aviso-texto);
 }
 
 .criterio-ressalva {
@@ -1035,7 +1070,7 @@ body {
     margin-top: 6px;
     font-size: 12px;
     line-height: 1.45;
-    color: #8A5A12;
+    color: var(--cor-aviso-texto);
 }
 
 @media (min-width: 480px) {
@@ -1050,7 +1085,7 @@ body {
 /* Subtítulo dos resultados */
 .resultado-subtitulo {
     font-size: 13px;
-    color: #999;
+    color: var(--cor-texto-secundario);
     margin-top: 4px;
 }
 
@@ -1059,18 +1094,18 @@ body {
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
     line-height: 1.7;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--cor-texto);
     margin: 12px 0;
     padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--cor-fundo-pagina);
     border-radius: 12px;
-    border-left: 3px solid rgba(255, 255, 255, 0.4);
+    border-left: 3px solid var(--cor-borda);
 }
 
 .destino-card .destino-comentario {
-    color: #444;
-    background: var(--gray-light);
-    border-left-color: var(--orange-primary);
+    color: var(--cor-texto);
+    background: var(--cor-fundo-pagina);
+    border-left-color: var(--cor-marca-laranja);
 }
 
 /* Dica prática */
@@ -1078,10 +1113,10 @@ body {
     font-family: 'Montserrat', sans-serif;
     font-size: 13px;
     line-height: 1.5;
-    color: rgba(255, 255, 255, 0.88);
+    color: var(--cor-texto);
     margin: 8px 0 16px;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--cor-info-fundo);
     border-radius: 10px;
     display: flex;
     align-items: flex-start;
@@ -1094,9 +1129,9 @@ body {
 }
 
 .destino-card .destino-dica {
-    color: #555;
-    background: #FFF8F0;
-    border: 1px solid #FFE8D0;
+    color: var(--cor-texto);
+    background: var(--cor-info-fundo);
+    border: none;
 }
 
 /* Custo estimado total */
@@ -1107,9 +1142,10 @@ body {
     gap: 6px;
     margin: 8px 0 4px;
     padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--cor-fundo-pagina);
     border-radius: 8px;
     font-size: 13px;
+    color: var(--cor-texto);
 }
 
 .custo-label {
@@ -1119,6 +1155,7 @@ body {
 .custo-valor {
     font-weight: 700;
     font-size: 15px;
+    color: var(--cor-texto);
 }
 
 .custo-detalhe {
@@ -1127,21 +1164,20 @@ body {
 }
 
 .destino-card .custo-estimado {
-    background: #F0F7FF;
-    color: var(--gray-dark);
-    border: 1px solid #D0E8FF;
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
 }
 
 .destino-card .custo-label {
-    color: #666;
+    color: var(--cor-texto-secundario);
 }
 
 .destino-card .custo-valor {
-    color: var(--blue-secondary);
-}
+    color: var(--cor-texto); font-weight: 700; }
 
 .destino-card .custo-detalhe {
-    color: #888;
+    color: var(--cor-texto-secundario);
 }
 
 /* Badges de confiabilidade */
@@ -1155,23 +1191,25 @@ body {
 }
 
 .fonte-alta {
-    background: rgba(255, 215, 0, 0.25);
-    color: #FFF;
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-marca-laranja);
 }
 
 .fonte-media {
-    background: rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.9);
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
 }
 
 .destino-card .fonte-alta {
-    background: #FFF8E1;
-    color: #B8860B;
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-marca-laranja);
 }
 
 .destino-card .fonte-media {
-    background: #E8F5E9;
-    color: #2E7D32;
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
 }
 
 /* Preço label */
@@ -1183,7 +1221,7 @@ body {
 }
 
 .destino-card .preco-label {
-    color: #888;
+    color: var(--cor-texto-secundario);
 }
 
 /* Flight info */
@@ -1194,7 +1232,7 @@ body {
 }
 
 .destino-card .flight-info {
-    color: #666;
+    color: var(--cor-texto-secundario);
 }
 
 /* Botão buscar novamente */
@@ -1202,7 +1240,7 @@ body {
     text-align: center;
     margin-top: 32px;
     padding: 28px 24px;
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow);
 }
@@ -1210,29 +1248,32 @@ body {
 .buscar-novamente-texto {
     font-family: 'Montserrat', sans-serif;
     font-size: 15px;
-    color: #666;
+    color: var(--cor-texto-secundario);
     margin-bottom: 16px;
 }
 
 .btn-buscar-novamente {
     display: inline-block;
     padding: 14px 32px;
-    background: transparent;
-    color: var(--orange-primary);
-    border: 2px solid var(--orange-primary);
-    border-radius: var(--border-radius-lg);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1.5px solid var(--cor-marca-laranja);
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: var(--transition);
+    min-height: 48px;
+    box-shadow: none;
 }
 
 .btn-buscar-novamente:hover {
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
+    border-color: var(--cor-marca-laranja);
 }
 
 .btn-buscar-novamente:active {
@@ -1258,21 +1299,34 @@ body {
     .destino-comentario {
         font-size: 13px;
         padding: 10px 12px;
+        color: var(--cor-texto);
+        background: var(--cor-fundo-pagina);
     }
 
     .destino-dica {
         font-size: 12px;
         padding: 8px 12px;
+        background: var(--cor-info-fundo);
+        color: var(--cor-texto);
     }
 
     .custo-estimado {
         flex-direction: column;
         gap: 2px;
+        background: var(--cor-fundo-pagina);
+        color: var(--cor-texto);
     }
 
     .btn-buscar-novamente {
         width: 100%;
         padding: 14px 20px;
+        background: var(--cor-fundo-card);
+        color: var(--cor-texto);
+        font-weight: 700;
+        border: 1.5px solid var(--cor-marca-laranja);
+        border-radius: 12px;
+        min-height: 48px;
+        box-shadow: none;
     }
 
     .familia-item {
@@ -1289,16 +1343,17 @@ body {
 }
 
 .banner-poucos-resultados {
-    background: linear-gradient(135deg, #FFF3E0 0%, #FFF8E1 100%);
-    border: 1px solid #FFB74D;
-    border-left: 4px solid #E87722;
+    background: var(--cor-info-fundo);
+    border: none;
+    border-left: 4px solid var(--cor-marca-azul);
     border-radius: 12px;
     padding: 16px 20px;
     margin-bottom: 24px;
+    color: var(--cor-texto);
 }
 
 .banner-poucos-resultados p {
-    color: #4E342E;
+    color: var(--cor-texto);
     font-size: 0.95rem;
     line-height: 1.6;
     margin: 0;
@@ -1308,11 +1363,12 @@ body {
    HERO SECTION
    ======================================== */
 .hero-section {
-    background: linear-gradient(135deg, var(--orange-primary) 0%, #F59E42 100%);
+    background: var(--cor-fundo-card);
     padding: 40px 0 48px;
     text-align: center;
     position: relative;
     overflow: hidden;
+    border-bottom: 1px solid var(--cor-borda);
 }
 
 .hero-section::before {
@@ -1322,8 +1378,9 @@ body {
     right: -20%;
     width: 400px; 
     height: 400px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--cor-fundo-card);
     border-radius: 50%;
+    display: none;
 }
 
 .hero-content {
@@ -1335,20 +1392,20 @@ body {
     width: 80px; 
     height: 80px;
     margin-bottom: 16px;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    filter: none;
 }
 
 .hero-section h1 {
     font-family: 'Poppins', sans-serif;
     font-size: 28px; 
     font-weight: 800;
-    color: var(--white);
+    color: var(--cor-texto);
     margin-bottom: 8px;
 }
 
 .hero-section p {
     font-size: 15px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--cor-texto-secundario);
     max-width: 540px;
     margin: 0 auto;
 }
@@ -1366,8 +1423,8 @@ body {
 }
 
 .autocomplete-city-group {
-    background: #FFF8F0;
-    border-left: 3px solid #E87722;
+    background: var(--cor-fundo-pagina);
+    border-left: 3px solid var(--cor-marca-laranja);
 }
 
 .escopo-group {
@@ -1398,12 +1455,12 @@ body {
     text-align: left;
 }
 .destino-epoca {
-    background: rgba(0, 163, 224, 0.08);
-    color: #01475c;
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
 }
 .destino-ponto-negativo {
-    background: rgba(232, 119, 34, 0.09);
-    color: #7a3c0d;
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
 }
 
 /* ============================================================
@@ -1412,23 +1469,23 @@ body {
 .acima-orcamento-section {
     margin-top: 32px;
     padding-top: 24px;
-    border-top: 2px dashed #e0e0e0;
+    border-top: 2px dashed var(--cor-borda);
 }
 .acima-orcamento-aviso {
     font-size: 0.9rem;
-    color: #666;
+    color: var(--cor-texto-secundario);
     margin: 4px 0 16px;
 }
 .destino-card-acima {
-    border: 1px dashed #e87722;
+    border: 1px dashed var(--cor-marca-laranja);
     opacity: 0.95;
 }
 .acima-diferenca {
     display: inline-block;
     font-size: 0.85rem;
     font-weight: 700;
-    color: #b3541e;
-    background: rgba(232, 119, 34, 0.12);
+    color: var(--cor-aviso-texto);
+    background: var(--cor-aviso-fundo);
     border-radius: 6px;
     padding: 4px 10px;
     margin: 6px 0;
@@ -1437,26 +1494,26 @@ body {
 /* Erro recuperável: formulário preservado + nova tentativa */
 .erro-busca {
     display: none;
-    background: #fff4ec;
-    border: 1.5px solid #e87722;
+    background: var(--cor-aviso-fundo);
+    border: 1.5px solid var(--cor-aviso-texto);
     border-radius: 12px;
     padding: 16px 18px;
     margin-bottom: 18px;
 }
 .erro-busca-titulo {
     font-weight: 700;
-    color: #7a3c0d;
+    color: var(--cor-aviso-texto);
     margin-bottom: 6px;
 }
 .erro-busca-msg {
     font-size: 0.92rem;
-    color: #5a3a22;
+    color: var(--cor-aviso-texto);
     margin: 0 0 6px;
     line-height: 1.5;
 }
 .erro-busca-dica {
     font-size: 0.85rem;
-    color: #7a6a5c;
+    color: var(--cor-aviso-texto);
     margin: 0 0 12px;
 }
 
@@ -1464,26 +1521,26 @@ body {
    erro: é uma escolha que só ele pode fazer, então tem as duas saídas. */
 .aviso-escopo {
     display: none;
-    background: #fff9ec;
-    border: 1.5px solid #e0a63c;
+    background: var(--cor-aviso-fundo);
+    border: 1.5px solid var(--cor-aviso-texto);
     border-radius: 12px;
     padding: 16px 18px;
     margin-bottom: 18px;
 }
 .aviso-escopo-titulo {
     font-weight: 700;
-    color: #6b4a10;
+    color: var(--cor-aviso-texto);
     margin-bottom: 6px;
 }
 .aviso-escopo-msg {
     font-size: 0.92rem;
-    color: #5a4526;
+    color: var(--cor-aviso-texto);
     margin: 0 0 6px;
     line-height: 1.5;
 }
 .aviso-escopo-dica {
     font-size: 0.85rem;
-    color: #7a6a5c;
+    color: var(--cor-aviso-texto);
     margin: 0 0 12px;
     line-height: 1.45;
 }
@@ -1502,14 +1559,14 @@ body {
     transition: var(--transition);
 }
 .btn-ajustar-escopo {
-    background: var(--orange-primary);
-    border: 1.5px solid var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-acao);
+    border: 1.5px solid var(--cor-acao);
+    color: var(--cor-acao-texto);
 }
 .btn-buscar-assim {
-    background: transparent;
-    border: 1.5px solid #c9a86a;
-    color: #6b4a10;
+    background: var(--cor-fundo-card);
+    border: 1.5px solid var(--cor-marca-laranja);
+    color: var(--cor-texto);
 }
 .btn-ajustar-escopo:hover,
 .btn-buscar-assim:hover {
@@ -1522,7 +1579,7 @@ body {
     margin-top: 6px;
     font-size: 12px;
     line-height: 1.45;
-    color: #8A5A12;
+    color: var(--cor-aviso-texto);
 }
 
 /* ============================================================
@@ -1532,21 +1589,21 @@ body {
    informação não verificada.
    ============================================================ */
 .destino-epoca-verificada {
-    border-left: 3px solid #4CAF50;
+    border-left: 3px solid var(--cor-marca-azul);
     padding-left: 10px;
 }
 
 .destino-epoca-conflito,
 .destino-epoca-nao-verificada {
-    border-left: 3px solid #9ca3af;
+    border-left: 3px solid var(--cor-borda);
     padding-left: 10px;
 }
 
 .epoca-alerta {
     display: inline-block;
-    background: #fef3c7;
-    border: 1px solid #fcd34d;
-    color: #92400e;
+    background: var(--cor-aviso-fundo);
+    border: 1px solid var(--cor-aviso-texto);
+    color: var(--cor-aviso-texto);
     border-radius: 4px;
     padding: 1px 6px;
     font-size: 11px;
@@ -1558,7 +1615,7 @@ body {
 
 .destino-epoca .source-attribution {
     font-size: 11px;
-    color: #E87722;
+    color: var(--cor-laranja-texto);
     white-space: nowrap;
 }
 
@@ -1576,28 +1633,32 @@ body {
 /* Os blocos de época e de atenção nasceram para o card branco. Nos
    cards em gradiente o texto escuro sobre laranja/azul ficava ilegível. */
 .top-destino .destino-epoca,
-.surpresa-card .destino-epoca,
+.surpresa-card .destino-epoca {
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+}
+
 .top-destino .destino-ponto-negativo,
 .surpresa-card .destino-ponto-negativo {
-    background: rgba(255, 255, 255, 0.16);
-    color: var(--white);
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
 }
 
 .top-destino .destino-epoca-verificada,
 .surpresa-card .destino-epoca-verificada {
-    border-left-color: #A5F3B0;
+    border-left-color: var(--cor-marca-azul);
 }
 
 .top-destino .destino-epoca-conflito,
 .surpresa-card .destino-epoca-conflito,
 .top-destino .destino-epoca-nao-verificada,
 .surpresa-card .destino-epoca-nao-verificada {
-    border-left-color: rgba(255, 255, 255, 0.55);
+    border-left-color: var(--cor-borda);
 }
 
 .top-destino .destino-epoca .source-attribution,
 .surpresa-card .destino-epoca .source-attribution {
-    color: var(--white);
+    color: var(--cor-texto-secundario);
 }
 
 /* ============================================================
@@ -1621,21 +1682,21 @@ body {
 }
 
 .destino-card .airport-disclosure {
-    color: #6b7280;
+    color: var(--cor-texto-secundario);
 }
 
 .destino-card .airport-disclosure .ad-trecho {
-    color: #4b5563;
+    color: var(--cor-texto-secundario);
 }
 
 .destino-card .airport-disclosure .ad-compartilhado,
 .destino-card .airport-disclosure .ad-deslocamento {
-    color: #7a3c0d;
+    color: var(--cor-aviso-texto);
 }
 
 .top-destino .airport-disclosure,
 .surpresa-card .airport-disclosure {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--cor-texto-secundario);
 }
 
 .airport-disclosure .ad-fonte .source-attribution {
@@ -1654,7 +1715,7 @@ body {
     overflow: hidden;
     border-radius: var(--border-radius-sm);
     margin-bottom: 16px;
-    background: #E4E4E4;
+    background: var(--cor-borda);
 }
 
 /* Cards em destaque ocupam a largura toda: faixa mais baixa evita
@@ -1662,7 +1723,7 @@ body {
 .destino-imagem-top,
 .destino-imagem-surpresa {
     aspect-ratio: 2 / 1;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--sombra-card);
 }
 
 .destino-imagem {
@@ -1677,7 +1738,7 @@ body {
 .destino-imagem-fallback {
     object-fit: contain;
     padding: 16px;
-    background: var(--gray-light);
+    background: var(--cor-fundo-pagina);
 }
 
 /* A miniatura vem do provedor ilustrada pelo filtro temático da busca
@@ -1698,8 +1759,8 @@ body {
     font-size: 10px;
     line-height: 1.4;
     letter-spacing: 0.02em;
-    color: #FFF;
-    background: rgba(0, 0, 0, 0.55);
+    color: var(--cor-texto-inverso);
+    background: var(--cor-legenda-foto);
     backdrop-filter: blur(2px);
     pointer-events: none;
 }
@@ -1722,7 +1783,7 @@ body {
 }
 
 .destino-card .destino-mapa {
-    color: #666;
+    color: var(--cor-texto-secundario);
     opacity: 1;
 }
 
@@ -1737,13 +1798,14 @@ body {
     border-radius: var(--border-radius-sm);
     font-size: 12px;
     line-height: 1.45;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
 }
 
 .destino-card .destino-outro-pais {
-    background: #FFF7E6;
-    border: 1px solid #F2DCA8;
-    color: #7A5A12;
+    background: var(--cor-aviso-fundo);
+    border: none;
+    color: var(--cor-aviso-texto);
 }
 
 /* Economia contra o teto de passagem */
@@ -1756,7 +1818,9 @@ body {
     border-radius: var(--border-radius-sm);
     font-size: 13px;
     line-height: 1.45;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--cor-fundo-card);
+    border: 1px solid var(--cor-borda);
+    color: var(--cor-queda);
 }
 
 .destino-economia .economia-detalhe {
@@ -1765,9 +1829,9 @@ body {
 }
 
 .destino-card .destino-economia {
-    background: #EDF9F0;
-    border: 1px solid #C6EBD1;
-    color: #1B6B3A;
+    background: var(--cor-fundo-card);
+    border: 1px solid var(--cor-borda);
+    color: var(--cor-queda);
 }
 
 /* Companhia da cotação */
@@ -1778,7 +1842,7 @@ body {
 }
 
 .destino-card .destino-cia {
-    color: #666;
+    color: var(--cor-texto-secundario);
     opacity: 1;
 }
 
@@ -1788,7 +1852,7 @@ body {
 .moeda-resumo {
     margin-top: 8px;
     font-size: 0.85rem;
-    color: #21272A;
+    color: var(--cor-texto);
 }
 .link-trocar-moeda {
     background: none;
@@ -1797,14 +1861,28 @@ body {
     margin-left: 4px;
     font: inherit;
     font-weight: 600;
-    color: #21272A;
+    color: var(--cor-texto);
     text-decoration: underline;
-    text-decoration-color: #E87722;
+    text-decoration-color: var(--cor-marca-laranja);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
     cursor: pointer;
 }
 .link-trocar-moeda:focus-visible {
-    outline: 2px solid #00A3E0;
+    outline: 2px solid var(--cor-foco);
     outline-offset: 2px;
+}
+
+/* v3.2: só o melhor destino leva o botão primário; os demais usam o secundário */
+.surpresa-card .btn-ver-voos {
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border: 1.5px solid var(--cor-marca-laranja);
+}
+
+.surpresa-card .btn-ver-voos:hover,
+.destino-card .btn-ver-voos:hover {
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+    border-color: var(--cor-marca-laranja);
 }

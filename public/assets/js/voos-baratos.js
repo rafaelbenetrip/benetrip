@@ -1,7 +1,9 @@
 /**
  * BENETRIP - VOOS BARATOS
  * Encontre o período mais barato para viajar!
- * Versão: Calendar Heatmap v1.4 - Busca por aeroporto (benetrip-places.js)
+ * Versão: Calendar Heatmap v1.5 - Busca por aeroporto (benetrip-places.js)
+ * v1.5: cores só por var(--cor-*) de tokens.css; gráfico com seta ↓/↑ no mais
+ *       barato e no mais caro e legenda curta da escala.
  * v1.4: ?buscar=0 na URL só preenche origem, destino, duração e mês, sem
  *       disparar a busca (link "Ver semana mais barata" dos cards do Destinos
  *       Baratos e do Escapadas). Sem o parâmetro, o comportamento é o de antes.
@@ -175,7 +177,7 @@ const BenetripVoosBaratos = {
                 if (this.normalizarTexto(input.value.trim()) !== this.normalizarTexto(termo)) return; // resposta atrasada
 
                 if (cidades.length === 0) {
-                    results.innerHTML = '<div style="padding:12px;color:#666;font-size:13px;">Nenhuma cidade encontrada</div>';
+                    results.innerHTML = '<div style="padding:12px;color:var(--cor-texto-secundario);font-size:13px;">Nenhuma cidade encontrada</div>';
                     results.style.display = 'block';
                     return;
                 }
@@ -235,7 +237,7 @@ const BenetripVoosBaratos = {
             display.textContent = `${value} dia${value !== 1 ? 's' : ''}`;
             // Gradient fill to show progress
             const pct = ((value - slider.min) / (slider.max - slider.min)) * 100;
-            slider.style.background = `linear-gradient(to right, var(--orange) ${pct}%, var(--gray-border) ${pct}%)`;
+            slider.style.background = `linear-gradient(to right, var(--cor-marca-laranja) ${pct}%, var(--cor-borda) ${pct}%)`;
             this.log('📅 Duração:', value, 'dias');
         };
 
@@ -324,7 +326,7 @@ const BenetripVoosBaratos = {
                 if (slider) {
                     slider.value = data.duracao;
                     const pct = ((data.duracao - slider.min) / (slider.max - slider.min)) * 100;
-                    slider.style.background = `linear-gradient(to right, var(--orange) ${pct}%, var(--gray-border) ${pct}%)`;
+                    slider.style.background = `linear-gradient(to right, var(--cor-marca-laranja) ${pct}%, var(--cor-borda) ${pct}%)`;
                 }
                 const display = document.getElementById('duration-display');
                 if (display) display.textContent = `${data.duracao} dias`;
@@ -494,6 +496,12 @@ const BenetripVoosBaratos = {
                 <div class="chart-bars" id="chart-bars">
                     ${this.renderChart(data.monthlyData, simbolo)}
                 </div>
+                ${data.monthlyData && data.monthlyData.length > 1 ? `
+                <ul class="chart-legenda">
+                    <li><span class="chart-legenda-cor cheapest" aria-hidden="true"></span>↓ Mês mais barato</li>
+                    <li><span class="chart-legenda-cor normal" aria-hidden="true"></span>Demais meses</li>
+                    <li><span class="chart-legenda-cor expensive" aria-hidden="true"></span>↑ Mês mais caro</li>
+                </ul>` : ''}
             </div>
 
             <div class="month-detail-section" id="month-detail" style="display:none"></div>
@@ -553,7 +561,7 @@ const BenetripVoosBaratos = {
         const airlinesStr = fd.airlines.join(', ');
 
         const logosHtml = fd.airline_logos.slice(0, 2).map(logo =>
-            `<img src="${logo}" alt="" style="width:24px;height:24px;border-radius:4px;background:#fff;" onerror="this.style.display='none'">`
+            `<img src="${logo}" alt="" style="width:24px;height:24px;border-radius:4px;background:var(--cor-fundo-card);" onerror="this.style.display='none'">`
         ).join('');
 
         // Aeroportos reais da tarifa (transparência: pode diferir do
@@ -601,7 +609,7 @@ const BenetripVoosBaratos = {
                          style="height: 0%"
                          onclick="BenetripVoosBaratos.selectMonth('${m.month}')"
                          title="Clique para ver todas as opções de ${monthLabel}">
-                        <span class="chart-bar-price">${simbolo} ${m.cheapest.toLocaleString('pt-BR')}</span>
+                        <span class="chart-bar-price">${isCheapest ? '↓ ' : isExpensive ? '↑ ' : ''}${simbolo} ${m.cheapest.toLocaleString('pt-BR')}</span>
                     </div>
                     <span class="chart-bar-month">${monthLabel}</span>
                 </div>
@@ -787,7 +795,7 @@ const BenetripVoosBaratos = {
                     <h3>${monthLabel}</h3>
                     <button class="btn-close-month" onclick="BenetripVoosBaratos.closeMonthDetail()">✕</button>
                 </div>
-                <p style="text-align:center;color:#666;padding:20px;">Nenhum período disponível neste mês.</p>
+                <p style="text-align:center;color:var(--cor-texto-secundario);padding:20px;">Nenhum período disponível neste mês.</p>
             `;
             container.style.display = 'block';
             container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -802,8 +810,8 @@ const BenetripVoosBaratos = {
                 <div>
                     <h3>${monthLabel} · ${monthPrices.length} período${monthPrices.length > 1 ? 's' : ''}</h3>
                     <span class="month-detail-stats">
-                        Mais barato: <strong style="color:var(--green)">${simbolo} ${cheapestInMonth.toLocaleString('pt-BR')}</strong>
-                        · Média: <strong style="color:var(--blue)">${simbolo} ${avgInMonth.toLocaleString('pt-BR')}</strong>
+                        Mais barato: <strong style="color:var(--cor-texto)">${simbolo} ${cheapestInMonth.toLocaleString('pt-BR')}</strong>
+                        · Média: <strong style="color:var(--cor-texto)">${simbolo} ${avgInMonth.toLocaleString('pt-BR')}</strong>
                     </span>
                 </div>
                 <button class="btn-close-month" onclick="BenetripVoosBaratos.closeMonthDetail()">✕</button>

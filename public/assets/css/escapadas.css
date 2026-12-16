@@ -1,5 +1,10 @@
 /* ========================================
    ESCAPADAS PAGE - BENETRIP
+   Versão: 1.1
+   v1.1: cores só por tokens (tokens.css). Sai o roxo dos feriados: barra,
+         chips e lista de feriados usam o card e o selecionado padrão do
+         site; botões de feriado no estilo secundário; aviso de viabilidade
+         no estilo de cautela.
    Complementa discovery.css (carregado antes).
    Componentes exclusivos da /escapadas:
    seletor de janela, barra de feriado e
@@ -22,8 +27,8 @@ a.dest-card {
     height: 30px;
     border-radius: 50%;
     border: none;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--gray-dark);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -34,8 +39,8 @@ a.dest-card {
 }
 
 .dest-share-btn:hover {
-    background: var(--orange-primary);
-    color: var(--white);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
     transform: scale(1.1);
 }
 
@@ -58,7 +63,7 @@ a.dest-card {
     align-items: flex-start;
     gap: 2px;
     padding: 10px 16px;
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border: 2px solid transparent;
     border-radius: var(--border-radius-sm);
     box-shadow: var(--shadow);
@@ -75,47 +80,54 @@ a.dest-card {
 }
 
 .janela-chip.active {
-    border-color: var(--orange-primary);
-    background: #FFF4EB;
+    border-color: var(--cor-selecionado-borda);
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 .janela-chip-rotulo {
     font-family: 'Poppins', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--gray-dark);
+    color: var(--cor-texto);
 }
 
 .janela-chip-datas {
     font-size: 11px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 .janela-chip-preco {
     font-size: 12px;
-    font-weight: 600;
-    color: var(--orange-primary);
+    font-weight: 700;
+    color: var(--cor-texto);
     margin-top: 2px;
 }
 
 .janela-chip-preco-vazio {
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     font-weight: 400;
     font-style: italic;
 }
 
 .janela-chip-feriado .janela-chip-rotulo {
-    color: #7B3FA0;
+    color: var(--cor-texto);
 }
 
 .janela-chip-feriado.active {
-    border-color: #7B3FA0;
-    background: #F7F0FB;
+    border-color: var(--cor-selecionado-borda);
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-weight: 700;
+    border-width: 2px;
+    border-style: solid;
 }
 
 .janela-chip-feriado .janela-chip-preco {
-    color: #7B3FA0;
-}
+    color: var(--cor-texto); font-weight: 700; }
 
 /* ---- Barra do próximo feriado ---- */
 /* Mesmo cuidado do cabeçalho da lista: o botão não encolhe, então sem
@@ -129,10 +141,12 @@ a.dest-card {
     max-width: 960px;
     margin: 12px auto 0;
     padding: 10px 20px;
-    background: linear-gradient(135deg, #7B3FA0 0%, #9C5FC4 100%);
-    color: var(--white);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     border-radius: var(--border-radius-sm);
     font-size: 13px;
+    border: 1px solid var(--cor-borda);
+    border-left: 4px solid var(--cor-marca-laranja);
 }
 
 .feriado-bar-emoji { font-size: 18px; }
@@ -142,9 +156,9 @@ a.dest-card {
 .feriado-bar-link {
     flex: 0 0 auto;
     margin-left: auto;
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    color: var(--white);
+    background: var(--cor-fundo-card);
+    border: 1.5px solid var(--cor-marca-laranja);
+    color: var(--cor-texto);
     border-radius: 20px;
     padding: 5px 14px;
     font-size: 12px;
@@ -154,10 +168,10 @@ a.dest-card {
     transition: var(--transition);
 }
 
-.feriado-bar-link:hover { background: rgba(255, 255, 255, 0.35); }
+.feriado-bar-link:hover { background: var(--cor-fundo-pagina); color: var(--cor-texto); border-color: var(--cor-marca-laranja); }
 
 @media (max-width: 720px) {
-    .feriado-bar { margin: 12px 12px 0; }
+    .feriado-bar { margin: 12px 12px 0; background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-marca-laranja); }
 }
 
 /* ---- Calendário de feriados (seção SEO) ---- */
@@ -169,7 +183,7 @@ a.dest-card {
 
 .calendario-sub {
     font-size: 13px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
     margin: -6px 0 16px;
 }
 
@@ -186,22 +200,22 @@ a.dest-card {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: var(--white);
+    background: var(--cor-fundo-card);
     border-radius: var(--border-radius-sm);
     box-shadow: var(--shadow);
     padding: 12px 16px;
+    border: 1px solid var(--cor-borda);
 }
 
 .feriado-item-ativo {
-    border-left: 4px solid #7B3FA0;
-}
+    border-left: 4px solid var(--cor-selecionado-borda); background: var(--cor-destaque-fundo); border: 2px solid var(--cor-selecionado-borda); }
 
 .feriado-item-data {
     flex: 0 0 72px;
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: 14px;
-    color: var(--orange-primary);
+    color: var(--cor-laranja-texto);
 }
 
 .feriado-item-info {
@@ -214,20 +228,20 @@ a.dest-card {
 
 .feriado-item-emenda {
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 .feriado-item-dias {
     flex: 0 0 auto;
     font-size: 12px;
-    color: var(--gray-medium);
+    color: var(--cor-texto-secundario);
 }
 
 .feriado-item-link {
     flex: 0 0 auto;
-    background: #F7F0FB;
-    border: 1px solid #7B3FA0;
-    color: #7B3FA0;
+    background: var(--cor-fundo-card);
+    border: 1.5px solid var(--cor-marca-laranja);
+    color: var(--cor-texto);
     border-radius: 20px;
     padding: 5px 14px;
     font-size: 12px;
@@ -238,8 +252,9 @@ a.dest-card {
 }
 
 .feriado-item-link:hover {
-    background: #7B3FA0;
-    color: var(--white);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto);
+    border-color: var(--cor-marca-laranja);
 }
 
 /* ============================================================
@@ -248,7 +263,7 @@ a.dest-card {
 .horarios-aviso {
     font-size: 12px;
     line-height: 1.5;
-    color: #6b6b6b;
+    color: var(--cor-texto-secundario);
     text-align: center;
     margin: 8px auto 4px;
     padding: 0 16px;
@@ -259,11 +274,12 @@ a.dest-card {
     display: block;
     font-size: 11px;
     line-height: 1.4;
-    color: #7a3c0d;
-    background: rgba(232, 119, 34, 0.1);
+    color: var(--cor-aviso-texto);
+    background: var(--cor-aviso-fundo);
     border-radius: 6px;
     padding: 5px 8px;
     margin-top: 6px;
+    border-left: 4px solid var(--cor-aviso-texto);
 }
 
 .dest-card-inviavel .dest-card-inner {

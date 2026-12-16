@@ -1,6 +1,7 @@
 /**
  * ============================================
- * BENETRIP PREFERENCES INTEGRATION v1.0
+ * BENETRIP PREFERENCES INTEGRATION v1.1
+ * v1.1: cores dos estilos inline vêm de tokens.css (var(--cor-*)). Aviso de preferências no balão da Tripinha, sem degradê.
  * ============================================
  * Conecta o módulo de preferências ao formulário
  * de descobrir-destinos.html.
@@ -124,8 +125,9 @@
         const banner = document.createElement('div');
         banner.id = 'prefs-banner';
         banner.style.cssText = `
-            background: linear-gradient(135deg, rgba(232,119,34,0.08), rgba(0,163,224,0.08));
-            border: 1.5px solid rgba(232,119,34,0.2);
+            background: var(--cor-destaque-fundo);
+            border: none;
+            border-left: 4px solid var(--cor-marca-laranja);
             border-radius: 12px;
             padding: 14px 16px;
             margin-bottom: 20px;
@@ -134,7 +136,7 @@
             gap: 10px;
             font-family: 'Montserrat', sans-serif;
             font-size: 13px;
-            color: #21272A;
+            color: var(--cor-texto);
             line-height: 1.5;
             animation: prefsBannerIn 0.4s ease;
         `;
@@ -151,7 +153,7 @@
             </div>
             <button id="prefs-banner-close" style="
                 background: none; border: none; cursor: pointer; 
-                color: #999; font-size: 18px; padding: 0 4px; 
+                color: var(--cor-texto-secundario); font-size: 18px; padding: 0 4px; 
                 line-height: 1; flex-shrink: 0;
             " aria-label="Fechar">×</button>
         `;

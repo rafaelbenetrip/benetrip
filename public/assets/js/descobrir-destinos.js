@@ -1,7 +1,8 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.4 - ESCOPO NACIONAL + FIX GEO
+ * Versão GOOGLE FLIGHTS v4.5.5 - ESCOPO NACIONAL + FIX GEO
  * 
+ * v4.5.5: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v4.5.4: formulário abre com a origem provável (?origem= vindo da home ou
  *         cidade do IP, via /api/sugestao-origem, sem API paga) e com as datas
  *         do próximo feriado (mesmo calendário do Escapadas). Só preenche campo
@@ -365,7 +366,7 @@ const BenetripDiscovery = {
                 const cidades = this.buscarCidades(termo);
                 
                 if (cidades.length === 0) {
-                    results.innerHTML = '<div style="padding: 12px; color: #666;">Nenhuma cidade encontrada</div>';
+                    results.innerHTML = '<div style="padding: 12px; color: var(--cor-texto-secundario);">Nenhuma cidade encontrada</div>';
                     results.style.display = 'block';
                     return;
                 }

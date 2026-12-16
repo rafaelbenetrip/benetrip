@@ -1,5 +1,6 @@
 /**
- * BENETRIP PLACES v1.0 — Autocomplete compartilhado de aeroportos e cidades
+ * BENETRIP PLACES v1.1 — Autocomplete compartilhado de aeroportos e cidades
+ * v1.1: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  *
  * Fonte primária: API Travelpayouts places2 (locale pt) — a mesma base da busca
  * de voos, então todo código retornado é pesquisável: inclui aeroportos
@@ -248,8 +249,8 @@
                     lastResults = results;
                     if (!results.length) {
                         dropdown.innerHTML = apiError
-                            ? '<div style="padding:12px;color:#DC2626;font-size:13px;">⚠️ Busca de aeroportos indisponível. Digite o código IATA (ex: GRU)</div>'
-                            : '<div style="padding:12px;color:#666;font-size:13px;">Nenhum resultado</div>';
+                            ? '<div style="padding:12px;color:var(--cor-erro);font-size:13px;">⚠️ Busca de aeroportos indisponível. Digite o código IATA (ex: GRU)</div>'
+                            : '<div style="padding:12px;color:var(--cor-texto-secundario);font-size:13px;">Nenhum resultado</div>';
                         dropdown.style.display = 'block';
                         return;
                     }

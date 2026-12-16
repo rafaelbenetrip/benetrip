@@ -1,6 +1,7 @@
 /**
  * ============================================
- * BENETRIP PREFERENCES MODULE v1.0
+ * BENETRIP PREFERENCES MODULE v1.1
+ * v1.1: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * ============================================
  * Persiste preferências de viagem do usuário para
  * pré-preencher formulários automaticamente.
@@ -315,10 +316,10 @@ const BenetripPreferences = (function () {
     function renderSummaryHTML(prefs) {
         if (!prefs || !prefs._updatedAt) {
             return `
-                <div style="text-align:center;padding:24px;color:#9E9E9E;">
+                <div style="text-align:center;padding:24px;color:var(--cor-texto-secundario);">
                     <div style="font-size:2.5rem;margin-bottom:12px;">🐕</div>
                     <p style="font-size:0.9rem;margin-bottom:4px;">Nenhuma preferência salva ainda</p>
-                    <p style="font-size:0.8rem;">Faça sua primeira busca em <a href="descobrir-destinos.html" style="color:#E87722;font-weight:600;">Descobrir Destinos</a> e suas preferências serão salvas automaticamente!</p>
+                    <p style="font-size:0.8rem;">Faça sua primeira busca em <a href="descobrir-destinos.html" style="color:var(--cor-link);font-weight:600;">Descobrir Destinos</a> e suas preferências serão salvas automaticamente!</p>
                 </div>`;
         }
 
@@ -403,7 +404,7 @@ const BenetripPreferences = (function () {
                     <span class="prefs-label">💬 Observações</span>
                     <span class="prefs-value">"${prefs.observacoes}"</span>
                 </div>` : ''}
-                <div class="prefs-updated" style="grid-column: 1 / -1; text-align:right; font-size:0.72rem; color:#9E9E9E; margin-top:8px;">
+                <div class="prefs-updated" style="grid-column: 1 / -1; text-align:right; font-size:0.72rem; color:var(--cor-texto-secundario); margin-top:8px;">
                     Atualizado em ${updatedAt}
                 </div>
             </div>`;

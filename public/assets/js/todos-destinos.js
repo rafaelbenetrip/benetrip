@@ -1,7 +1,8 @@
 /**
  * BENETRIP - TODOS OS DESTINOS
- * Versão: Filtros Avançados v3.6 - Aeroportos + Hotel info + Scroll fix
+ * Versão: Filtros Avançados v3.7 - Aeroportos + Hotel info + Scroll fix
  *
+ * v3.7: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v3.6: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  *
  * MELHORIAS v3.5:
@@ -92,7 +93,7 @@ const BenetripTodosDestinos = {
             timer = setTimeout(async () => {
                 const cidades = await this.buscarCidades(t);
                 if (this.normalizarTexto(input.value.trim()) !== this.normalizarTexto(t)) return; // resposta atrasada
-                if (!cidades.length) { results.innerHTML = '<div style="padding:12px;color:#666;">Nenhuma cidade encontrada</div>'; results.style.display = 'block'; return; }
+                if (!cidades.length) { results.innerHTML = '<div style="padding:12px;color:var(--cor-texto-secundario);">Nenhuma cidade encontrada</div>'; results.style.display = 'block'; return; }
                 
                 results.innerHTML = cidades.map(c => {
                     const cityClass = c.isCityCode ? 'autocomplete-item autocomplete-city-group' : 'autocomplete-item';

@@ -1,8 +1,10 @@
 /**
- * Benetrip Header Component — v2.1
+ * Benetrip Header Component — v2.2
  * Componente de header compartilhado entre todas as páginas.
  * Injeta automaticamente o header, o menu lateral e o overlay.
  *
+ * v2.2: cores vêm de tokens.css (as --bh-* apontam para var(--cor-*)); foco
+ *       visível no padrão do site (sem outline: none nos :focus-visible).
  * v2.1: header de fundo branco (o logo azul e laranja sumia no degradê);
  *       o mesmo conjunto de 7 links no topo em todas as páginas, sem emoji;
  *       menu lateral sem emoji e com acentos; Tripinha em medalhão leve.
@@ -240,19 +242,18 @@
   `;
 
   // --- CSS do componente ---
-  // Só cores da marca: laranja #E87722, azul #00A3E0, branco e cinza escuro
-  // #21272A (tons de cinza são o próprio #21272A com transparência).
+  // Cores só de tokens.css (a página carrega o arquivo antes deste script).
   // Texto laranja sobre branco não passa em contraste (2,96:1): laranja aqui
   // é detalhe (borda, sublinhado), o texto fica no cinza escuro.
   const HEADER_CSS = `
     :root {
-      --bh-orange: #E87722;
-      --bh-blue:   #00A3E0;
-      --bh-white:  #FFFFFF;
-      --bh-dark:   #21272A;
-      --bh-line:   rgba(33,39,42,0.10);
-      --bh-soft:   rgba(33,39,42,0.05);
-      --bh-muted:  rgba(33,39,42,0.72);
+      --bh-orange: var(--cor-marca-laranja);
+      --bh-blue:   var(--cor-marca-azul);
+      --bh-white:  var(--cor-fundo-card);
+      --bh-dark:   var(--cor-texto);
+      --bh-line:   var(--cor-borda);
+      --bh-soft:   var(--cor-fundo-pagina);
+      --bh-muted:  var(--cor-texto-secundario);
       --bh-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -260,7 +261,7 @@
     .bh-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(33,39,42,0.45);
+      background: var(--cor-sobreposicao);
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -276,7 +277,7 @@
       height: 100vh;
       height: 100dvh;
       background: var(--bh-white);
-      box-shadow: 5px 0 30px rgba(33,39,42,0.12);
+      box-shadow: var(--sombra-elevada);
       transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 1000;
       overflow-y: auto;
@@ -328,7 +329,6 @@
     .bh-nav-item:hover, .bh-nav-item:focus-visible {
       background: var(--bh-soft);
       border-left-color: var(--bh-orange);
-      outline: none;
     }
     .bh-nav-item.active { border-left-color: var(--bh-orange); font-weight: 700; }
 
@@ -341,7 +341,7 @@
       border-bottom: 1px solid var(--bh-line);
       transition: box-shadow 0.3s ease;
     }
-    .bh-header.bh-scrolled { box-shadow: 0 4px 20px rgba(33,39,42,0.08); }
+    .bh-header.bh-scrolled { box-shadow: var(--sombra-card); }
 
     .bh-header-inner {
       max-width: 1240px;
@@ -369,7 +369,7 @@
       flex-shrink: 0;
       transition: border-color var(--bh-transition);
     }
-    .bh-menu-btn:hover, .bh-menu-btn:focus-visible { border-color: var(--bh-orange); outline: none; }
+    .bh-menu-btn:hover, .bh-menu-btn:focus-visible { border-color: var(--bh-orange); }
     .bh-menu-btn svg { width: 22px; height: 22px; }
 
     .bh-logo-link { display: flex; align-items: center; text-decoration: none; }
@@ -409,7 +409,7 @@
       transition: border-color var(--bh-transition);
       white-space: nowrap;
     }
-    .bh-nav-link:hover, .bh-nav-link:focus-visible { border-bottom-color: var(--bh-orange); outline: none; }
+    .bh-nav-link:hover, .bh-nav-link:focus-visible { border-bottom-color: var(--bh-orange); }
     .bh-nav-link.active { border-bottom-color: var(--bh-orange); font-weight: 700; }
 
     /* -- Área de login -- */
@@ -429,7 +429,7 @@
       transition: background var(--bh-transition);
       white-space: nowrap;
     }
-    .bh-login-btn:hover, .bh-login-btn:focus-visible { background: var(--bh-soft); outline: none; }
+    .bh-login-btn:hover, .bh-login-btn:focus-visible { background: var(--bh-soft); }
     .bh-login-btn svg { width: 16px; height: 16px; }
 
     /* -- Menu do usuário -- */
@@ -483,7 +483,7 @@
       top: calc(100% + 10px); right: 0;
       background: var(--bh-white);
       border-radius: 16px;
-      box-shadow: 0 12px 40px rgba(33,39,42,0.2);
+      box-shadow: var(--sombra-elevada);
       min-width: 280px;
       z-index: 1000;
       overflow: hidden;
