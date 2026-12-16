@@ -211,3 +211,25 @@ test('home com Supabase fora do ar: 200, sem preço nenhum, cidade mantida e cac
         if (antes.key === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = antes.key;
     }
 });
+
+// A Vercel compila as funções de api/ para CommonJS: import.meta.url chega
+// vazio e new URL(x, import.meta.url) derruba o módulo ao carregar. Foi o que
+// tirou a home do ar no primeiro deploy da fase 2.
+test('nenhuma função em api/ (nem o middleware) usa import.meta', async () => {
+    const { readdirSync, statSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const raiz = new URL('..', import.meta.url).pathname;
+    const arquivos = ['middleware.js'];
+    const andar = (dir) => {
+        for (const nome of readdirSync(join(raiz, dir))) {
+            const rel = join(dir, nome);
+            if (statSync(join(raiz, rel)).isDirectory()) { if (nome !== 'node_modules') andar(rel); }
+            else if (/\.(m?js)$/.test(nome)) arquivos.push(rel);
+        }
+    };
+    andar('api');
+    for (const f of arquivos) {
+        const codigo = readFileSync(join(raiz, f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+        assert.ok(!/import\.meta/.test(codigo), `${f} usa import.meta`);
+    }
+});
