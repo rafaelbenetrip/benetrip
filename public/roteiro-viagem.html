@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!-- roteiro-viagem.html v1.1 (primeira versão registrada no cabeçalho)
+<!-- roteiro-viagem.html v1.2 (primeira versão registrada no cabeçalho)
+     v1.2: carrega tokens.css antes dos outros estilos; cores só por var(--cor-*).
      v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#00A3E0">
+    <meta name="theme-color" content="#E87722">
     <title>Crie seu Roteiro de Viagem - Benetrip</title>
     <meta name="description" content="Crie roteiros de viagem personalizados com inteligência artificial. Planeje dia a dia suas atividades, restaurantes e pontos turísticos.">
     <!-- Canonical e social (estáticos: não dependem de JS nem de prerender) -->
@@ -39,6 +40,8 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 
+    <!-- Cores (tokens.css vem antes de qualquer outro estilo) -->
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <!-- Flatpickr -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 

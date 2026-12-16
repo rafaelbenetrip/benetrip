@@ -1,7 +1,12 @@
 /*
- * BENETRIP HOME PAGE v1.1
+ * BENETRIP HOME PAGE v1.2
  * Estilos da home renderizada no servidor (api/home-page.js).
  *
+ * v1.2: cores só por tokens (tokens.css, embutido antes deste arquivo).
+ *       Botão primário laranja com texto escuro e raio de 12px (sai a pílula
+ *       cinza escura); secundário branco com contorno laranja de 1,5px; selo
+ *       de queda verde com texto branco; texto secundário em
+ *       --cor-texto-secundario; fundo da página em --cor-fundo-pagina.
  * v1.1: topo branco com o laranja de destaque (faixa no alto, sublinhado no
  *       nome da cidade, contorno da Tripinha, do balão e do botão secundário).
  *       Sai o texto cinza escuro sobre fundo laranja.
@@ -9,20 +14,13 @@
  *       da melhor oferta; faixa de baratos com rolagem horizontal no celular;
  *       próximos feriados; três entradas por momento da viagem; rodapé.
  *
- * Paleta: #E87722, #00A3E0, #FFFFFF, #21272A. Cinzas são transparências do
- * #21272A. Nenhum texto fica sobre laranja ou azul: branco nessas cores reprova em
- * contraste (2,96:1 e 2,87:1), e o laranja fica como destaque.
+ * Cores: só var(--…) de tokens.css. Nenhum texto branco sobre laranja ou azul
+ * (reprova em contraste); o laranja fica como destaque e fundo de botão com
+ * texto escuro.
  * Nada começa invisível: o conteúdo aparece sem depender de rolagem ou JS.
  */
 
 :root {
-    --h-laranja: #E87722;
-    --h-azul: #00A3E0;
-    --h-branco: #FFFFFF;
-    --h-escuro: #21272A;
-    --h-cinza-texto: rgba(33, 39, 42, 0.78);
-    --h-linha: rgba(33, 39, 42, 0.12);
-    --h-fundo-suave: rgba(33, 39, 42, 0.04);
     --h-raio: 16px;
 }
 
@@ -31,15 +29,15 @@
 body {
     margin: 0;
     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: var(--h-escuro);
-    background: var(--h-branco);
+    color: var(--cor-texto);
+    background: var(--cor-fundo-pagina);
     -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 { font-family: 'Poppins', sans-serif; margin: 0; }
 
 a:focus-visible, button:focus-visible, input:focus-visible {
-    outline: 3px solid var(--h-azul);
+    outline: 3px solid var(--cor-foco);
     outline-offset: 2px;
 }
 
@@ -47,10 +45,10 @@ a:focus-visible, button:focus-visible, input:focus-visible {
    1. TOPO
    ============================================================ */
 .home-topo {
-    background: var(--h-branco);
-    color: var(--h-escuro);
-    border-top: 6px solid var(--h-laranja);
-    border-bottom: 1px solid var(--h-linha);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border-top: 6px solid var(--cor-marca-laranja);
+    border-bottom: 1px solid var(--cor-borda);
     padding: 18px 16px 24px;
 }
 
@@ -71,13 +69,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     font-size: 1.6rem;
     font-weight: 800;
     line-height: 1.2;
-    color: var(--h-escuro);
+    color: var(--cor-texto);
 }
 
 .home-titulo-cidade {
     white-space: nowrap;
     text-decoration: underline;
-    text-decoration-color: var(--h-laranja);
+    text-decoration-color: var(--cor-marca-laranja);
     text-decoration-thickness: 6px;
     text-underline-offset: 6px;
 }
@@ -95,8 +93,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     height: 96px;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 4px solid var(--h-laranja);
-    background: var(--h-branco);
+    border: 4px solid var(--cor-marca-laranja);
+    background: var(--cor-fundo-card);
 }
 
 .home-balao {
@@ -106,10 +104,10 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    background: var(--h-branco);
-    color: var(--h-escuro);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     text-decoration: none;
-    border: 2px solid var(--h-laranja);
+    border: 2px solid var(--cor-marca-laranja);
     border-radius: var(--h-raio);
     padding: 10px;
 }
@@ -122,7 +120,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     top: 28px;
     border-width: 8px 8px 8px 0;
     border-style: solid;
-    border-color: transparent var(--h-laranja) transparent transparent;
+    border-color: transparent var(--cor-marca-laranja) transparent transparent;
 }
 
 .home-balao-foto {
@@ -131,7 +129,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     flex-shrink: 0;
     border-radius: 10px;
     object-fit: cover;
-    background: var(--h-fundo-suave);
+    background: var(--cor-fundo-pagina);
 }
 
 .home-balao-texto {
@@ -147,12 +145,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     font-weight: 600;
     font-size: 0.82rem;
     text-decoration: underline;
-    text-decoration-color: var(--h-laranja);
+    text-decoration-color: var(--cor-marca-laranja);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
 }
 
-.home-balao:hover .home-balao-cta { text-decoration-color: var(--h-azul); }
+.home-balao:hover .home-balao-cta { text-decoration-color: var(--cor-marca-azul); }
 
 /* Ações: campo de origem, botões, continuar */
 .home-acoes {
@@ -175,14 +173,14 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--h-branco);
+    background: var(--cor-fundo-card);
     border-radius: 999px;
     padding: 0 16px;
     height: 48px;
-    border: 2px solid rgba(33, 39, 42, 0.22);
+    border: 2px solid var(--cor-borda-campo);
 }
 
-.home-origem-campo svg { color: var(--h-escuro); flex-shrink: 0; }
+.home-origem-campo svg { color: var(--cor-texto); flex-shrink: 0; }
 
 .home-origem-campo input {
     flex: 1;
@@ -191,13 +189,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     background: transparent;
     font: inherit;
     font-size: 1rem;
-    color: var(--h-escuro);
+    color: var(--cor-texto);
     height: 100%;
 }
 
-.home-origem-campo input::placeholder { color: var(--h-cinza-texto); }
+.home-origem-campo input::placeholder { color: var(--cor-texto-secundario); }
 .home-origem-campo input:focus { outline: none; }
-.home-origem-campo:focus-within { outline: 3px solid var(--h-azul); outline-offset: 2px; }
+.home-origem-campo:focus-within { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
 
 .home-origem-lista {
     position: absolute;
@@ -208,9 +206,9 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     margin: 0;
     padding: 6px;
     list-style: none;
-    background: var(--h-branco);
+    background: var(--cor-fundo-card);
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(33, 39, 42, 0.2);
+    box-shadow: var(--sombra-elevada);
     max-height: 300px;
     overflow-y: auto;
 }
@@ -222,15 +220,15 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     gap: 8px;
     padding: 10px 12px;
     border-radius: 8px;
-    color: var(--h-escuro);
+    color: var(--cor-texto);
     text-decoration: none;
     font-size: 0.95rem;
 }
 
 .home-origem-lista li a[aria-selected="true"],
-.home-origem-lista li a:hover { background: var(--h-fundo-suave); }
+.home-origem-lista li a:hover { background: var(--cor-fundo-pagina); }
 
-.home-origem-lista small { color: var(--h-cinza-texto); font-size: 0.8rem; }
+.home-origem-lista small { color: var(--cor-texto-secundario); font-size: 0.8rem; }
 
 .home-ctas {
     display: grid;
@@ -244,7 +242,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     justify-content: center;
     min-height: 48px;
     padding: 10px 12px;
-    border-radius: 999px;
+    border-radius: 12px;
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
     font-size: 0.92rem;
@@ -254,24 +252,24 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .home-cta-primario {
-    background: var(--h-escuro);
-    color: var(--h-branco);
+    background: var(--cor-acao);
+    color: var(--cor-acao-texto);
 }
 
-.home-cta-primario:hover { background: rgba(33, 39, 42, 0.88); }
+.home-cta-primario:hover { background: var(--cor-acao-hover); color: var(--cor-acao-texto); }
 
 .home-cta-secundario {
-    background: var(--h-branco);
-    color: var(--h-escuro);
-    box-shadow: inset 0 0 0 2px var(--h-laranja);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    box-shadow: inset 0 0 0 1.5px var(--cor-marca-laranja);
 }
 
-.home-cta-secundario:hover { box-shadow: inset 0 0 0 2px var(--h-escuro); }
+.home-cta-secundario:hover { box-shadow: inset 0 0 0 1.5px var(--cor-marca-laranja); background: var(--cor-fundo-pagina); }
 
 .home-continuar a {
     display: block;
-    background: var(--h-branco);
-    color: var(--h-escuro);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     border-radius: 12px;
     padding: 10px 14px;
     font-size: 0.88rem;
@@ -283,8 +281,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 /* ============================================================
    SEÇÕES
    ============================================================ */
-.home-secao { padding: 28px 0; }
-.home-secao:nth-of-type(even) { background: var(--h-fundo-suave); }
+.home-secao { padding: 28px 0; background: var(--cor-fundo-card); }
+.home-secao:nth-of-type(even) { background: var(--cor-fundo-pagina); }
 
 .home-secao-inner {
     max-width: 1120px;
@@ -303,7 +301,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .home-credito {
     margin: 6px 0 0;
     font-size: 0.85rem;
-    color: var(--h-cinza-texto);
+    color: var(--cor-texto-secundario);
 }
 
 /* ============================================================
@@ -331,22 +329,22 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: var(--h-branco);
-    color: var(--h-escuro);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     text-decoration: none;
     border-radius: var(--h-raio);
     overflow: hidden;
-    border: 1px solid var(--h-linha);
+    border: 1px solid var(--cor-borda);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hc-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(33, 39, 42, 0.12); }
+.hc-card:hover { transform: translateY(-3px); box-shadow: var(--sombra-elevada); }
 
 .hc-foto {
     position: relative;
     display: block;
     aspect-ratio: 400 / 270;
-    background: var(--h-fundo-suave);
+    background: var(--cor-fundo-pagina);
 }
 
 .hc-foto img {
@@ -360,8 +358,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     position: absolute;
     top: 8px;
     left: 8px;
-    background: var(--h-escuro);
-    color: var(--h-branco);
+    background: var(--cor-queda);
+    color: var(--cor-texto-inverso);
     font-weight: 700;
     font-size: 0.78rem;
     padding: 4px 8px;
@@ -373,7 +371,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     flex-direction: column;
     gap: 2px;
     padding: 10px 12px 12px;
-    border-top: 3px solid var(--h-laranja);
+    border-top: 3px solid var(--cor-marca-laranja);
     flex: 1;
 }
 
@@ -384,7 +382,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     line-height: 1.25;
 }
 
-.hc-pais, .hc-datas { font-size: 0.8rem; color: var(--h-cinza-texto); }
+.hc-pais, .hc-datas { font-size: 0.8rem; color: var(--cor-texto-secundario); }
 
 .hc-preco {
     margin-top: auto;
@@ -398,22 +396,22 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     font-family: 'Montserrat', sans-serif;
     font-weight: 500;
     font-size: 0.75rem;
-    color: var(--h-cinza-texto);
+    color: var(--cor-texto-secundario);
 }
 
 .home-ver-todos,
 .he-links a {
-    color: var(--h-escuro);
+    color: var(--cor-texto);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: var(--h-laranja);
+    text-decoration-color: var(--cor-marca-laranja);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
 }
 
-.home-nota { margin: 4px 0 0; font-size: 0.8rem; color: var(--h-cinza-texto); }
+.home-nota { margin: 4px 0 0; font-size: 0.8rem; color: var(--cor-texto-secundario); }
 .home-ver-todos { display: inline-block; margin-top: 6px; font-size: 0.95rem; }
-.home-ver-todos:hover, .he-links a:hover { text-decoration-color: var(--h-azul); }
+.home-ver-todos:hover, .he-links a:hover { text-decoration-color: var(--cor-marca-azul); }
 
 /* ============================================================
    3. PRÓXIMOS FERIADOS
@@ -432,20 +430,20 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     flex-direction: column;
     gap: 4px;
     height: 100%;
-    background: var(--h-branco);
-    color: var(--h-escuro);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
     text-decoration: none;
     border-radius: var(--h-raio);
-    border: 1px solid var(--h-linha);
-    border-left: 5px solid var(--h-laranja);
+    border: 1px solid var(--cor-borda);
+    border-left: 5px solid var(--cor-marca-laranja);
     padding: 14px 16px;
 }
 
-.hf-card:hover { box-shadow: 0 8px 20px rgba(33, 39, 42, 0.1); }
+.hf-card:hover { box-shadow: var(--sombra-elevada); }
 
-.hf-quando { font-size: 0.78rem; font-weight: 600; color: var(--h-cinza-texto); text-transform: uppercase; letter-spacing: 0.04em; }
+.hf-quando { font-size: 0.78rem; font-weight: 600; color: var(--cor-texto-secundario); text-transform: uppercase; letter-spacing: 0.04em; }
 .hf-nome { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.1rem; }
-.hf-datas { font-size: 0.85rem; color: var(--h-cinza-texto); }
+.hf-datas { font-size: 0.85rem; color: var(--cor-texto-secundario); }
 .hf-preco { font-size: 0.95rem; margin-top: 4px; }
 .hf-preco strong { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.15rem; }
 
@@ -454,7 +452,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     font-weight: 600;
     font-size: 0.88rem;
     text-decoration: underline;
-    text-decoration-color: var(--h-laranja);
+    text-decoration-color: var(--cor-marca-laranja);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
 }
@@ -472,15 +470,15 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .he-card {
-    background: var(--h-branco);
+    background: var(--cor-fundo-card);
     border-radius: var(--h-raio);
-    border: 1px solid var(--h-linha);
-    border-top: 4px solid var(--h-azul);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-marca-azul);
     padding: 16px;
 }
 
 .he-card h3 { font-size: 1.1rem; font-weight: 700; }
-.he-card p { margin: 6px 0 10px; font-size: 0.9rem; line-height: 1.5; color: var(--h-cinza-texto); }
+.he-card p { margin: 6px 0 10px; font-size: 0.9rem; line-height: 1.5; color: var(--cor-texto-secundario); }
 
 .he-links {
     list-style: none;
@@ -497,8 +495,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
    5. RODAPÉ
    ============================================================ */
 .home-rodape {
-    background: var(--h-escuro);
-    color: var(--h-branco);
+    background: var(--cor-rodape-fundo);
+    color: var(--cor-rodape-texto);
     padding: 32px 16px 24px;
 }
 
@@ -523,12 +521,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .home-rodape li a {
     display: inline-block;
     padding: 5px 0;
-    color: var(--h-branco);
+    color: var(--cor-rodape-link);
     text-decoration: none;
     font-size: 0.9rem;
 }
 
-.home-rodape li a:hover { text-decoration: underline; text-decoration-color: var(--h-laranja); }
+.home-rodape li a:hover { text-decoration: underline; text-decoration-color: var(--cor-marca-laranja); }
 
 .home-rodape-col:first-child ul {
     display: grid;
@@ -540,7 +538,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     max-width: 1120px;
     margin: 24px auto 0;
     padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid var(--cor-texto-secundario);
     font-size: 0.82rem;
 }
 
@@ -583,7 +581,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
         top: -10px;
         transform: translateX(-50%);
         border-width: 0 8px 8px 8px;
-        border-color: transparent transparent var(--h-laranja) transparent;
+        border-color: transparent transparent var(--cor-marca-laranja) transparent;
     }
     .home-balao-foto { width: 88px; height: 88px; }
     .home-balao-texto { font-size: 0.95rem; }

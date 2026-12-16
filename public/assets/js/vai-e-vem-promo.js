@@ -1,5 +1,6 @@
 /**
- * Benetrip Vai e Vem Promo — v1.0
+ * Benetrip Vai e Vem Promo — v1.1
+ * v1.1: card padrão do site (sem rosa) e botão secundário; cores de tokens.css.
  * Convite cruzado nas paginas de busca de voos: quando os resultados
  * aparecem, mostra um card "Faz essa rota sempre?" levando a rota
  * pesquisada pro Vai e Vem (/vai-e-vem?origem=XXX&destino=YYY).
@@ -17,13 +18,13 @@
   var PROMO_ID = 'vev-promo';
 
   var CSS = [
-    '.vev-promo { display: flex; align-items: center; gap: 16px; background: #FFF; border: 2px solid #FBCFE8; border-left: 6px solid #DB2777; border-radius: 16px; padding: 18px 20px; margin: 22px auto 8px; max-width: 800px; box-shadow: 0 4px 20px rgba(219, 39, 119, 0.08); font-family: "Montserrat", sans-serif; }',
+    '.vev-promo { display: flex; align-items: center; gap: 16px; background: var(--cor-fundo-card); border: 1px solid var(--cor-borda); border-radius: 16px; padding: 18px 20px; margin: 22px auto 8px; max-width: 800px; box-shadow: var(--sombra-card); font-family: "Montserrat", sans-serif; }',
     '.vev-promo-emoji { font-size: 1.9rem; flex-shrink: 0; }',
     '.vev-promo-body { flex: 1; min-width: 0; }',
-    '.vev-promo-title { font-family: "Poppins", "Montserrat", sans-serif; font-size: 1rem; font-weight: 700; color: #21272A; margin: 0 0 4px; }',
-    '.vev-promo-text { font-size: 0.85rem; color: #616161; line-height: 1.5; margin: 0; }',
-    '.vev-promo-cta { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 11px 20px; background: linear-gradient(135deg, #DB2777, #F472B6); color: #FFF; text-decoration: none; border-radius: 50px; font-family: "Poppins", "Montserrat", sans-serif; font-size: 0.85rem; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 14px rgba(219, 39, 119, 0.3); transition: transform 0.25s ease, box-shadow 0.25s ease; }',
-    '.vev-promo-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(219, 39, 119, 0.4); }',
+    '.vev-promo-title { font-family: "Poppins", "Montserrat", sans-serif; font-size: 1rem; font-weight: 700; color: var(--cor-texto); margin: 0 0 4px; }',
+    '.vev-promo-text { font-size: 0.85rem; color: var(--cor-texto-secundario); line-height: 1.5; margin: 0; }',
+    '.vev-promo-cta { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; justify-content: center; min-height: 48px; padding: 11px 20px; background: var(--cor-fundo-card); color: var(--cor-texto); border: 1.5px solid var(--cor-marca-laranja); text-decoration: none; border-radius: 12px; font-family: "Poppins", "Montserrat", sans-serif; font-size: 0.85rem; font-weight: 700; white-space: nowrap; transition: background 0.2s ease; }',
+    '.vev-promo-cta:hover { background: var(--cor-fundo-pagina); }',
     '@media (max-width: 640px) { .vev-promo { flex-direction: column; align-items: flex-start; gap: 10px; } .vev-promo-cta { align-self: stretch; justify-content: center; } }',
   ].join('\n');
 

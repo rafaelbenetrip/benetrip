@@ -1,5 +1,6 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.3
+ * BENETRIP ESCAPADAS PAGE v1.4
+ * v1.4: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v1.3: medição de cliques (fase 4): saída para o Google Flights com rota e
  *       posição e os links "Montar roteiro" e "Ver semana mais barata".
  * v1.2: card dentro de <article class="dest-item"> com "Montar roteiro" e
@@ -1020,7 +1021,7 @@ const EscapadasPage = {
 
     mostrarToast(msg) {
         const toast = document.createElement('div');
-        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;z-index:999;font-size:13px;';
+        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--cor-texto);color:var(--cor-texto-inverso);padding:10px 20px;border-radius:8px;z-index:999;font-size:13px;';
         toast.textContent = msg;
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 2500);

@@ -1,5 +1,7 @@
 /**
- * BENETRIP — COMPARAR VOOS v2.3
+ * BENETRIP — COMPARAR VOOS v2.4
+ * v2.4: cores só por var(--cor-*) de tokens.css (estilos inline e mapa de tarifa);
+ *       matriz com seta ↓/↑ e legenda de mais barata/mais cara; "✓ Copiado!".
  * v2.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
  * v2.2: Suporte a aeroportos agrupados (SAO, RIO, NYC, etc.) via kgmid
  *       Autocomplete com visual diferenciado para cidades agrupadas
@@ -56,12 +58,12 @@ const BenetripCompararVoos = {
 
     // v2.1: mapeamento de fare_type para exibição
     FARE_TYPE_MAP: {
-        'Basic Economy':    { label: 'Economy Básica', color: '#666',        bg: '#F5F5F5' },
-        'Economy':          { label: 'Economy',        color: '#00A3E0',     bg: '#E6F7FF' },
-        'Main Cabin':       { label: 'Economy',        color: '#00A3E0',     bg: '#E6F7FF' },
-        'Premium Economy':  { label: 'Prem. Economy',  color: '#E87722',     bg: '#FFF3E8' },
-        'Business':         { label: 'Business',       color: '#7B2FBE',     bg: '#F3E8FF' },
-        'First':            { label: 'Primeira Classe',color: '#B8860B',     bg: '#FFFDE7' },
+        'Basic Economy':    { label: 'Economy Básica' },
+        'Economy':          { label: 'Economy' },
+        'Main Cabin':       { label: 'Economy' },
+        'Premium Economy':  { label: 'Prem. Economy' },
+        'Business':         { label: 'Business' },
+        'First':            { label: 'Primeira Classe' },
     },
 
     log(...a) { if (this.config.debug) console.log('[CompararVoos]', ...a); },
@@ -149,7 +151,7 @@ const BenetripCompararVoos = {
                 const cidades = await this.buscarCidades(t);
                 if (this.norm(input.value.trim()) !== this.norm(t)) return; // resposta atrasada
                 if (!cidades.length) {
-                    results.innerHTML = '<div style="padding:12px;color:#666;font-size:13px;">Nenhuma cidade encontrada</div>';
+                    results.innerHTML = '<div style="padding:12px;color:var(--cor-texto-secundario);font-size:13px;">Nenhuma cidade encontrada</div>';
                     results.style.display = 'block';
                     return;
                 }
@@ -900,46 +902,46 @@ const BenetripCompararVoos = {
             const noites = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
 
             return `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.15);">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--cor-borda);">
                     <div style="flex:1;min-width:0;">
-                        <div style="font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:#fff;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--cor-texto);">
                             ${this.fmtDateShort(alt.departure)} → ${this.fmtDateShort(alt.return)}
                         </div>
-                        <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;">
+                        <div style="font-size:11px;color:var(--cor-texto-secundario);margin-top:2px;">
                             ${noites} noite${noites !== 1 ? 's' : ''} · economia de ${s} ${economia.toLocaleString('pt-BR')}/pessoa
                         </div>
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
-                        <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;color:#fff;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;color:var(--cor-texto);">
                             ${s} ${precoPp.toLocaleString('pt-BR')}
                         </div>
-                        <div style="font-size:10px;color:rgba(255,255,255,0.7);">por pessoa</div>
+                        <div style="font-size:10px;color:var(--cor-texto-secundario);">por pessoa</div>
                     </div>
                     <a href="${gfUrl}" target="_blank" rel="noopener"
-                       style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:rgba(255,255,255,0.2);color:#fff;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:background .2s;"
-                       onmouseover="this.style.background='rgba(255,255,255,0.35)'"
-                       onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                       style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:var(--cor-fundo-card);color:var(--cor-texto);border:1.5px solid var(--cor-marca-laranja);border-radius:12px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:background .2s;"
+                       onmouseover="this.style.background='var(--cor-fundo-pagina)'"
+                       onmouseout="this.style.background='var(--cor-fundo-card)'">
                         Ver
                     </a>
                 </div>`;
         }).join('');
 
         return `
-            <div class="fade-in" style="animation-delay:.12s;background:linear-gradient(135deg,#E87722 0%,#D66A1A 100%);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 32px rgba(232,119,34,0.3);">
+            <div class="fade-in" style="animation-delay:.12s;background:var(--cor-destaque-fundo);border-left:4px solid var(--cor-marca-laranja);border-radius:16px;padding:20px;margin-bottom:16px;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
                     <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" style="width:36px;height:36px;flex-shrink:0;" onerror="this.style.display='none'">
                     <div>
-                        <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:#fff;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:var(--cor-texto);">
                             Farejei datas ainda mais baratas! 🐾
                         </div>
-                        <div style="font-size:12px;color:rgba(255,255,255,0.85);">
+                        <div style="font-size:12px;color:var(--cor-texto-secundario);">
                             Fora das suas datas, mas vale dar uma olhada!
                         </div>
                     </div>
                 </div>
                 <div style="margin-top:8px;">
                     ${altItems}
-                    <div style="padding-top:10px;font-size:11px;color:rgba(255,255,255,0.65);text-align:center;">
+                    <div style="padding-top:10px;font-size:11px;color:var(--cor-texto-secundario);text-align:center;">
                         Preços estimados · confirme no Google Flights
                     </div>
                 </div>
@@ -1007,11 +1009,11 @@ const BenetripCompararVoos = {
                     <span>${s} ${precoMinPp.toLocaleString('pt-BR')}</span>
                     <span>${s} ${precoMaxPp.toLocaleString('pt-BR')}</span>
                 </div>
-            </div>` : '<p style="font-size:13px;color:var(--gray-medium)">Dados de preço indisponíveis</p>';
+            </div>` : '<p style="font-size:13px;color:var(--cor-texto-secundario)">Dados de preço indisponíveis</p>';
 
         const buildDurHtml = (tipo) => {
             const maxDur = tipo === 'ida' ? opts.duracaoMaxIda : opts.duracaoMaxVolta;
-            if (maxDur === 0) return '<p style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</p>';
+            if (maxDur === 0) return '<p style="font-size:13px;color:var(--cor-texto-secundario)">Dados indisponíveis</p>';
             const key = tipo === 'ida' ? 'duracaoMaxIda' : 'duracaoMaxVolta';
             const current = f[key] ?? maxDur;
             return `
@@ -1048,7 +1050,7 @@ const BenetripCompararVoos = {
         return `
             <div class="filter-section">
                 <div class="filter-section-title">Número de Paradas</div>
-                <div class="stops-options">${stopsHtml || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
+                <div class="stops-options">${stopsHtml || '<span style="font-size:13px;color:var(--cor-texto-secundario)">Dados indisponíveis</span>'}</div>
             </div>
 
             ${compHtml ? `
@@ -1064,12 +1066,12 @@ const BenetripCompararVoos = {
 
             <div class="filter-section">
                 <div class="filter-section-title">Horário de saída da ida</div>
-                <div class="time-blocks">${buildTimeHtml('ida') || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
+                <div class="time-blocks">${buildTimeHtml('ida') || '<span style="font-size:13px;color:var(--cor-texto-secundario)">Dados indisponíveis</span>'}</div>
             </div>
 
             <div class="filter-section">
                 <div class="filter-section-title">Horário de saída da volta</div>
-                <div class="time-blocks">${buildTimeHtml('volta') || '<span style="font-size:13px;color:var(--gray-medium)">Dados indisponíveis</span>'}</div>
+                <div class="time-blocks">${buildTimeHtml('volta') || '<span style="font-size:13px;color:var(--cor-texto-secundario)">Dados indisponíveis</span>'}</div>
             </div>
 
             <div class="filter-section">
@@ -1085,10 +1087,10 @@ const BenetripCompararVoos = {
             ${hasAeroportos ? `
             <div class="filter-section">
                 <div class="filter-section-title">Aeroportos</div>
-                ${aerSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Saída (ida)</p><div class="filter-checks">${aerSaidaHtml}</div></div>` : ''}
-                ${aerChegadaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Chegada (ida)</p><div class="filter-checks">${aerChegadaHtml}</div></div>` : ''}
-                ${aerRetSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Saída (volta)</p><div class="filter-checks">${aerRetSaidaHtml}</div></div>` : ''}
-                ${aerRetChegadaHtml ? `<div><p style="font-size:11px;font-weight:600;color:var(--gray-medium);text-transform:uppercase;margin-bottom:6px">Chegada (volta)</p><div class="filter-checks">${aerRetChegadaHtml}</div></div>` : ''}
+                ${aerSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--cor-texto-secundario);text-transform:uppercase;margin-bottom:6px">Saída (ida)</p><div class="filter-checks">${aerSaidaHtml}</div></div>` : ''}
+                ${aerChegadaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--cor-texto-secundario);text-transform:uppercase;margin-bottom:6px">Chegada (ida)</p><div class="filter-checks">${aerChegadaHtml}</div></div>` : ''}
+                ${aerRetSaidaHtml ? `<div style="margin-bottom:10px"><p style="font-size:11px;font-weight:600;color:var(--cor-texto-secundario);text-transform:uppercase;margin-bottom:6px">Saída (volta)</p><div class="filter-checks">${aerRetSaidaHtml}</div></div>` : ''}
+                ${aerRetChegadaHtml ? `<div><p style="font-size:11px;font-weight:600;color:var(--cor-texto-secundario);text-transform:uppercase;margin-bottom:6px">Chegada (volta)</p><div class="filter-checks">${aerRetChegadaHtml}</div></div>` : ''}
             </div>` : ''}
         `;
     },
@@ -1324,13 +1326,15 @@ const BenetripCompararVoos = {
                 if (isCheapest) cls = 'cheapest';
                 else if (isExpensive) cls = 'expensive';
 
-                const descricao = `${simbolo} ${pricePp.toLocaleString('pt-BR')} por pessoa, ${cell.noites} noites. ${estado.rotulo}.`;
+                const escala = cls === 'cheapest' ? ' Mais barata.' : cls === 'expensive' ? ' Mais cara.' : '';
+                const seta = cls === 'cheapest' ? '<span class="matrix-seta" aria-hidden="true">↓</span> ' : cls === 'expensive' ? '<span class="matrix-seta" aria-hidden="true">↑</span> ' : '';
+                const descricao = `${simbolo} ${pricePp.toLocaleString('pt-BR')} por pessoa, ${cell.noites} noites. ${estado.rotulo}.${escala}`;
                 html += `<td class="matrix-cell ${cls} ${estado.cls} ${isSelected ? 'selected' : ''}"
                     onclick="BenetripCompararVoos.selectCombo('${ida}','${volta}')"
                     tabindex="0" role="button" aria-label="${this.esc(descricao)}" title="${this.esc(estado.rotulo)}"
                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BenetripCompararVoos.selectCombo('${ida}','${volta}')}">
                     <span class="matrix-estado" aria-hidden="true">${estado.icone}</span>
-                    ${simbolo} ${pricePp.toLocaleString('pt-BR')}
+                    ${seta}${simbolo} ${pricePp.toLocaleString('pt-BR')}
                     <span class="matrix-noites">${cell.noites}n · ${cell.totalVoos} voos</span>
                 </td>`;
             });
@@ -1349,11 +1353,16 @@ const BenetripCompararVoos = {
             .filter(([k]) => usados.has(k))
             .map(([, v]) => `<li class="matrix-legenda-item ${v.cls}"><span aria-hidden="true">${v.icone}</span> ${this.esc(v.rotulo)}</li>`)
             .join('');
-        if (!itens) return '';
+        // Escala de preço: só existe quando as combinações são comparáveis
+        const escala = data.stats?.comparavel === true && (data.stats?.totalCombinacoes || 0) > 1
+            ? '<li class="matrix-legenda-item legenda-barata"><span aria-hidden="true">↓</span> Mais barata</li>'
+              + '<li class="matrix-legenda-item legenda-cara"><span aria-hidden="true">↑</span> Mais cara</li>'
+            : '';
+        if (!itens && !escala) return '';
         const aviso = data.stats?.comparavel === true
             ? ''
             : `<p class="matrix-aviso">${this.esc(data.comparabilidade?.mensagem || 'A tarifa final depende do voo de volta escolhido.')}</p>`;
-        return `${aviso}<ul class="matrix-legenda">${itens}</ul>`;
+        return `${aviso}<ul class="matrix-legenda">${escala}${itens}</ul>`;
     },
 
     // ════════════════════════════════════════
@@ -1510,8 +1519,8 @@ const BenetripCompararVoos = {
         // v2.1: badge de fare_type
         let fareTypeBadgeHtml = '';
         if (voo.fare_type) {
-            const fareInfo = this.FARE_TYPE_MAP[voo.fare_type] || { label: voo.fare_type, color: '#666', bg: '#F5F5F5' };
-            fareTypeBadgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;background:${fareInfo.bg};color:${fareInfo.color};margin-top:4px;">${fareInfo.label}</span>`;
+            const fareInfo = this.FARE_TYPE_MAP[voo.fare_type] || { label: voo.fare_type };
+            fareTypeBadgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;background:var(--cor-fundo-card);border:1px solid var(--cor-borda);color:var(--cor-texto);margin-top:4px;">${fareInfo.label}</span>`;
         }
 
         // v2.1: link de política de bagagem
@@ -1522,12 +1531,12 @@ const BenetripCompararVoos = {
                 const url = item.link || item.url || '';
                 if (!url) return '';
                 return `<a href="${url}" target="_blank" rel="noopener"
-                    style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--blue);text-decoration:none;padding:2px 0;"
+                    style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--cor-link);text-decoration:none;padding:2px 0;"
                     onmouseover="this.style.textDecoration='underline'"
                     onmouseout="this.style.textDecoration='none'">
                     🧳 Bagagem${airline ? ' · ' + airline : ''}
                 </a>`;
-            }).filter(Boolean).join('<span style="color:var(--gray-border);margin:0 4px">·</span>');
+            }).filter(Boolean).join('<span style="color:var(--cor-texto-secundario);margin:0 4px">·</span>');
             if (links) {
                 baggageHtml = `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${links}</div>`;
             }
@@ -1593,7 +1602,7 @@ const BenetripCompararVoos = {
                 if (i < outLayovers.length && outLayovers[i]) html += this._renderLayover(outLayovers[i]);
             });
         } else {
-            html += '<div style="font-size:12px;color:var(--gray-medium)">Informações indisponíveis</div>';
+            html += '<div style="font-size:12px;color:var(--cor-texto-secundario)">Informações indisponíveis</div>';
         }
         html += '</div>';
 
@@ -1605,7 +1614,7 @@ const BenetripCompararVoos = {
                 if (i < retLayovers.length && retLayovers[i]) html += this._renderLayover(retLayovers[i]);
             });
         } else {
-            html += '<div style="font-size:12px;color:var(--gray-medium)">Informações indisponíveis</div>';
+            html += '<div style="font-size:12px;color:var(--cor-texto-secundario)">Informações indisponíveis</div>';
         }
         html += '</div>';
 
@@ -1629,7 +1638,7 @@ const BenetripCompararVoos = {
                     <span class="leg-detail-chip">⏱️ ${durStr}</span>
                     ${leg.airplane ? `<span class="leg-detail-chip">✈️ ${leg.airplane}</span>` : ''}
                     ${leg.legroom ? `<span class="leg-detail-chip">🦵 ${leg.legroom}</span>` : ''}
-                    ${leg.often_delayed_by_over_30_min ? '<span class="leg-detail-chip" style="color:var(--red)">⚠️ Atrasos frequentes</span>' : ''}
+                    ${leg.often_delayed_by_over_30_min ? '<span class="leg-detail-chip" style="background:var(--cor-aviso-fundo);color:var(--cor-aviso-texto)">⚠️ Atrasos frequentes</span>' : ''}
                 </div>
             </div>
         </div>`;
@@ -1701,7 +1710,7 @@ const BenetripCompararVoos = {
             const btn = document.querySelector('.btn-share-copy');
             if (btn) {
                 const orig = btn.innerHTML;
-                btn.innerHTML = '✅ Copiado!';
+                btn.innerHTML = '✓ Copiado!';
                 btn.classList.add('copied');
                 setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
             }

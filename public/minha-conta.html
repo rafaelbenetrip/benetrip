@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- minha-conta.html v1.1 (primeira versão registrada no cabeçalho)
+<!-- minha-conta.html v1.2 (primeira versão registrada no cabeçalho)
+     v1.2: cores só por var(--cor-*) de tokens.css (também nos estilos inline do script); sem degradê;
+           ações de excluir e sair em texto escuro, sem vermelho; selos de tipo num estilo só.
      v1.1: header compartilhado no lugar do cabeçalho próprio; Tripinha em medalhão;
            sem emoji em botões e títulos. -->
 <html lang="pt-BR">
@@ -24,28 +26,15 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="/assets/css/tokens.css">
+
     <style>
         :root {
-            --orange: #E87722;
-            --orange-light: #FF9A47;
-            --orange-glow: rgba(232, 119, 34, 0.12);
-            --blue: #00A3E0;
-            --blue-light: #33B5E5;
-            --white: #FFFFFF;
-            --dark: #21272A;
-            --gray-50: #FAFAFA;
-            --gray-100: #F5F5F5;
-            --gray-200: #E8E8E8;
-            --gray-300: #D0D0D0;
-            --gray-400: #9E9E9E;
-            --gray-600: #616161;
-            --green: #43A047;
-            --red: #E53935;
             --radius-sm: 12px;
             --radius-md: 16px;
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
-            --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+            --shadow-sm: var(--sombra-card);
+            --shadow-md: var(--sombra-elevada);
+            --shadow-lg: var(--sombra-elevada);
             --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -53,20 +42,20 @@
 
         body {
             font-family: 'Montserrat', sans-serif;
-            color: var(--dark);
-            background: var(--gray-50);
+            color: var(--cor-texto);
+            background: var(--cor-fundo-pagina);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
         }
 
         /* ═══ HEADER ═══ */
         .header {
-            background: linear-gradient(135deg, #E87722 0%, #FF8C42 30%, #FFB878 50%, #66C7FF 75%, #00A3E0 100%);
+            background: var(--cor-marca-laranja);
             padding: 14px 20px;
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 2px 20px rgba(232, 119, 34, 0.2);
+            box-shadow: var(--sombra-elevada);
         }
         .header-inner {
             max-width: 900px;
@@ -76,39 +65,39 @@
             gap: 14px;
         }
         .btn-back {
-            background: rgba(255,255,255,0.2);
-            border: 1.5px solid rgba(255,255,255,0.3);
+            background: var(--cor-fundo-card);
+            border: 1.5px solid var(--cor-borda);
             border-radius: 10px;
             padding: 10px;
             cursor: pointer;
-            color: white;
+            color: var(--cor-texto-inverso);
             display: flex;
             align-items: center;
             transition: var(--transition);
             text-decoration: none;
         }
-        .btn-back:hover { background: rgba(255,255,255,0.3); }
+        .btn-back:hover { background: var(--cor-fundo-card); }
         .btn-back svg { width: 20px; height: 20px; }
         .header-title {
             font-family: 'Poppins', sans-serif;
             font-size: 1.15rem;
             font-weight: 700;
-            color: white;
+            color: var(--cor-texto-inverso);
         }
 
         /* ═══ PROFILE HERO ═══ */
         .profile-hero {
-            background: var(--white);
+            background: var(--cor-fundo-card);
             padding: 28px 20px;
             text-align: center;
-            border-bottom: 1px solid var(--gray-200);
+            border-bottom: 1px solid var(--cor-borda);
         }
         .profile-avatar {
             width: 80px;
             height: 80px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid var(--orange);
+            border: 3px solid var(--cor-marca-laranja);
             margin: 0 auto 12px;
             display: block;
         }
@@ -116,8 +105,8 @@
             width: 80px;
             height: 80px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--orange), var(--blue));
-            color: white;
+            background: var(--cor-marca-laranja);
+            color: var(--cor-texto);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -134,7 +123,7 @@
         }
         .profile-email {
             font-size: 0.85rem;
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
         }
         .profile-stats {
             display: flex;
@@ -147,11 +136,11 @@
             font-family: 'Poppins', sans-serif;
             font-size: 1.3rem;
             font-weight: 700;
-            color: var(--orange);
+            color: var(--cor-laranja-texto);
         }
         .stat-label {
             font-size: 0.75rem;
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
             margin-top: 2px;
         }
 
@@ -161,7 +150,7 @@
             margin: 60px auto;
             text-align: center;
             padding: 40px 24px;
-            background: var(--white);
+            background: var(--cor-fundo-card);
             border-radius: var(--radius-md);
             box-shadow: var(--shadow-md);
         }
@@ -172,7 +161,7 @@
             margin: 16px 0 8px;
         }
         .not-logged-in p {
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
             line-height: 1.6;
             margin-bottom: 24px;
         }
@@ -181,17 +170,18 @@
             align-items: center;
             gap: 8px;
             padding: 14px 32px;
-            background: var(--orange);
-            color: white;
+            background: var(--cor-acao);
+            color: var(--cor-acao-texto);
             border: none;
-            border-radius: var(--radius-sm);
+            border-radius: 12px;
             font-family: 'Poppins', sans-serif;
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: var(--transition);
-        }
-        .btn-login-cta:hover { background: #D06A1D; transform: translateY(-2px); }
+    min-height: 48px;
+}
+        .btn-login-cta:hover { background: var(--cor-acao-hover); transform: translateY(-2px); }
 
         /* ═══ TABS ═══ */
         .tabs-container {
@@ -201,7 +191,7 @@
         }
         .tabs-nav {
             display: flex;
-            background: var(--white);
+            background: var(--cor-fundo-card);
             border-radius: var(--radius-sm);
             box-shadow: var(--shadow-sm);
             margin: -20px 0 20px;
@@ -223,16 +213,18 @@
             font-family: 'Montserrat', sans-serif;
             font-size: 0.8rem;
             font-weight: 600;
-            color: var(--gray-400);
+            color: var(--cor-texto-secundario);
             transition: var(--transition);
             text-align: center;
             white-space: nowrap;
         }
-        .tab-btn:hover { color: var(--gray-600); }
+        .tab-btn:hover { color: var(--cor-texto-secundario); }
         .tab-btn.active {
-            color: var(--orange);
-            border-bottom-color: var(--orange);
-        }
+            color: var(--cor-texto);
+            border-bottom-color: var(--cor-selecionado-borda);
+    font-weight: 700;
+    background: var(--cor-destaque-fundo);
+}
         .tab-btn-icon { display: block; font-size: 1.2rem; margin-bottom: 4px; }
 
         .tab-panel { display: none; }
@@ -240,13 +232,13 @@
 
         /* ═══ CARDS GENÉRICO ═══ */
         .card {
-            background: var(--white);
+            background: var(--cor-fundo-card);
             border-radius: var(--radius-sm);
             box-shadow: var(--shadow-sm);
             overflow: hidden;
             margin-bottom: 14px;
             transition: var(--transition);
-            border: 1px solid var(--gray-200);
+            border: 1px solid var(--cor-borda);
         }
         .card:hover { box-shadow: var(--shadow-md); }
 
@@ -267,14 +259,14 @@
         }
         .card-subtitle {
             font-size: 0.8rem;
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
             line-height: 1.4;
         }
         .card-price {
             font-family: 'Poppins', sans-serif;
             font-size: 1rem;
             font-weight: 700;
-            color: var(--orange);
+            color: var(--cor-texto);
             white-space: nowrap;
         }
         .card-meta {
@@ -291,12 +283,12 @@
             border-radius: 20px;
             font-size: 0.72rem;
             font-weight: 500;
-            background: var(--gray-100);
-            color: var(--gray-600);
+            background: var(--cor-fundo-pagina);
+            color: var(--cor-texto-secundario);
         }
         .card-actions {
             display: flex;
-            border-top: 1px solid var(--gray-200);
+            border-top: 1px solid var(--cor-borda);
         }
         .card-action {
             flex: 1;
@@ -314,11 +306,11 @@
             gap: 6px;
             text-decoration: none;
         }
-        .card-action:hover { background: var(--gray-100); }
-        .card-action.primary { color: var(--orange); }
-        .card-action.danger { color: var(--red); }
-        .card-action.blue { color: var(--blue); }
-        .card-action + .card-action { border-left: 1px solid var(--gray-200); }
+        .card-action:hover { background: var(--cor-fundo-pagina); }
+        .card-action.primary { color: var(--cor-laranja-texto); }
+        .card-action.danger { color: var(--cor-texto); }
+        .card-action.blue { color: var(--cor-link); }
+        .card-action + .card-action { border-left: 1px solid var(--cor-borda); }
 
         /* ═══ BADGE TIPO ═══ */
         .type-badge {
@@ -332,12 +324,12 @@
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
-        .type-badge.destinos { background: #FFF3E6; color: #C65D00; }
-        .type-badge.todos { background: #E6FFF2; color: #0D7A3F; }
-        .type-badge.voos { background: #EEE6FF; color: #5B21B6; }
-        .type-badge.roteiro { background: #E6F5FF; color: #0369A1; }
-        .type-badge.voos-baratos { background: #FEF2F2; color: #DC2626; }
-        .type-badge.comparar { background: #FFF8E1; color: #F57F17; }
+        .type-badge.destinos { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
+        .type-badge.todos { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
+        .type-badge.voos { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
+        .type-badge.roteiro { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
+        .type-badge.voos-baratos { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
+        .type-badge.comparar { background: var(--cor-fundo-card); color: var(--cor-texto); border: 1px solid var(--cor-marca-laranja); }
 
         /* ═══ EMPTY STATE ═══ */
         .empty-state {
@@ -352,7 +344,7 @@
             margin-bottom: 8px;
         }
         .empty-state p {
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
             font-size: 0.9rem;
             line-height: 1.5;
             max-width: 320px;
@@ -363,23 +355,23 @@
             align-items: center;
             gap: 8px;
             padding: 12px 24px;
-            background: var(--orange);
-            color: white;
+            background: var(--cor-acao);
+            color: var(--cor-acao-texto);
             border: none;
-            border-radius: var(--radius-sm);
+            border-radius: 12px;
             font-family: 'Poppins', sans-serif;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             transition: var(--transition);
-        }
-        .btn-empty-cta:hover { background: #D06A1D; transform: translateY(-2px); }
+    min-height: 48px;
+}
+        .btn-empty-cta:hover { background: var(--cor-acao-hover); transform: translateY(-2px); }
 
         /* ═══ LOADING / SKELETON ═══ */
         .skeleton {
-            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%);
-            background-size: 200% 100%;
+            background: var(--cor-fundo-pagina);
             animation: shimmer 1.5s infinite;
             border-radius: 8px;
         }
@@ -404,20 +396,21 @@
             font-family: 'Poppins', sans-serif;
             font-size: 0.9rem;
             font-weight: 600;
-            color: var(--dark);
+            color: var(--cor-texto);
         }
         .btn-clear-all {
             background: none;
             border: none;
             cursor: pointer;
             font-size: 0.78rem;
-            color: var(--red);
+            color: var(--cor-texto);
             font-weight: 600;
             transition: var(--transition);
             padding: 4px 8px;
             border-radius: 6px;
-        }
-        .btn-clear-all:hover { background: #FFEBEE; }
+    text-decoration: underline;
+}
+        .btn-clear-all:hover { background: var(--cor-fundo-pagina); }
 
         /* ═══ PROFILE FORM ═══ */
         .profile-form {
@@ -431,33 +424,34 @@
             font-size: 0.82rem;
             font-weight: 600;
             margin-bottom: 6px;
-            color: var(--dark);
+            color: var(--cor-texto);
         }
         .form-input {
             width: 100%;
             padding: 12px 14px;
-            border: 1.5px solid var(--gray-200);
+            border: 1.5px solid var(--cor-borda-campo);
             border-radius: 10px;
             font-family: 'Montserrat', sans-serif;
             font-size: 0.9rem;
-            color: var(--dark);
+            color: var(--cor-texto);
             transition: var(--transition);
             outline: none;
         }
-        .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,163,224,0.1); }
+        .form-input:focus { border-color: var(--cor-foco); box-shadow: var(--sombra-card); }
         .btn-save-profile {
             padding: 13px 32px;
-            background: var(--orange);
-            color: white;
+            background: var(--cor-acao);
+            color: var(--cor-acao-texto);
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-family: 'Poppins', sans-serif;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: var(--transition);
-        }
-        .btn-save-profile:hover { background: #D06A1D; }
+    min-height: 48px;
+}
+        .btn-save-profile:hover { background: var(--cor-acao-hover); }
         .btn-save-profile:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .btn-logout {
@@ -467,22 +461,22 @@
             margin-top: 32px;
             padding: 12px 24px;
             background: none;
-            border: 1.5px solid var(--red);
+            border: 1.5px solid var(--cor-borda-campo);
             border-radius: 10px;
-            color: var(--red);
+            color: var(--cor-texto);
             font-family: 'Montserrat', sans-serif;
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
         }
-        .btn-logout:hover { background: #FFEBEE; }
+        .btn-logout:hover { background: var(--cor-fundo-pagina); }
 
         /* ═══ CONFIRM MODAL ═══ */
         .confirm-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.5);
+            background: var(--cor-sobreposicao);
             z-index: 10000;
             display: none;
             align-items: center;
@@ -491,7 +485,7 @@
         }
         .confirm-overlay.active { display: flex; }
         .confirm-box {
-            background: white;
+            background: var(--cor-fundo-card);
             border-radius: var(--radius-md);
             padding: 28px;
             max-width: 360px;
@@ -505,7 +499,7 @@
             margin-bottom: 8px;
         }
         .confirm-box p {
-            color: var(--gray-600);
+            color: var(--cor-texto-secundario);
             font-size: 0.85rem;
             margin-bottom: 20px;
         }
@@ -520,10 +514,10 @@
             cursor: pointer;
             transition: var(--transition);
         }
-        .btn-confirm-cancel { background: var(--gray-100); border: none; color: var(--gray-600); }
-        .btn-confirm-cancel:hover { background: var(--gray-200); }
-        .btn-confirm-delete { background: var(--red); border: none; color: white; }
-        .btn-confirm-delete:hover { background: #C62828; }
+        .btn-confirm-cancel { background: var(--cor-fundo-pagina); border: none; color: var(--cor-texto-secundario); }
+        .btn-confirm-cancel:hover { background: var(--cor-fundo-pagina); }
+        .btn-confirm-delete { background: var(--cor-texto); border: none; color: var(--cor-texto-inverso); }
+        .btn-confirm-delete:hover { background: var(--cor-texto-secundario); }
 
         /* ═══ RESPONSIVE ═══ */
         @media (max-width: 640px) {
@@ -680,8 +674,8 @@
     <script src="assets/js/benetrip-header.js"></script>
     <!-- Módulos de preferências de viagem -->
     <script src="assets/js/benetrip-preferences.js"></script>
-    <script src="assets/js/benetrip-places.js?v=1.0"></script>
-    <script src="assets/js/minha-conta-prefs.js?v=2.1"></script>
+    <script src="assets/js/benetrip-places.js?v=1.1"></script>
+    <script src="assets/js/minha-conta-prefs.js?v=2.2"></script>
 
     <script>
     const MinhaConta = {
@@ -852,7 +846,7 @@
                             <div class="card-info">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                                     <span class="type-badge ${config.badge}">${config.emoji} ${config.label}</span>
-                                    <span style="font-size:0.72rem;color:var(--gray-400);">${data}</span>
+                                    <span style="font-size:0.72rem;color:var(--cor-texto-secundario);">${data}</span>
                                 </div>
                                 <div class="card-title">${origemName} ${params.dataIda ? '→ ?' : ''}</div>
                                 <div class="card-subtitle">${resumoHtml || 'Sem resumo'}</div>
@@ -982,7 +976,7 @@
                         </div>
 
                         <!-- Conteúdo expandível do roteiro -->
-                        <div class="roteiro-expandido" id="roteiro-expandido-${index}" style="display:none; padding: 0 16px 12px; border-top: 1px solid var(--gray-200);">
+                        <div class="roteiro-expandido" id="roteiro-expandido-${index}" style="display:none; padding: 0 16px 12px; border-top: 1px solid var(--cor-borda);">
                             <div class="roteiro-expandido-inner"></div>
                         </div>
 
@@ -1079,9 +1073,9 @@
             const dados = item.dados_roteiro;
             if (!dados || !dados.dias || dados.dias.length === 0) {
                 container.querySelector('.roteiro-expandido-inner').innerHTML =
-                    `<p style="color:var(--gray-400);padding:12px 0;font-size:0.85rem;">
+                    `<p style="color:var(--cor-texto-secundario);padding:12px 0;font-size:0.85rem;">
                         Conteúdo detalhado não disponível para este roteiro.
-                        <a href="/roteiro-viagem" style="color:var(--orange);">Gere um novo roteiro</a>
+                        <a href="/roteiro-viagem" style="color:var(--cor-link);">Gere um novo roteiro</a>
                      </p>`;
                 container.style.display = 'block';
                 label.textContent = 'Fechar';
@@ -1098,13 +1092,13 @@
             const PERIODO_ICONS = { 'manhã': '🌅', 'manha': '🌅', 'tarde': '☀️', 'noite': '🌙' };
 
             const renderAtividade = (ativ) => `
-                <div style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                <div style="padding: 8px 0; border-bottom: 1px solid var(--cor-borda);">
                     <div style="font-weight:600;font-size:0.85rem;">📍 ${ativ.nome || ''}</div>
-                    ${ativ.descricao ? `<div style="font-size:0.8rem;color:var(--gray-600);margin-top:2px;">${ativ.descricao}</div>` : ''}
-                    ${ativ.dica_tripinha ? `<div style="font-size:0.78rem;color:var(--orange);margin-top:4px;">💡 ${ativ.dica_tripinha}</div>` : ''}
+                    ${ativ.descricao ? `<div style="font-size:0.8rem;color:var(--cor-texto-secundario);margin-top:2px;">${ativ.descricao}</div>` : ''}
+                    ${ativ.dica_tripinha ? `<div style="font-size:0.78rem;color:var(--cor-laranja-texto);margin-top:4px;">💡 ${ativ.dica_tripinha}</div>` : ''}
                     <a href="https://maps.google.com/?q=${encodeURIComponent(ativ.google_maps_query || ativ.nome)}"
                        target="_blank"
-                       style="font-size:0.75rem;color:var(--blue);text-decoration:none;display:inline-block;margin-top:4px;">
+                       style="font-size:0.75rem;color:var(--cor-link);text-decoration:none;display:inline-block;margin-top:4px;">
                        Ver no mapa
                     </a>
                 </div>`;
@@ -1114,7 +1108,7 @@
                 const label = (periodo.periodo || '').charAt(0).toUpperCase() + (periodo.periodo || '').slice(1);
                 return `
                     <div style="margin: 8px 0;">
-                        <div style="font-size:0.8rem;font-weight:700;color:var(--gray-600);margin-bottom:4px;">
+                        <div style="font-size:0.8rem;font-weight:700;color:var(--cor-texto-secundario);margin-bottom:4px;">
                             ${icon} ${label}
                         </div>
                         ${(periodo.atividades || []).map(renderAtividade).join('')}
@@ -1123,18 +1117,18 @@
 
             const renderDia = (dia) => `
                 <div style="margin-bottom:16px;">
-                    <div style="background:var(--orange);color:white;padding:8px 12px;border-radius:8px;
+                    <div style="background:var(--cor-fundo-pagina);color:var(--cor-texto);border:1px solid var(--cor-borda);padding:8px 12px;border-radius:8px;
                                 font-family:'Poppins',sans-serif;font-weight:600;font-size:0.85rem;margin-bottom:8px;">
                         Dia ${dia.dia_numero} · ${dia.dia_semana || ''}, ${dia.data || ''}
                         ${dia.titulo ? `<div style="font-weight:400;font-size:0.78rem;opacity:0.9;">${dia.titulo}</div>` : ''}
                     </div>
-                    ${dia.resumo_tripinha ? `<div style="font-size:0.8rem;color:var(--gray-600);margin-bottom:8px;font-style:italic;">🐕 ${dia.resumo_tripinha}</div>` : ''}
+                    ${dia.resumo_tripinha ? `<div style="font-size:0.8rem;color:var(--cor-texto-secundario);margin-bottom:8px;font-style:italic;">🐕 ${dia.resumo_tripinha}</div>` : ''}
                     ${(dia.periodos || []).map(renderPeriodo).join('')}
                 </div>`;
 
             return `
                 <div style="padding-top:12px;">
-                    ${dados.resumo_viagem ? `<div style="font-size:0.82rem;color:var(--gray-600);margin-bottom:12px;padding:10px;background:var(--gray-100);border-radius:8px;">🐕 ${dados.resumo_viagem}</div>` : ''}
+                    ${dados.resumo_viagem ? `<div style="font-size:0.82rem;color:var(--cor-texto-secundario);margin-bottom:12px;padding:10px;background:var(--cor-fundo-pagina);border-radius:8px;">🐕 ${dados.resumo_viagem}</div>` : ''}
                     ${(dados.dias || []).map(renderDia).join('')}
                 </div>`;
         },

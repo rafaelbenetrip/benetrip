@@ -1,8 +1,11 @@
 /*
- * BENETRIP TOKENS DE COR v1.0
+ * BENETRIP TOKENS DE COR v1.1
  * Única fonte de cor do site. Nenhuma página, CSS ou JS deve ter hex, rgb ou
  * degradê solto: tudo usa var(--…) daqui.
  *
+ * v1.1: --cor-borda-campo (contorno de input, select e textarea, 3,67:1) e
+ *       --cor-selecionado-borda (#B4530E, 5,02:1), aprovados na Fase 1;
+ *       --cor-whatsapp, exceção de marca de terceiro só para o ícone.
  * v1.0: primeira versão (Fase 1 do sistema de cores). Paleta da marca,
  *       cores de ação, texto, fundo, borda, variação de preço, aviso, erro,
  *       rodapé e foco. Contrastes conferidos em docs/cores/fase1-tokens.md.
@@ -18,7 +21,7 @@
 
 :root {
     /* ===== Marca (decorativo) ===== */
-    --cor-marca-laranja: #E87722;      /* faixa do header, ícones, ilustração, bordas de destaque, borda do selecionado e do botão secundário */
+    --cor-marca-laranja: #E87722;      /* faixa do header, ícones, ilustração, bordas de destaque, borda do botão secundário */
     --cor-marca-azul: #00A3E0;         /* logo, ícones, ilustração, borda tracejada. Nunca texto nem fundo de texto branco */
 
     /* ===== Ação ===== */
@@ -41,6 +44,8 @@
 
     /* ===== Bordas ===== */
     --cor-borda: #E5E7EB;              /* divisórias e contorno de card */
+    --cor-borda-campo: #80868F;        /* contorno de input, select e textarea (3,67:1 no card, 3,39:1 na página) */
+    --cor-selecionado-borda: #B4530E;  /* borda de 2px do item selecionado (5,02:1) */
 
     /* ===== Variação de preço ===== */
     --cor-queda: #15803D;              /* preço caiu, opção barata (5,02:1) */
@@ -58,6 +63,11 @@
 
     /* ===== Foco de teclado ===== */
     --cor-foco: #0077A8;               /* contorno de 2px com afastamento de 2px */
+
+    /* ===== Exceção de marca de terceiro =====
+     * Só no ícone do WhatsApp dentro do botão secundário de compartilhar.
+     * Nunca como fundo nem como cor de texto. */
+    --cor-whatsapp: #25D366;
 
     /* ===== Sombra e sobreposição (o cinza escuro da marca com transparência) ===== */
     --sombra-card: 0 2px 8px rgba(33, 39, 42, 0.08);

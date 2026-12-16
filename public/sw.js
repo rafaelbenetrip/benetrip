@@ -1,6 +1,9 @@
 /**
- * Benetrip Service Worker v3
+ * Benetrip Service Worker v4
  *
+ * v4 — VERSION 'benetrip-v4': tokens.css (cores do site) entra no precache,
+ *      porque offline.html depende dele; a troca de versão descarta os CSS
+ *      antigos guardados, que ainda tinham cores soltas.
  * v3 — VERSION 'benetrip-v3': a home virou página renderizada no servidor
  *      (api/home-page.js). A troca de versão descarta a cópia antiga de "/"
  *      (o index.html estático) guardada no cache de páginas.
@@ -13,7 +16,7 @@
  * Para forçar atualização em todos os clientes, incremente VERSION.
  */
 
-const VERSION = 'benetrip-v3';
+const VERSION = 'benetrip-v4';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 
@@ -21,6 +24,7 @@ const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_URLS = [
   OFFLINE_URL,
+  '/assets/css/tokens.css',
   '/assets/images/favicon/web-app-manifest-192x192.png',
   '/logo-tripinha.png'
 ];

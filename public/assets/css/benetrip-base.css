@@ -1,7 +1,11 @@
 /*
- * BENETRIP BASE v1.1
+ * BENETRIP BASE v1.2
  * Padrões visuais compartilhados por todas as páginas internas.
  *
+ * v1.2: cores só por tokens (tokens.css, carregado antes de tudo). Foco de
+ *       teclado único (2px em --cor-foco, afastado 2px) em todo elemento
+ *       clicável; fundo da página em --cor-fundo-pagina; rodapé igual ao da
+ *       home (fundo escuro, texto branco, links em --cor-rodape-link).
  * v1.1: topo padrão branco, com faixa laranja no alto e linha fina embaixo;
  *       medalhão da Tripinha com contorno laranja. Sai o texto cinza escuro
  *       sobre fundo laranja.
@@ -14,9 +18,9 @@
  * Os seletores começam por `body` para valer sobre as regras antigas de
  * cada ferramenta (.hero-section h1 etc.) sem depender da ordem dos arquivos.
  *
- * Contraste: texto branco sobre o laranja #E87722 dá 2,96:1 e sobre o azul
- * #00A3E0 dá 2,87:1; os dois reprovam até em título grande. Por isso o topo é
- * branco com texto #21272A (15,8:1) e o laranja fica como destaque.
+ * Contraste: texto branco sobre o laranja da marca dá 2,96:1 e sobre o azul
+ * 2,87:1; os dois reprovam até em título grande. Por isso o topo é branco com
+ * --cor-texto (15,1:1) e o laranja fica como destaque.
  */
 
 /* ===== Header injetado: espaço reservado ===== */
@@ -27,10 +31,10 @@ body .hero-section,
 body .discovery-hero,
 body .profile-hero,
 body .bt-topo {
-    background: #FFFFFF;
-    color: #21272A;
-    border-top: 6px solid #E87722;
-    border-bottom: 1px solid rgba(33, 39, 42, 0.12);
+    background: var(--cor-fundo-card);
+    color: var(--cor-texto);
+    border-top: 6px solid var(--cor-marca-laranja);
+    border-bottom: 1px solid var(--cor-borda);
     padding: 28px 16px 32px;
     text-align: center;
     position: relative;
@@ -66,7 +70,7 @@ body .bt-topo h1 {
     font-size: 1.6rem;
     font-weight: 800;
     line-height: 1.2;
-    color: #21272A;
+    color: var(--cor-texto);
     margin: 0 0 10px;
     text-shadow: none;
     background: none;
@@ -80,7 +84,7 @@ body .bt-topo p {
     font-family: 'Montserrat', sans-serif;
     font-size: 0.98rem;
     line-height: 1.55;
-    color: #21272A;
+    color: var(--cor-texto);
     opacity: 1;
     max-width: 620px;
     margin: 0 auto;
@@ -88,7 +92,7 @@ body .bt-topo p {
 
 body .hero-section strong,
 body .discovery-hero strong,
-body .bt-topo strong { color: #21272A; font-weight: 700; }
+body .bt-topo strong { color: var(--cor-texto); font-weight: 700; }
 
 /* ===== Tripinha: sempre o mesmo medalhão ===== */
 body .hero-avatar,
@@ -96,8 +100,8 @@ body .bt-topo-tripinha {
     width: 88px;
     height: 88px;
     border-radius: 50%;
-    border: 4px solid #E87722;
-    background: #FFFFFF;
+    border: 4px solid var(--cor-marca-laranja);
+    background: var(--cor-fundo-card);
     object-fit: cover;
     display: block;
     margin: 0 auto 14px;
@@ -125,3 +129,45 @@ body .bt-topo-tripinha {
 @media (min-width: 768px) {
     body.bt-institucional .container { max-width: 760px; }
 }
+
+/* ===== Fundo da página ===== */
+body { background-color: var(--cor-fundo-pagina); }
+
+/* ===== Foco de teclado =====
+ * Um só contorno no site inteiro. O !important vale sobre os "outline: none"
+ * antigos dos campos e botões de cada ferramenta; só aparece em foco por
+ * teclado (e em campos de texto, onde o navegador sempre mostra o foco). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="option"]:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--cor-foco) !important;
+    outline-offset: 2px !important;
+}
+
+/* ===== Rodapé =====
+ * O mesmo esquema de cor da home em todas as páginas. */
+body .footer,
+body .discovery-footer {
+    background: var(--cor-rodape-fundo);
+    color: var(--cor-rodape-texto);
+    border-top: none;
+}
+
+body .footer p,
+body .footer span,
+body .discovery-footer p,
+body .discovery-footer span { color: var(--cor-rodape-texto); }
+
+body .footer a,
+body .discovery-footer a { color: var(--cor-rodape-link); }
+
+body .footer a:hover,
+body .discovery-footer a:hover { color: var(--cor-rodape-texto); }
+

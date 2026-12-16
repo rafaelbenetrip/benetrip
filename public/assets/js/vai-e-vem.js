@@ -2,7 +2,8 @@
  * BENETRIP - VAI E VEM
  * Preços da sua rota recorrente (família, amor à distância, trabalho, estudo)
  * nos dias da semana que você escolher, pelos próximos meses.
- * Versão: v1.1
+ * Versão: v1.2
+ * v1.2: cores dos estilos inline vêm de tokens.css.
  * v1.1: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha);
  *       botão fixo do mobile não cobre mais as linhas de chips (dias, meses, moeda).
  */
@@ -154,7 +155,7 @@ const BenetripVaiEVem = {
                 if (this.normalizarTexto(input.value.trim()) !== this.normalizarTexto(termo)) return; // resposta atrasada
 
                 if (cidades.length === 0) {
-                    results.innerHTML = '<div style="padding:12px;color:#666;font-size:13px;">Nenhuma cidade encontrada</div>';
+                    results.innerHTML = '<div style="padding:12px;color:var(--cor-texto-secundario);font-size:13px;">Nenhuma cidade encontrada</div>';
                     results.style.display = 'block';
                     return;
                 }
@@ -586,7 +587,7 @@ const BenetripVaiEVem = {
         const airlinesStr = fd.airlines.join(', ');
 
         const logosHtml = fd.airline_logos.slice(0, 2).map(logo =>
-            `<img src="${logo}" alt="" style="width:24px;height:24px;border-radius:4px;background:#fff;" onerror="this.style.display='none'">`
+            `<img src="${logo}" alt="" style="width:24px;height:24px;border-radius:4px;background:var(--cor-fundo-card);" onerror="this.style.display='none'">`
         ).join('');
 
         // Aeroportos reais da tarifa (podem diferir do primeiro aeroporto

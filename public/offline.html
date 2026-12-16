@@ -1,16 +1,19 @@
 <!DOCTYPE html>
+<!-- offline.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: cores só por var(--cor-*) de tokens.css (que o service worker guarda junto). -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sem conexão - Benetrip</title>
     <meta name="theme-color" content="#E87722">
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #FAFAFA;
-            color: #21272A;
+            background: var(--cor-fundo-pagina);
+            color: var(--cor-texto);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -20,10 +23,10 @@
         }
         .card {
             max-width: 400px;
-            background: #FFFFFF;
+            background: var(--cor-fundo-card);
             border-radius: 20px;
             padding: 40px 28px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            box-shadow: var(--sombra-elevada);
         }
         .card img {
             width: 96px;
@@ -34,26 +37,27 @@
         h1 {
             font-size: 1.4rem;
             margin-bottom: 12px;
-            color: #E87722;
+            color: var(--cor-texto);
         }
         p {
             font-size: 0.95rem;
-            color: #616161;
+            color: var(--cor-texto-secundario);
             line-height: 1.5;
             margin-bottom: 24px;
         }
         button {
-            background: #E87722;
-            color: #FFFFFF;
+            background: var(--cor-acao);
+            color: var(--cor-acao-texto);
             border: none;
             border-radius: 12px;
             padding: 14px 32px;
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 700;
             font-family: inherit;
             cursor: pointer;
-        }
-        button:active { background: #D06A1D; }
+    min-height: 48px;
+}
+        button:active { background: var(--cor-acao-hover); }
     </style>
 </head>
 <body>

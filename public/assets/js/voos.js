@@ -1,5 +1,7 @@
 /**
- * BENETRIP VOOS v4.3 — Busca de voos completa
+ * BENETRIP VOOS v4.5 — Busca de voos completa
+ *
+ * v4.5 (a página já pedia ?v=4.4): cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  *
  * Changelog v4.3:
  * - NEW: Voo só de ida: basta não escolher a volta (botão "Só ida" no rodapé do calendário)
@@ -163,7 +165,7 @@ const BenetripVoos = {
                 if (res.length === 0) {
                     dd.innerHTML = apiError
                         ? '<div class="sf-ac-error">⚠️ Busca de aeroportos indisponível. Digite o código IATA diretamente (ex: GRU)</div>'
-                        : '<div style="padding:12px;color:#999;font-size:13px">Nenhum resultado</div>';
+                        : '<div style="padding:12px;color:var(--cor-texto-secundario);font-size:13px">Nenhum resultado</div>';
                 } else {
                     const esc = t => BenetripPlaces.escAttr(t);
                     dd.innerHTML = res.map(c=>`<div class="sf-dd-item" data-code="${c.code}" data-name="${esc(c.name)}" data-full="${esc(c.label)} (${c.code})"><span class="sf-dd-code">${c.code}</span><div class="sf-dd-info"><div class="sf-dd-name">${esc(c.label)}</div><div class="sf-dd-sub">${esc(c.sub)}</div></div><span class="sf-dd-type ${c.type==='airport'?'t-air':'t-city'}">${c.type==='airport'?'Aeroporto':'Cidade'}</span></div>`).join('');

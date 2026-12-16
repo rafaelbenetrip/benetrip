@@ -1,4 +1,6 @@
-// api/home-page.js - BENETRIP HOME SSR v1.2
+// api/home-page.js - BENETRIP HOME SSR v1.3
+// v1.3: tokens.css (cores do site) embutido no mesmo <style> da home, antes do
+//       home-page.css; sem o arquivo no bundle, cada um volta para o seu <link>.
 // v1.2: medição (fase 4): carrega benetrip-analytics.js; cards, balão e feriados
 //       levam data-aeroporto / data-posicao / data-janela para os eventos.
 // v1.1: CORREÇÃO da queda da home em produção (FUNCTION_INVOCATION_FAILED):
@@ -50,14 +52,16 @@ const TRIPINHA_512 = '/assets/images/tripinha/tripinha-medalhao-512.webp';
 // CSS da home embutido no HTML: um pedido bloqueante a menos no primeiro
 // carregamento (o arquivo entra no bundle via "includeFiles" no vercel.json).
 // Se não estiver acessível, volta para o <link> normal.
+const CSS_TOKENS_URL = '/assets/css/tokens.css';
 const CSS_HOME_URL = '/assets/css/home-page.css';
-const CSS_HOME = lerCssHome();
+const CSS_TOKENS = lerCss('tokens.css');
+const CSS_HOME = lerCss('home-page.css');
 
-function lerCssHome() {
+function lerCss(nome) {
     // Sem import.meta: a Vercel compila as funções de api/ para CommonJS e
     // import.meta.url chega vazio (foi o que derrubou a home na v1.0).
     try {
-        const arquivo = path.join(process.cwd(), 'public', 'assets', 'css', 'home-page.css');
+        const arquivo = path.join(process.cwd(), 'public', 'assets', 'css', nome);
         const css = readFileSync(arquivo, 'utf8');
         // Nunca deixa o conteúdo fechar a tag <style> antes da hora
         if (css && !/<\/style/i.test(css)) return css;
@@ -199,8 +203,10 @@ function renderPage({ origem, cidades, faixa, fala, credito, feriados, ano }) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
+    ${CSS_TOKENS ? '' : `<link rel="stylesheet" href="${CSS_TOKENS_URL}">`}
     <link rel="stylesheet" href="/assets/css/benetrip-base.css">
-    ${CSS_HOME ? `<style>\n${CSS_HOME}\n    </style>` : `<link rel="stylesheet" href="${CSS_HOME_URL}">`}
+    ${CSS_TOKENS || CSS_HOME ? `<style>\n${CSS_TOKENS || ''}\n${CSS_HOME || ''}\n    </style>` : ''}
+    ${CSS_HOME ? '' : `<link rel="stylesheet" href="${CSS_HOME_URL}">`}
 
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

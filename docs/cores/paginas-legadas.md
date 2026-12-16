@@ -1,6 +1,6 @@
 # Páginas legadas
 
-Páginas fora do escopo do sistema de cores e fora do `grep` de aceite. Nada foi apagado nem alterado. Levantamento de 16/12/2026, código no commit `3d89217` e produção em `https://benetrip.com.br`.
+Páginas fora do escopo do sistema de cores e fora do `grep` de aceite. Nada foi apagado nem alterado aqui (as páginas de teste saem num commit de segurança separado, no branch `claude/seguranca-admin-teste`). Levantamento de 16/12/2026, código no commit `3d89217` e produção em `https://benetrip.com.br`.
 
 Como foi conferido:
 - **Link no site:** busca por `href`, `location.href`, `location.replace` e `window.open` com o nome da página em todo `public/`, `api/`, `middleware.js` e `vercel.json`. "Só de legadas" quer dizer que o link existe, mas num arquivo que só é carregado por outra página legada; nenhuma página atual (home, header, menu, rodapé, ferramentas, institucionais) aponta para ela.
@@ -20,20 +20,15 @@ Como foi conferido:
 | `flights.html` | só de legadas (`app.js`, `itinerary.js`) | liberada | **200** | voos |
 | `create-itinerary.html` | nenhum | liberada | 308 para `/roteiro-viagem` (redirect já existe) | roteiro-viagem |
 | `manual-itinerary.html` | nenhum | liberada | **200** | roteiro-viagem |
-| `teste-amadeus.html` | nenhum | bloqueada | **200** | nenhuma (página de teste) |
-| `teste-api.html` | nenhum | bloqueada | **200** | nenhuma (página de teste) |
-| `admin-instagram.html` | nenhum | **liberada** | **200** | nenhuma (ferramenta interna) |
+| `teste-amadeus.html` | nenhum | bloqueada | **200** (removida no commit de segurança, ainda sem deploy) | nenhuma (página de teste) |
+| `teste-api.html` | nenhum | bloqueada | **200** (removida no commit de segurança, ainda sem deploy) | nenhuma (página de teste) |
+| `admin-instagram.html` | nenhum | liberada hoje; `Disallow` no commit de segurança | **200** | nenhuma (ferramenta interna) |
+| `confirmation.html` | nenhum | bloqueada | **200** | nenhuma: diz "Reserva Confirmada!", e a Benetrip não vende passagem nem hospedagem |
+| `api-error.html` | nenhum | bloqueada | **200** | nenhuma (nenhum código redireciona para ela) |
+| `inicio/index.html` | nenhum | liberada | **200** em `/inicio` | home (`/`); a página antiga tem links para `chat.html` e `itinerary2.html` |
+| `hoteis/index.html` | nenhum (só uma regra de SEO em `seo-meta.js`) | liberada | **200** em `/hoteis` | nenhuma: o site atual não tem busca de hotel |
+| `redirect.html` | só de legadas (`flights.js`, `flight-redirect.js`) | bloqueada | **200** | nenhuma: era a saída para parceiro de afiliado do fluxo antigo; os cards atuais vão direto ao Google Flights |
 | `assets/css/styles.css` | carregado por chat, destinos, flights, itinerary, itinerary2, itinerary_old, create-itinerary e **confirmation** (que está no escopo) | | 200 | sai junto com as páginas acima; confirmation precisa de estilo próprio |
-
-## Não classificadas
-
-Estas três não estavam em nenhuma das suas duas listas. Também respondem 200 e não estão no sitemap:
-
-| Página | Link no site | robots.txt | Produção | Observação |
-|---|---|---|---|---|
-| `inicio/index.html` | nenhum | liberada | **200** em `/inicio` | home antiga; tem links para `chat.html` e `itinerary2.html` |
-| `hoteis/index.html` | nenhum (só uma regra de SEO em `seo-meta.js`) | liberada | **200** em `/hoteis` | página de hotéis |
-| `redirect.html` | só de legadas (`flights.js`, `flight-redirect.js`) | bloqueada | **200** | "Redirecionando para Parceiro": saída para parceiro de afiliado do fluxo antigo de voos |
 
 ## Acesso público de admin e teste
 
@@ -43,4 +38,19 @@ As três páginas abrem em produção sem login. Não mudei nada.
 
 **`teste-amadeus.html`** (200, bloqueada no robots). Chama `/api/amadeus-test`, que é público (só exige POST) e faz login na API da Amadeus com as credenciais do servidor. Qualquer pessoa pode disparar chamadas à Amadeus por ali.
 
-**`teste-api.html`** (200, bloqueada no robots). Chama `/api/recommendations` com dados fixos. É o mesmo endpoint que as ferramentas públicas já usam, mas cada clique gera uma chamada de LLM paga.
+**`teste-api.html`** (200, bloqueada no robots). Chama `/api/recommendations` com dados fixos. Cada clique gera uma chamada de LLM paga. Correção feita depois: nenhuma página atual usa esse endpoint; ele só é chamado por `assets/js/ai-service.js`, que só as legadas `chat.html`, `chat/index.html` e `destinos.html` carregam (além da própria teste-api). Não tem limite de chamadas por IP.
+
+## Achados da Fase 2
+
+**JS compartilhado em página legada sem `tokens.css`.** Os scripts abaixo passaram a usar `var(--cor-*)` nas cores que escrevem direto no elemento. Nas páginas atuais isso funciona porque todas carregam `tokens.css`; nestas legadas a variável não existe e o navegador cai na cor herdada (o resto da página não muda):
+
+| Página legada | Script compartilhado | O que perde a cor |
+|---|---|---|
+| `itinerary2.html` | `benetrip-autosave.js` | aviso flutuante de rascunho salvo: fica sem fundo, só o texto |
+| `chat.html`, `chat/index.html` | `benetrip-places.js` | cor das mensagens "Nenhum resultado" e de erro do autocompletar |
+| `compararvoos.html` | `benetrip-places.js` | idem |
+| `multidatas.html` | `benetrip-places.js`, `vai-e-vem-promo.js` | idem, e o card da promo fica sem fundo e sem borda (a página responde 308 para `/comparar-voos`, então ninguém a vê) |
+
+Resolver é uma linha em cada página (`<link rel="stylesheet" href="/assets/css/tokens.css">`), mas mexe em página legada: fica para decisão do dono.
+
+**`assets/css/home.css` sem uso.** Nenhuma página nem função de `api/` carrega esse arquivo (a home usa `home-page.css`, embutido pelo `api/home-page.js`). Ficou de fora do grep de aceite e não foi alterado.

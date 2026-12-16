@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- quemsomos.html v1.1 (primeira versão registrada no cabeçalho)
+<!-- quemsomos.html v1.2 (primeira versão registrada no cabeçalho)
+     v1.2: cores só por var(--cor-*) de tokens.css; títulos em texto escuro; sem a barra "Voltar ao site principal"; conteúdo visível desde o início (sem opacity 0 e sem fadeInUp); "Quem é e o que somos nós".
      v1.1: header compartilhado e topo padrão com a Tripinha em medalhão no lugar do
            cabeçalho próprio com botão de voltar; sem emoji em títulos;
            fontes da marca (Poppins e Montserrat) carregadas. -->
@@ -25,6 +26,8 @@
     <!-- SEO Meta Tags (OG, Twitter, JSON-LD) -->
     <script src="assets/js/seo-meta.js" defer></script>
 
+    <link rel="stylesheet" href="/assets/css/tokens.css">
+
     <style>
         * {
             margin: 0;
@@ -34,8 +37,8 @@
 
         body {
             font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #F5F5F5;
-            color: #21272A;
+            background-color: var(--cor-fundo-pagina);
+            color: var(--cor-texto);
             line-height: 1.6;
         }
 
@@ -46,15 +49,15 @@
         .container {
             max-width: 480px;
             margin: 0 auto;
-            background-color: #FFFFFF;
+            background-color: var(--cor-fundo-card);
             min-height: 100vh;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--sombra-elevada);
         }
 
         /* Header */
         .header {
-            background: linear-gradient(135deg, #E87722 0%, #00A3E0 100%);
-            color: #FFFFFF;
+            background: var(--cor-marca-laranja);
+            color: var(--cor-texto-inverso);
             padding: 24px 20px;
             text-align: center;
             position: relative;
@@ -68,13 +71,7 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 10px,
-                rgba(255, 255, 255, 0.05) 10px,
-                rgba(255, 255, 255, 0.05) 20px
-            );
+            background: var(--cor-fundo-card);
             animation: movePattern 20s linear infinite;
         }
 
@@ -93,7 +90,7 @@
             font-weight: bold;
             font-size: 24px;
             margin-bottom: 8px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-shadow: var(--sombra-card);
         }
 
         .header .subtitle {
@@ -120,9 +117,9 @@
             left: 15px;
             top: 50%;
             transform: translateY(-50%);
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--cor-fundo-card);
             border: none;
-            color: #FFFFFF;
+            color: var(--cor-texto-inverso);
             padding: 10px;
             border-radius: 8px;
             cursor: pointer;
@@ -131,14 +128,14 @@
         }
 
         .back-button:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: var(--cor-fundo-card);
             transform: translateY(-50%) scale(1.05);
         }
 
         /* Content */
         .content {
             padding: 24px 20px;
-            padding-bottom: 120px; /* Aumentado para garantir espaço */
+            padding-bottom: 32px; /* v1.2: sem a barra fixa de rodapé */
         }
 
         /* Garantir que sempre haja espaço suficiente */
@@ -150,15 +147,14 @@
 
         .section {
             margin-bottom: 32px;
-            animation: fadeInUp 0.8s ease-out;
         }
 
         .intro-section {
-            background: linear-gradient(135deg, rgba(232, 119, 34, 0.08) 0%, rgba(0, 163, 224, 0.08) 100%);
+            background: var(--cor-fundo-card);
             padding: 20px;
             border-radius: 16px;
             margin-bottom: 32px;
-            border: 1px solid rgba(232, 119, 34, 0.2);
+            border: 1px solid var(--cor-borda);
             position: relative;
             overflow: hidden;
         }
@@ -175,7 +171,7 @@
         .intro-section h2 {
             font-family: 'Poppins', sans-serif;
             font-weight: bold;
-            color: #E87722;
+            color: var(--cor-texto);
             font-size: 20px;
             margin-bottom: 16px;
             display: flex;
@@ -193,17 +189,17 @@
 
         /* What we do section */
         .what-we-do {
-            background-color: #FFFFFF;
+            background-color: var(--cor-fundo-card);
             border-radius: 16px;
             padding: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid #E0E0E0;
+            box-shadow: var(--sombra-elevada);
+            border: 1px solid var(--cor-borda);
         }
 
         .what-we-do h3 {
             font-family: 'Poppins', sans-serif;
             font-weight: bold;
-            color: #00A3E0;
+            color: var(--cor-texto);
             font-size: 18px;
             margin-bottom: 20px;
             display: flex;
@@ -217,18 +213,18 @@
         }
 
         .feature-card {
-            background: linear-gradient(135deg, #F9F9F9 0%, #FFFFFF 100%);
+            background: var(--cor-fundo-pagina);
             padding: 16px;
             border-radius: 12px;
-            border-left: 4px solid #E87722;
+            border-left: 4px solid var(--cor-marca-laranja);
             transition: all 0.3s ease;
             cursor: pointer;
         }
 
         .feature-card:hover {
             transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(232, 119, 34, 0.15);
-            border-left-color: #00A3E0;
+            box-shadow: var(--sombra-card);
+            border-left-color: var(--cor-marca-azul);
         }
 
         .feature-card .icon {
@@ -239,7 +235,7 @@
 
         .feature-card .title {
             font-weight: 600;
-            color: #21272A;
+            color: var(--cor-texto);
             font-size: 14px;
             line-height: 1.4;
         }
@@ -253,46 +249,46 @@
         }
 
         .stat-card {
-            background: linear-gradient(135deg, #FFFFFF 0%, #F9F9F9 100%);
+            background: var(--cor-fundo-card);
             padding: 20px;
             border-radius: 12px;
             text-align: center;
-            border: 2px solid #E0E0E0;
+            border: 2px solid var(--cor-borda);
             transition: all 0.3s ease;
         }
 
         .stat-card:hover {
-            border-color: #E87722;
+            border-color: var(--cor-marca-laranja);
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(232, 119, 34, 0.15);
+            box-shadow: var(--sombra-elevada);
         }
 
         .stat-card .number {
             font-family: 'Poppins', sans-serif;
             font-weight: bold;
             font-size: 24px;
-            color: #E87722;
+            color: var(--cor-laranja-texto);
             display: block;
             margin-bottom: 4px;
         }
 
         .stat-card .label {
             font-size: 12px;
-            color: #666;
+            color: var(--cor-texto-secundario);
             font-weight: 500;
         }
 
         /* Tripinha section */
         .tripinha-section {
-            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
-            border: 2px solid #E87722;
+            background: var(--cor-fundo-card);
+            border: 2px solid var(--cor-marca-laranja);
             padding: 24px;
             border-radius: 20px;
             text-align: center;
             position: relative;
             overflow: hidden;
             margin: 32px 0;
-            box-shadow: 0 8px 32px rgba(232, 119, 34, 0.15);
+            box-shadow: var(--sombra-elevada);
         }
 
         .tripinha-section::before {
@@ -302,7 +298,7 @@
             left: 0;
             right: 0;
             height: 4px;
-            background: linear-gradient(90deg, #E87722 0%, #00A3E0 100%);
+            background: var(--cor-marca-laranja);
         }
 
         .tripinha-content {
@@ -324,7 +320,7 @@
             object-fit: contain;
             animation: float 3s ease-in-out infinite;
             transition: transform 0.3s ease;
-            filter: drop-shadow(0 4px 12px rgba(232, 119, 34, 0.2));
+            filter: none;
         }
 
         .tripinha-logo:hover {
@@ -351,7 +347,7 @@
             font-weight: bold;
             font-size: 20px;
             margin-bottom: 16px;
-            color: #E87722;
+            color: var(--cor-texto);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -362,7 +358,7 @@
             font-size: 15px;
             line-height: 1.6;
             text-align: justify;
-            color: #21272A;
+            color: var(--cor-texto);
             margin-bottom: 0;
         }
 
@@ -371,7 +367,7 @@
             position: absolute;
             font-size: 24px;
             opacity: 0.1;
-            color: #E87722;
+            color: var(--cor-laranja-texto);
             animation: pawFloat 4s ease-in-out infinite;
         }
 
@@ -411,41 +407,8 @@
         }
 
         /* Footer */
-        .footer {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            background: linear-gradient(135deg, #E87722 0%, #00A3E0 100%);
-            padding: 16px 20px;
-            text-align: center;
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-            z-index: 1000; /* Garantir que esteja acima de outros elementos */
-        }
 
-        .footer-button {
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            color: #FFFFFF;
-            padding: 12px 24px;
-            border-radius: 25px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-        }
 
-        .footer-button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: rgba(255, 255, 255, 0.5);
-            transform: translateY(-2px);
-        }
 
         /* Responsive */
         @media (max-width: 480px) {
@@ -455,7 +418,7 @@
             
             .content {
                 padding: 20px 16px;
-                padding-bottom: 140px; /* Ainda mais espaço em mobile */
+                padding-bottom: 32px; /* v1.2: sem a barra fixa de rodapé */
             }
             
             .header {
@@ -471,38 +434,18 @@
                 height: 100px;
             }
             
-            .footer {
-                padding: 20px 16px; /* Mais padding em mobile */
-            }
             
-            .footer-button {
-                padding: 14px 20px; /* Botão ligeiramente maior em mobile */
-                font-size: 15px; /* Texto um pouco maior para melhor toque */
-            }
         }
 
         /* Media query adicional para telas muito pequenas */
         @media (max-width: 360px) {
             .content {
-                padding-bottom: 160px; /* Ainda mais espaço para telas pequenas */
+                padding-bottom: 32px; /* v1.2: sem a barra fixa de rodapé */
             }
             
-            .footer {
-                padding: 18px 12px;
-            }
         }
 
         /* Animations */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
 
         .section:nth-child(1) { animation-delay: 0.1s; }
         .section:nth-child(2) { animation-delay: 0.2s; }
@@ -534,7 +477,7 @@
             <div class="section">
                 <div class="intro-section">
                     <h2>
-                        Quem e o que somos nós
+                        Quem é e o que somos nós
                     </h2>
                     <p>A Benetrip nasceu pra descomplicar o planejamento de viagens e te ajudar a viver experiências incríveis sem perder tempo nem dinheiro. Aqui, quem manda é você, e quem ajuda é a Tripinha, sua parceira caramelo pronta pra achar o rolê ideal.</p>
                     <p>Somos uma plataforma inteligente que combina tecnologia, intuição e carinho pra entender o que você realmente quer numa viagem. A partir das suas respostas, a Tripinha monta sugestões personalizadas de destinos, datas, hospedagens e até o roteiro completo da viagem, tudo de um jeito leve, divertido e realista.</p>
@@ -611,40 +554,9 @@
                 </div>
             </div>
         </div>
-
-        <!-- Footer -->
-        <div class="footer">
-            <a href="https://www.benetrip.com.br" class="footer-button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-                </svg>
-                Voltar ao site principal
-            </a>
-        </div>
     </div>
 
     <script>
-        // Animação de entrada das seções
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.section').forEach(section => {
-            section.style.opacity = '0';
-            section.style.transform = 'translateY(30px)';
-            section.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
-            observer.observe(section);
-        });
 
         // Interatividade nos cards de features
         document.querySelectorAll('.feature-card').forEach(card => {
@@ -657,17 +569,6 @@
             });
         });
 
-        // Feedback de clique nos botões
-        document.querySelectorAll('.footer-button, .back-button').forEach(button => {
-            button.addEventListener('click', function() {
-                this.style.transform = this.classList.contains('back-button') ? 
-                    'translateY(-50%) scale(0.95)' : 'translateY(-2px) scale(0.98)';
-                setTimeout(() => {
-                    this.style.transform = this.classList.contains('back-button') ? 
-                        'translateY(-50%) scale(1)' : 'translateY(-2px) scale(1)';
-                }, 150);
-            });
-        });
 
         // Animação especial para a seção da Tripinha
         const tripinhaSection = document.querySelector('.tripinha-section');
@@ -703,15 +604,15 @@
                 top: -50px;
                 left: 50%;
                 transform: translateX(-50%);
-                background: linear-gradient(135deg, #E87722, #00A3E0);
-                color: white;
+                background: var(--cor-destaque-fundo);
+                color: var(--cor-texto);
+                border: 1px solid var(--cor-borda);
                 padding: 8px 16px;
                 border-radius: 20px;
                 font-size: 12px;
                 font-weight: bold;
                 pointer-events: none;
-                animation: fadeInUp 0.3s ease-out;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                box-shadow: var(--sombra-card);
                 white-space: nowrap;
                 z-index: 10;
             `;
@@ -722,15 +623,6 @@
             setTimeout(() => {
                 message.remove();
             }, 3000);    
-        });
-
-        // Adicionar animação de hover suave na logo
-        document.querySelector('.tripinha-logo').addEventListener('mouseenter', function() {
-            this.style.filter = 'drop-shadow(0 8px 20px rgba(232, 119, 34, 0.4))';
-        });
-
-        document.querySelector('.tripinha-logo').addEventListener('mouseleave', function() {
-            this.style.filter = 'drop-shadow(0 4px 12px rgba(232, 119, 34, 0.2))';
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
