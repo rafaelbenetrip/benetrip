@@ -1,4 +1,8 @@
-// api/_lib/tripinha-shared.js - BENETRIP TRIPINHA SHARED v1.0
+// api/_lib/tripinha-shared.js - BENETRIP TRIPINHA SHARED v1.1
+// v1.1: a fala da Tripinha nas páginas passa a ser SEMPRE o template
+//       determinístico (montarFalaTripinha), com números do dado bruto e do
+//       mesmo cálculo de variação dos cards. A escolha do dia também é
+//       determinística (escolhaDaTripinha). O LLM não escreve mais números.
 // Geração do conteúdo editorial da Tripinha (insight + escolha do dia) via
 // Cerebras, com fallback determinístico baseado nos dados.
 //
@@ -311,6 +315,13 @@ export function aplicarGuardaDeLinguagem(texto, { permiteUrgencia = false } = {}
 // ============================================================
 // FALLBACKS DETERMINÍSTICOS (sem IA, baseados nos dados)
 // ============================================================
+function brl(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+}
+
+function pct(valor) {
+    return Math.abs(Number(valor) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+}
 export function gerarFallbackEscolha(destinos, evidencias = null) {
     if (!destinos || destinos.length === 0) return null;
     const ev = evidencias || avaliarEvidencias(destinos);
@@ -320,7 +331,7 @@ export function gerarFallbackEscolha(destinos, evidencias = null) {
         const q = ev.quedaRelevante;
         return {
             nome: q.nome,
-            motivo: `Caiu ${q.percentual}% em relação à média dos últimos ${q.dias} dias: agora R$${q.preco}.`,
+            motivo: `Caiu ${pct(q.percentual)}% em relação à média dos últimos ${q.dias} dias: agora R$ ${brl(q.preco)}.`,
         };
     }
 
@@ -329,14 +340,14 @@ export function gerarFallbackEscolha(destinos, evidencias = null) {
         const q = ev.quedaSimples;
         return {
             nome: q.nome,
-            motivo: `O preço caiu R$${q.diferenca} em relação à referência recente: agora R$${q.preco}.`,
+            motivo: `O preço caiu R$ ${brl(q.diferenca)} em relação à referência recente: agora R$ ${brl(q.preco)}.`,
         };
     }
 
     const maisBarato = destinos[0];
     return {
         nome: maisBarato.nome,
-        motivo: `Menor preço entre os ${destinos.length} destinos pesquisados hoje: R$${maisBarato.preco}.`,
+        motivo: `Menor preço entre os ${destinos.length} destinos pesquisados hoje: R$ ${brl(maisBarato.preco)}.`,
     };
 }
 
@@ -361,9 +372,9 @@ export function gerarFallbackInsight(origem, destinos, evidencias = null) {
     if (ev.quedaRelevante) {
         const q = ev.quedaRelevante;
         const frases = [
-            `📉 ${q.nome} caiu ${q.percentual}% em relação à média dos últimos ${q.dias} dias: agora R$${q.preco}`,
-            `💸 ${q.nome} está R$${q.diferenca} mais barato que a média recente: R$${q.preco} saindo de ${origem}`,
-            `🔎 Boa hora pra olhar ${q.nome}: R$${q.preco}, ${q.percentual}% abaixo da referência dos últimos ${q.dias} dias`,
+            `📉 ${q.nome} caiu ${pct(q.percentual)}% em relação à média dos últimos ${q.dias} dias: agora R$ ${brl(q.preco)}`,
+            `💸 ${q.nome} está R$ ${brl(q.diferenca)} mais barato que a média recente: R$ ${brl(q.preco)} saindo de ${origem}`,
+            `🔎 Boa hora pra olhar ${q.nome}: R$ ${brl(q.preco)}, ${pct(q.percentual)}% abaixo da referência dos últimos ${q.dias} dias`,
         ];
         return frases[seed % frases.length];
     }
@@ -372,28 +383,71 @@ export function gerarFallbackInsight(origem, destinos, evidencias = null) {
     // oportunidade — vira fato, sem adjetivo
     if (ev.quedaSimples) {
         const q = ev.quedaSimples;
-        return `📉 O preço de ${q.nome} caiu R$${q.diferenca} em relação à referência recente: agora R$${q.preco} saindo de ${origem}`;
+        return `📉 O preço de ${q.nome} caiu R$ ${brl(q.diferenca)} em relação à referência recente: agora R$ ${brl(q.preco)} saindo de ${origem}`;
     }
 
     // Prioridade 3: comparações RELATIVAS ao conjunto pesquisado
     if (internacionais.length >= 3) {
         const dest = internacionais[0];
-        return `🌎 Entre os destinos pesquisados hoje saindo de ${origem}, ${dest.nome} é o internacional mais em conta: R$${dest.preco}`;
+        return `🌎 Entre os destinos pesquisados hoje saindo de ${origem}, ${dest.nome} é o internacional mais em conta: R$ ${brl(dest.preco)}`;
     }
 
     if (total >= 20) {
         const frases = [
-            `✈️ ${total} destinos pesquisados saindo de ${origem}. O menor preço é ${maisBarato.nome}, R$${maisBarato.preco}`,
-            `🗺️ ${nacionais.length} nacionais e ${internacionais.length} internacionais saindo de ${origem}, e ${maisBarato.nome} lidera com R$${maisBarato.preco}`,
-            `🐶 Farejei ${total} opções de ${origem}: média R$${media}, e ${maisBarato.nome} sai por R$${maisBarato.preco}`,
+            `✈️ ${total} destinos pesquisados saindo de ${origem}. O menor preço é ${maisBarato.nome}, R$ ${brl(maisBarato.preco)}`,
+            `🗺️ ${nacionais.length} nacionais e ${internacionais.length} internacionais saindo de ${origem}, e ${maisBarato.nome} lidera com R$ ${brl(maisBarato.preco)}`,
+            `🐶 Farejei ${total} opções de ${origem}: média R$ ${brl(media)}, e ${maisBarato.nome} sai por R$ ${brl(maisBarato.preco)}`,
         ];
         return frases[seed % frases.length];
     }
 
     const frases = [
-        `✈️ Menor preço entre os destinos pesquisados hoje saindo de ${origem}: ${maisBarato.nome}, R$${maisBarato.preco}`,
-        `🐶 De ${origem}, achei ${maisBarato.nome} por R$${maisBarato.preco}${segundo ? ` e ${segundo.nome} por R$${segundo.preco}` : ''}`,
-        `💡 Saindo de ${origem}: ${maisBarato.nome} está R$${maisBarato.preco}; a média dos ${total} destinos é R$${media}`,
+        `✈️ Menor preço entre os destinos pesquisados hoje saindo de ${origem}: ${maisBarato.nome}, R$ ${brl(maisBarato.preco)}`,
+        `🐶 De ${origem}, achei ${maisBarato.nome} por R$ ${brl(maisBarato.preco)}${segundo ? ` e ${segundo.nome} por R$ ${brl(segundo.preco)}` : ''}`,
+        `💡 Saindo de ${origem}: ${maisBarato.nome} está R$ ${brl(maisBarato.preco)}; a média dos ${total} destinos é R$ ${brl(media)}`,
     ];
     return frases[seed % frases.length];
+}
+
+// ============================================================
+// ESCOLHA DA TRIPINHA (determinística, sem IA)
+// Destino de lazer (praia ou natureza) mais barato da lista, evitando os que
+// já aparecem em destaque na página (o assunto da fala da Tripinha e o
+// "Menor preço"), para não repetir a mesma cidade três vezes. Sem lazer,
+// fica o mais barato que sobrar. O motivo não cita número: o preço exibido ao
+// lado vem do próprio destino.
+// ============================================================
+export function escolhaDaTripinha(destinos, opts = {}) {
+    const excluir = new Set((opts.excluirNomes || []).filter(Boolean).map((n) => String(n).toLowerCase()));
+    const candidatos = (destinos || [])
+        .filter((d) => d.preco > 0 && !excluir.has(String(d.nome || '').toLowerCase()))
+        .sort((a, b) => a.preco - b.preco);
+    if (candidatos.length === 0) return null;
+
+    const praia = candidatos.find((d) => (d.estilos || []).includes('praia'));
+    if (praia) return { nome: praia.nome, motivo: 'A praia mais em conta entre os destinos pesquisados hoje.' };
+    const natureza = candidatos.find((d) => (d.estilos || []).includes('natureza'));
+    if (natureza) return { nome: natureza.nome, motivo: 'O destino de natureza mais em conta entre os pesquisados hoje.' };
+    return { nome: candidatos[0].nome, motivo: 'O menor preço da lista depois do primeiro colocado.' };
+}
+
+// Nome do destino que a fala da Tripinha cita, pela mesma prioridade de
+// gerarFallbackInsight (queda relevante, queda simples, menor preço).
+export function assuntoDaFala(destinos, evidencias = null) {
+    if (!destinos || destinos.length === 0) return null;
+    const ev = evidencias || avaliarEvidencias(destinos);
+    return ev.quedaRelevante?.nome || ev.quedaSimples?.nome || destinos[0].nome;
+}
+
+// Fala + escolha, prontas para a página. Tudo sai do dado bruto já com a
+// variação calculada (a mesma usada nos cards).
+export function montarConteudoTripinha(origemNome, destinos, opts = {}) {
+    if (!destinos || destinos.length === 0) return { insight: null, escolha: null };
+    const evidencias = avaliarEvidencias(destinos, { dataSnapshot: opts.dataSnapshot || null });
+    const insight = gerarFallbackInsight(origemNome, destinos, evidencias);
+    const maisBarato = [...destinos].filter((d) => d.preco > 0).sort((a, b) => a.preco - b.preco)[0];
+    const escolha = escolhaDaTripinha(destinos, {
+        excluirNomes: [assuntoDaFala(destinos, evidencias), maisBarato?.nome],
+    });
+    return { insight, escolha };
 }

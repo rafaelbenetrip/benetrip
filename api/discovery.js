@@ -1,4 +1,6 @@
-// api/discovery.js - BENETRIP DISCOVERY API v1.0
+// api/discovery.js - BENETRIP DISCOVERY API v1.1
+// v1.1: insight e tripinha_pick montados do dado bruto (template), não do texto
+//       gravado pelo LLM no snapshot.
 // Endpoint de leitura para as páginas de descoberta
 //
 // ENDPOINTS:
@@ -17,6 +19,7 @@ import {
     fetchSnapshotComVariacao,
     calcularVariacoes as calcularVariacoesShared,
 } from './_lib/discovery-shared.js';
+import { montarConteudoTripinha } from './_lib/tripinha-shared.js';
 
 export default async function handler(req, res) {
     // CORS
@@ -92,6 +95,11 @@ export default async function handler(req, res) {
                 });
             }
 
+            // Fala da Tripinha a partir da lista completa (antes dos filtros),
+            // com a mesma variação dos cards
+            const baseFala = data ? destinosComVariacao : (snapshot.destinos || []);
+            const conteudoTripinha = montarConteudoTripinha(snapshot.origem_nome || origem, baseFala, { dataSnapshot: snapshot.data });
+
             return res.status(200).json({
                 success: true,
                 origem: snapshot.origem,
@@ -101,8 +109,8 @@ export default async function handler(req, res) {
                 total: destinosComVariacao.length,
                 total_original: (snapshot.destinos || []).length,
                 destinos: destinosComVariacao,
-                insight: snapshot.insight || null,
-                tripinha_pick: snapshot.tripinha_pick || null,
+                insight: conteudoTripinha.insight,
+                tripinha_pick: conteudoTripinha.escolha,
                 filtros_aplicados: { estilo, preco_max, internacional },
                 atualizado_em: snapshot.created_at,
             });

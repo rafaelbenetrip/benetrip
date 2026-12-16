@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- voos-baratos.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -40,6 +42,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
 
@@ -56,9 +59,8 @@
     <!-- HERO -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
-                 onerror="this.style.display='none'">
-            <h1>Quando é Mais Barato Viajar? ✈️</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Quando é Mais Barato Viajar?</h1>
             <p>A Tripinha pesquisa os próximos 181 dias, até seis meses à frente, e encontra o período mais barato para o seu destino. Como a janela é contada em dias corridos, ela pode atravessar sete meses do calendário.</p>
         </div>
     </section>
@@ -72,7 +74,7 @@
                     <!-- Origem + Destino -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="origem">📍 Origem</label>
+                            <label for="origem">Origem</label>
                             <div class="autocomplete-wrapper">
                                 <input type="text" id="origem" class="form-input"
                                        placeholder="De onde você sai?"
@@ -83,7 +85,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="destino">🎯 Destino</label>
+                            <label for="destino">Destino</label>
                             <div class="autocomplete-wrapper">
                                 <input type="text" id="destino" class="form-input"
                                        placeholder="Para onde quer ir?"
@@ -97,7 +99,7 @@
                     <!-- Duração -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label>📅 Duração da viagem: <span id="duration-display" class="duration-display">7 dias</span></label>
+                            <label>Duração da viagem: <span id="duration-display" class="duration-display">7 dias</span></label>
                             <div class="duration-slider-wrap">
                                 <span class="duration-tick">3</span>
                                 <input type="range" id="duration-slider" class="duration-slider"
@@ -114,7 +116,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>💱 Moeda</label>
+                            <label>Moeda</label>
                             <div class="currency-chips">
                                 <div class="currency-chip" data-currency="BRL">R$</div>
                                 <div class="currency-chip" data-currency="USD">US$</div>
@@ -125,7 +127,7 @@
 
                     <!-- Submit -->
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        🔍 Encontrar Período Mais Barato
+                        Encontrar Período Mais Barato
                     </button>
 
                 </form>
@@ -139,7 +141,7 @@
             <div class="loading-card">
                 <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha buscando" class="loading-avatar"
                      onerror="this.style.display='none'">
-                <h2>🐕 Farejando os melhores preços...</h2>
+                <h2>Farejando os melhores preços...</h2>
                 <div class="progress-container">
                     <div class="progress-track">
                         <div class="progress-bar" id="progress-bar"></div>
@@ -160,7 +162,7 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- SCRIPT -->

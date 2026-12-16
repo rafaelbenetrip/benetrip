@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- todos-destinos.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -51,6 +53,7 @@
     <script src="assets/js/benetrip-autosave.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
     <!-- Header -->
@@ -59,9 +62,8 @@
     <!-- Hero -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
-                 onerror="this.style.display='none'">
-            <h1>🌍 Explore centenas de destinos</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Explore centenas de destinos</h1>
             <p>A Tripinha busca TODOS os destinos possíveis e mostra os preços do menor ao maior. Selecione <strong>uma ou mais datas</strong> de ida e volta para encontrar a combinação mais barata!</p>
         </div>
     </section>
@@ -76,7 +78,7 @@
                     
                     <!-- Origem -->
                     <div class="form-group">
-                        <label for="origem">📍 De onde você vai sair?</label>
+                        <label for="origem">De onde você vai sair?</label>
                         <div class="autocomplete-wrapper">
                             <input 
                                 type="text" 
@@ -92,7 +94,7 @@
 
                     <!-- DATAS DE IDA -->
                     <div class="form-group">
-                        <label for="datas-ida-flex">🛫 Data de ida <span class="badge-info">até 3 datas</span></label>
+                        <label for="datas-ida-flex">Data de ida <span class="badge-info">até 3 datas</span></label>
                         <p class="hint">Selecione uma data para busca exata ou várias para comparar preços</p>
                         <input 
                             type="text" 
@@ -105,7 +107,7 @@
 
                     <!-- DATAS DE VOLTA -->
                     <div class="form-group">
-                        <label for="datas-volta-flex">🛬 Data de volta <span class="badge-info">até 3 datas</span></label>
+                        <label for="datas-volta-flex">Data de volta <span class="badge-info">até 3 datas</span></label>
                         <p class="hint">Selecione uma data para busca exata ou várias para comparar preços</p>
                         <input 
                             type="text" 
@@ -118,7 +120,6 @@
 
                     <!-- Banner de combinações (só aparece com múltiplas datas) -->
                     <div class="combinacoes-info" id="combinacoes-info" style="display: none;">
-                        <span class="combinacoes-icon">🔀</span>
                         <span id="combinacoes-texto"></span>
                     </div>
 
@@ -128,16 +129,16 @@
                     <!-- Escopo de destinos -->
                     <!-- v3.3: Valores mudados de 'brasil' para 'nacional' (genérico, funciona para qualquer país) -->
                     <div class="form-group">
-                        <label>🌎 Onde buscar?</label>
+                        <label>Onde buscar?</label>
                         <div class="button-group-horizontal three-cols" data-field="escopo">
                             <button type="button" class="btn-option active" data-value="todos">
-                                <span class="text">🌍 Todos</span>
+                                <span class="text">Todos</span>
                             </button>
                             <button type="button" class="btn-option" data-value="nacional">
-                                <span class="text">🏠 Nacional</span>
+                                <span class="text">Nacional</span>
                             </button>
                             <button type="button" class="btn-option" data-value="internacional">
-                                <span class="text">✈️ Internacional</span>
+                                <span class="text">Internacional</span>
                             </button>
                         </div>
                         <input type="hidden" id="escopo" value="todos">
@@ -147,7 +148,7 @@
                     <div class="form-grid">
                         <!-- Moeda -->
                         <div class="form-group">
-                            <label>💰 Moeda</label>
+                            <label>Moeda</label>
                             <div class="button-group-vertical" data-field="moeda">
                                 <button type="button" class="btn-option" data-value="BRL">
                                     <span class="text">R$ Real</span>
@@ -164,7 +165,7 @@
 
                         <!-- Orçamento -->
                         <div class="form-group">
-                            <label for="orcamento">💸 Orçamento por pessoa</label>
+                            <label for="orcamento">Orçamento por pessoa</label>
                             <p class="hint">Ida e volta</p>
                             <div class="currency-input-wrapper">
                                 <span class="currency-symbol">R$</span>
@@ -181,7 +182,7 @@
 
                     <!-- Submit -->
                     <button type="submit" class="btn-submit" id="btn-buscar">
-                        🔍 Buscar Todos os Destinos
+                        Buscar Todos os Destinos
                     </button>
                 </form>
             </div>
@@ -190,7 +191,7 @@
             <div id="loading-container" style="display: none;">
                 <div class="loading-card">
                     <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha buscando" class="tripinha-loading">
-                    <h2 id="loading-title">🐕 Tripinha está vasculhando o mundo...</h2>
+                    <h2 id="loading-title">Tripinha está vasculhando o mundo...</h2>
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
@@ -209,7 +210,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- Scripts -->

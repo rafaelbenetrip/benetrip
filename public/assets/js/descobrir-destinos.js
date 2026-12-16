@@ -1,7 +1,10 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.2 - ESCOPO NACIONAL + FIX GEO
+ * Versão GOOGLE FLIGHTS v4.5.3 - ESCOPO NACIONAL + FIX GEO
  * 
+ * v4.5.3: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha);
+ *         moeda em real por padrão, outras moedas atrás do link "Trocar moeda".
+ *
  * v4.5.2:
  * - Suporte a escopo "nacional" no frontend (3 opções: tanto faz / nacional / internacional)
  * - gerarResumoCriterios() e mostrarSemResultados() atualizados para 3 escopos
@@ -549,9 +552,24 @@ const BenetripDiscovery = {
         const currencySymbol = document.querySelector('.currency-symbol');
         
         if (moedaInput && currencySymbol) {
+            const resumo = document.getElementById('moeda-resumo-texto');
+            const nomes = { 'BRL': 'Valores em reais (R$).', 'USD': 'Valores em dólares (US$).', 'EUR': 'Valores em euros (€).' };
             moedaInput.addEventListener('change', () => {
-                const simbolos = { 'BRL': 'R$', 'USD': '$', 'EUR': '€' };
-                currencySymbol.textContent = simbolos[moedaInput.value] || 'R$';
+                // símbolo curto dentro do campo (o espaço reservado cabe só 2 caracteres)
+                currencySymbol.textContent = { 'BRL': 'R$', 'USD': '$', 'EUR': '€' }[moedaInput.value] || 'R$';
+                if (resumo) resumo.textContent = nomes[moedaInput.value] || nomes.BRL;
+            });
+        }
+
+        // Real é o padrão; as outras moedas aparecem só pelo link "Trocar moeda"
+        const btnTrocar = document.getElementById('btn-trocar-moeda');
+        const grupoMoeda = document.getElementById('moeda-group');
+        if (btnTrocar && grupoMoeda) {
+            btnTrocar.addEventListener('click', () => {
+                const abrir = grupoMoeda.hidden;
+                grupoMoeda.hidden = !abrir;
+                btnTrocar.setAttribute('aria-expanded', String(abrir));
+                if (abrir) grupoMoeda.querySelector('.btn-option.active, .btn-option')?.focus();
             });
         }
         
@@ -616,7 +634,7 @@ const BenetripDiscovery = {
             container.insertBefore(painel, container.firstChild);
         }
         painel.innerHTML = `
-            <div class="aviso-escopo-titulo">🐕 A Tripinha percebeu uma coisa</div>
+            <div class="aviso-escopo-titulo">A Tripinha percebeu uma coisa</div>
             <p class="aviso-escopo-msg">${explicacao}</p>
             <p class="aviso-escopo-dica">O filtro de destinos manda na busca: se ele continuar assim, a Tripinha não vai nem procurar por lá, e suas dicas não conseguem mudar isso.</p>
             <div class="aviso-escopo-acoes">
@@ -1214,10 +1232,10 @@ const BenetripDiscovery = {
             container.insertBefore(painel, container.firstChild);
         }
         painel.innerHTML = `
-            <div class="erro-busca-titulo">😕 A busca não completou</div>
+            <div class="erro-busca-titulo">A busca não completou</div>
             <p class="erro-busca-msg">${mensagem || 'Não conseguimos falar com o buscador de preços agora.'}</p>
             <p class="erro-busca-dica">Seus dados continuam preenchidos abaixo. Você pode tentar de novo.</p>
-            <button type="button" class="btn-tentar-novamente" onclick="BenetripDiscovery.tentarNovamente()">🔄 Tentar novamente</button>
+            <button type="button" class="btn-tentar-novamente" onclick="BenetripDiscovery.tentarNovamente()">Tentar novamente</button>
         `;
         painel.style.display = 'block';
         painel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1795,7 +1813,7 @@ const BenetripDiscovery = {
         }).join('');
         return `
             <div class="alternativas-section acima-orcamento-section">
-                <h3>💸 Opções um pouco acima do seu orçamento</h3>
+                <h3>Opções um pouco acima do seu orçamento</h3>
                 <p class="acima-orcamento-aviso">Nenhuma dessas cabe no valor que você definiu. Estão aqui só como referência, com a diferença indicada.</p>
                 <div class="alternativas-grid">${cards}</div>
             </div>`;
@@ -1813,7 +1831,7 @@ const BenetripDiscovery = {
             <div class="sem-resultados">
                 <img src="assets/images/tripinha/avatar-triste.png" alt="Tripinha triste" class="tripinha-triste" 
                      onerror="this.style.display='none'">
-                <h2>😕 Puxa, não encontrei destinos...</h2>
+                <h2>Puxa, não encontrei destinos...</h2>
                 <p class="sem-resultados-msg">
                     A Tripinha procurou por todo canto, mas não encontrou passagens 
                     ${isInternacional ? '<strong>internacionais</strong>' : isNacional ? '<strong>nacionais</strong>' : ''} 
@@ -1821,7 +1839,7 @@ const BenetripDiscovery = {
                     <strong>${simbolo} ${orcamento?.toLocaleString('pt-BR') || '?'}</strong> para essas datas.
                 </p>
                 <div class="sem-resultados-dicas">
-                    <h3>🐕 Dicas da Tripinha:</h3>
+                    <h3>Dicas da Tripinha:</h3>
                     <div class="dica">💰 <strong>Aumente o orçamento:</strong> às vezes um pouco mais já abre muitas opções!</div>
                     <div class="dica">📅 <strong>Tente outras datas:</strong> viajar em dias de semana costuma sair mais barato.</div>
                     ${isInternacional ? '<div class="dica">🗺️ <strong>Inclua destinos nacionais:</strong> selecione "Tanto faz" para ver mais opções!</div>' : ''}
@@ -1830,7 +1848,7 @@ const BenetripDiscovery = {
                     <div class="dica">🌍 <strong>Experimente outros estilos:</strong> pode revelar destinos menos óbvios!</div>
                 </div>
                 <button class="btn-submit btn-tentar-novamente" onclick="BenetripDiscovery.voltarAoFormulario()">
-                    ✏️ Ajustar Busca
+                    Ajustar Busca
                 </button>
             </div>
             ${this.gerarSecaoAcimaOrcamento(acimaOrcamento)}
@@ -1934,7 +1952,7 @@ const BenetripDiscovery = {
         if (destinos.alternativas && destinos.alternativas.length > 0) {
             alternativasHtml = `
                 <div class="alternativas-section">
-                    <h3>📋 Outras Opções</h3>
+                    <h3>Outras Opções</h3>
                     <div class="alternativas-grid">
                         ${destinos.alternativas.map(d => `
                             <div class="destino-card">
@@ -2032,7 +2050,7 @@ const BenetripDiscovery = {
                         : 'Quer explorar outras opções? Ajuste seus critérios e descubra mais!'}
                 </p>
                 <button class="btn-buscar-novamente" onclick="BenetripDiscovery.voltarAoFormulario()">
-                    ✏️ Ajustar Busca e Descobrir Mais
+                    Ajustar Busca e Descobrir Mais
                 </button>
             </div>
         `;

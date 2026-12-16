@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- minha-conta.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado no lugar do cabeçalho próprio; Tripinha em medalhão;
+           sem emoji em botões e títulos. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -533,31 +536,22 @@
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
 
-    <!-- Header -->
-    <header class="header">
-        <div class="header-inner">
-            <a href="/" class="btn-back" aria-label="Voltar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
-                </svg>
-            </a>
-            <h1 class="header-title">Minha Conta</h1>
-        </div>
-    </header>
+    <div id="benetrip-header-root"></div>
 
     <!-- ═══ NOT LOGGED IN STATE ═══ -->
     <div class="not-logged-in" id="state-not-logged">
-        <div style="font-size: 4rem;">🐕</div>
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="bt-topo-tripinha" width="104" height="104">
         <h2>Opa, você não está logado!</h2>
         <p>
             A Tripinha quer guardar seus destinos favoritos, histórico de buscas e roteiros. 
             Faça login para acessar tudo isso!
         </p>
         <button class="btn-login-cta" onclick="BenetripLoginModal.open('login', window.location.href)">
-            🔑 Entrar ou Criar Conta
+            Entrar ou Criar Conta
         </button>
     </div>
 
@@ -589,16 +583,16 @@
         <div class="tabs-container">
             <div class="tabs-nav" id="tabs-nav">
                 <button class="tab-btn active" data-tab="historico">
-                    <span class="tab-btn-icon">🔍</span> Histórico
+                    Histórico
                 </button>
                 <button class="tab-btn" data-tab="destinos">
-                    <span class="tab-btn-icon">📍</span> Destinos
+                    Destinos
                 </button>
                 <button class="tab-btn" data-tab="roteiros">
-                    <span class="tab-btn-icon">🗺️</span> Roteiros
+                    Roteiros
                 </button>
                 <button class="tab-btn" data-tab="perfil">
-                    <span class="tab-btn-icon">⚙️</span> Perfil
+                    Perfil
                 </button>
             </div>
 
@@ -607,7 +601,7 @@
                 <div class="section-header">
                     <span class="section-title">Suas buscas recentes</span>
                     <button class="btn-clear-all" id="btn-clear-history" style="display:none;" onclick="MinhaConta.confirmarLimparHistorico()">
-                        🗑️ Limpar tudo
+                        Limpar tudo
                     </button>
                 </div>
                 <div id="historico-list">
@@ -683,6 +677,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/benetrip-auth.js"></script>
     <script src="assets/js/benetrip-login-modal.js"></script>
+    <script src="assets/js/benetrip-header.js"></script>
     <!-- Módulos de preferências de viagem -->
     <script src="assets/js/benetrip-preferences.js"></script>
     <script src="assets/js/benetrip-places.js?v=1.0"></script>
@@ -811,7 +806,7 @@
                         <div class="empty-state-icon">🔍</div>
                         <h3>Nenhuma busca ainda</h3>
                         <p>Suas pesquisas de destinos, voos e roteiros aparecerão aqui automaticamente!</p>
-                        <a href="descobrir-destinos.html" class="btn-empty-cta">🎯 Descobrir Destinos</a>
+                        <a href="descobrir-destinos.html" class="btn-empty-cta">Descobrir Destinos</a>
                     </div>`;
                 document.getElementById('btn-clear-history').style.display = 'none';
                 return;
@@ -870,10 +865,10 @@
                         </div>
                         <div class="card-actions">
                             <button class="card-action primary" onclick="MinhaConta.refazerBusca('${item.tipo_busca}')">
-                                🔄 Refazer busca
+                                Refazer busca
                             </button>
                             <button class="card-action danger" onclick="MinhaConta.deletarHistorico('${item.id}')">
-                                🗑️ Remover
+                                Remover
                             </button>
                         </div>
                     </div>`;
@@ -903,7 +898,7 @@
                         <div class="empty-state-icon">📍</div>
                         <h3>Nenhum destino salvo</h3>
                         <p>Quando você pesquisar destinos, a Tripinha salva automaticamente as melhores descobertas!</p>
-                        <a href="descobrir-destinos.html" class="btn-empty-cta">🎯 Descobrir Destinos</a>
+                        <a href="descobrir-destinos.html" class="btn-empty-cta">Descobrir Destinos</a>
                     </div>`;
                 return;
             }
@@ -932,10 +927,10 @@
                         </div>
                         <div class="card-actions">
                             <a href="https://www.google.com/travel/flights/search?q=flights+to+${encodeURIComponent(item.destino_nome)}" target="_blank" class="card-action blue">
-                                ✈️ Ver voos
+                                Ver voos
                             </a>
                             <button class="card-action danger" onclick="MinhaConta.deletarDestino('${item.id}')">
-                                🗑️ Remover
+                                Remover
                             </button>
                         </div>
                     </div>`;
@@ -965,7 +960,7 @@
                         <div class="empty-state-icon">🗺️</div>
                         <h3>Nenhum roteiro ainda</h3>
                         <p>Ao gerar um roteiro com a Tripinha, ele será salvo automaticamente aqui!</p>
-                        <a href="/roteiro-viagem" class="btn-empty-cta">📋 Criar Roteiro</a>
+                        <a href="/roteiro-viagem" class="btn-empty-cta">Criar Roteiro</a>
                     </div>`;
                 return;
             }
@@ -993,13 +988,13 @@
 
                         <div class="card-actions">
                             <button class="card-action primary" onclick="MinhaConta.toggleVerRoteiro(${index}, ${JSON.stringify(item).replace(/"/g, '&quot;')})">
-                                👁️ <span id="btn-ver-label-${index}">Ver roteiro</span>
+                                <span id="btn-ver-label-${index}">Ver roteiro</span>
                             </button>
                             <button class="card-action blue" onclick="MinhaConta.compartilharRoteiro(${index}, ${JSON.stringify(item).replace(/"/g, '&quot;')})">
-                                📤 Compartilhar
+                                Compartilhar
                             </button>
                             <button class="card-action danger" onclick="MinhaConta.deletarRoteiro('${item.id}')">
-                                🗑️ Remover
+                                Remover
                             </button>
                         </div>
                     </div>`;
@@ -1085,7 +1080,7 @@
             if (!dados || !dados.dias || dados.dias.length === 0) {
                 container.querySelector('.roteiro-expandido-inner').innerHTML =
                     `<p style="color:var(--gray-400);padding:12px 0;font-size:0.85rem;">
-                        ⚠️ Conteúdo detalhado não disponível para este roteiro.
+                        Conteúdo detalhado não disponível para este roteiro.
                         <a href="/roteiro-viagem" style="color:var(--orange);">Gere um novo roteiro</a>
                      </p>`;
                 container.style.display = 'block';
@@ -1110,7 +1105,7 @@
                     <a href="https://maps.google.com/?q=${encodeURIComponent(ativ.google_maps_query || ativ.nome)}"
                        target="_blank"
                        style="font-size:0.75rem;color:var(--blue);text-decoration:none;display:inline-block;margin-top:4px;">
-                       📍 Ver no mapa
+                       Ver no mapa
                     </a>
                 </div>`;
 
@@ -1201,7 +1196,7 @@
         },
 
         confirmarLimparHistorico() {
-            document.getElementById('confirm-title').textContent = '🗑️ Limpar todo o histórico?';
+            document.getElementById('confirm-title').textContent = 'Limpar todo o histórico?';
             document.getElementById('confirm-message').textContent = 'Essa ação vai remover todas as suas buscas salvas. Destinos e roteiros não serão afetados.';
             document.getElementById('btn-confirm-action').onclick = async () => {
                 try {

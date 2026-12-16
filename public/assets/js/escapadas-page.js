@@ -1,5 +1,9 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.0
+ * BENETRIP ESCAPADAS PAGE v1.1
+ * v1.1: sem emoji em títulos, botões, labels e filtros (fica só na fala da Tripinha).
+ * v1.1: "boa" e "aceitável" no mesmo grupo na ordenação (antes um destino
+ *       aceitável mais barato ficava atrás de todos os "boa"); quadro "Maior
+ *       queda" sem repetir o "Mais barato"; percentual com vírgula.
  *
  * Página /escapadas: fins de semana e feriados nacionais com preços por
  * janela de datas. Hidrata de window.__ESCAPADAS_INITIAL__ (todas as janelas
@@ -446,7 +450,9 @@ const EscapadasPage = {
         // Independente da ordenação escolhida, opções inviáveis para a
         // janela (voo longo demais para o número de noites) vão para o fim
         // — sem sumir da lista.
-        const peso = (d) => ({ boa: 0, aceitavel: 1, desconhecida: 2, inviavel: 3 })[this.viabilidadeDe(d).nivel] ?? 2;
+        // "boa" e "aceitável" são igualmente recomendáveis: mesmo peso, e a
+        // ordenação escolhida decide entre eles.
+        const peso = (d) => ({ boa: 0, aceitavel: 0, desconhecida: 1, inviavel: 2 })[this.viabilidadeDe(d).nivel] ?? 1;
         const comViabilidade = (cmp) => (a, b) => (peso(a) - peso(b)) || cmp(a, b);
 
         switch (this.state.ordenacao) {
@@ -676,7 +682,7 @@ const EscapadasPage = {
         const noites = this.state.janelaAtiva?.noites;
         const vooTexto = d.duracao_voo_min ? `${Math.floor(d.duracao_voo_min / 60)}h${String(d.duracao_voo_min % 60).padStart(2, '0')} de voo` : '';
         const quedaDestaque = d.variacao?.direcao === 'desceu' && Math.abs(d.variacao.percentual) >= 5
-            ? `<span class="dest-badge-drop">↓ ${Math.abs(d.variacao.percentual)}%</span>`
+            ? `<span class="dest-badge-drop">↓ ${this.fmtPct(d.variacao.percentual)}%</span>`
             : '';
         // Aviso honesto quando o deslocamento não cabe bem na janela
         const viab = this.viabilidadeDe(d);
@@ -743,11 +749,14 @@ const EscapadasPage = {
         const maiorQueda = destinos
             .filter(d => d.variacao?.direcao === 'desceu' && Math.abs(d.variacao.percentual) >= 3)
             .sort((a, b) => a.variacao.percentual - b.variacao.percentual)[0];
+        const quedaRepete = maiorQueda && this.mesmoDestino(maiorQueda, maisBarato);
 
-        const maiorQuedaHtml = maiorQueda ? `
+        const maiorQuedaHtml = quedaRepete
+            ? this.renderDestaqueAlternativo(this.destaqueAlternativo(destinos, maisBarato))
+            : maiorQueda ? `
             <div class="stat-card stat-card-drop">
                 <div class="stat-label">Maior queda</div>
-                <div class="stat-value stat-value-drop">↓ ${Math.abs(maiorQueda.variacao.percentual)}%</div>
+                <div class="stat-value stat-value-drop">↓ ${this.fmtPct(maiorQueda.variacao.percentual)}%</div>
                 <div class="stat-detail">${maiorQueda.nome} · agora R$ ${this.fmt(maiorQueda.preco)}</div>
             </div>` : '';
 
@@ -938,8 +947,8 @@ const EscapadasPage = {
 
     renderVariacao(v) {
         if (!v) return '';
-        if (v.direcao === 'desceu') return `<div class="stat-variation down">↓ ${Math.abs(v.percentual)}% ${this.labelVariacao(v)}</div>`;
-        if (v.direcao === 'subiu') return `<div class="stat-variation up">↑ ${Math.abs(v.percentual)}% ${this.labelVariacao(v)}</div>`;
+        if (v.direcao === 'desceu') return `<div class="stat-variation down">↓ ${this.fmtPct(v.percentual)}% ${this.labelVariacao(v)}</div>`;
+        if (v.direcao === 'subiu') return `<div class="stat-variation up">↑ ${this.fmtPct(v.percentual)}% ${this.labelVariacao(v)}</div>`;
         return `<div class="stat-variation stable">→ Estável</div>`;
     },
 
@@ -958,6 +967,43 @@ const EscapadasPage = {
         if (diffDias === 0) return 'Atualizado hoje';
         if (diffDias === 1) return 'Atualizado ontem';
         return `Há ${diffDias} dias`;
+    },
+
+    // Percentual em pt-BR, sem sinal: 37.7 -> "37,7"
+    fmtPct(valor) {
+        return Math.abs(Number(valor) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    },
+
+    mesmoDestino(a, b) {
+        if (!a || !b) return false;
+        return (a.nome || '').toLowerCase() === (b.nome || '').toLowerCase()
+            && (a.pais || '').toLowerCase() === (b.pais || '').toLowerCase();
+    },
+
+    // Mesma regra de api/_lib/discovery-shared.js (destaqueAlternativo): quando
+    // a maior queda é a mesma cidade do menor preço, o segundo quadro mostra a
+    // praia mais barata ou, sem praia, o internacional mais barato.
+    destaqueAlternativo(destinos, excluir) {
+        const resto = (destinos || [])
+            .filter(d => d.preco > 0 && !this.mesmoDestino(d, excluir))
+            .sort((a, b) => a.preco - b.preco);
+        const praia = resto.find(d => (d.estilos || []).includes('praia'));
+        if (praia) return { rotulo: 'Praia mais barata', destino: praia };
+        const intl = resto.find(d => d.internacional);
+        if (intl) return { rotulo: 'Internacional mais barato', destino: intl };
+        return null;
+    },
+
+    renderDestaqueAlternativo(alt) {
+        if (!alt) return '';
+        const d = alt.destino;
+        const periodo = this.fmtPeriodo(d.data_ida, d.data_volta);
+        return `
+            <div class="stat-card">
+                <div class="stat-label">${this.esc(alt.rotulo)}</div>
+                <div class="stat-value">R$ ${this.fmt(d.preco)}</div>
+                <div class="stat-detail">${this.esc(d.nome)}${periodo ? ` &middot; ${this.esc(periodo)}` : ''}</div>
+            </div>`;
     },
 
     fmt(valor) {

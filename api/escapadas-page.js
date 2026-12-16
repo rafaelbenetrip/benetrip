@@ -1,4 +1,6 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.0
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.1
+// v1.1: sem ?janela=, a página abre na janela de menor preço recomendável.
+//       Tripinha em medalhão, topo padrão (benetrip-base.css), sem emoji nos chips e na barra de feriado.
 // Renderiza /escapadas e /escapadas/:cidade: viagens de fim de semana e
 // feriados nacionais saindo de cada cidade, com preços por JANELA de datas
 // (sex->dom rolantes + emendas de feriado), para quem não está de férias.
@@ -25,7 +27,7 @@ import {
     lugaresPorAeroporto,
     buildGoogleFlightsUrl,
 } from './_lib/discovery-shared.js';
-import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO } from './_lib/escapadas-shared.js';
+import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO, janelaMaisBarata } from './_lib/escapadas-shared.js';
 import { separarPorViabilidade, motivoLegivel, TITULO_SECAO_NAO_RECOMENDADOS } from './_lib/travel-viability.js';
 import { feriadosDoAno, feriadoEmDestaque, janelaDoFeriado, descricaoEmenda, diffDias } from './_lib/feriados.js';
 
@@ -78,12 +80,13 @@ export default async function handler(req, res) {
         return sendErrorPage(res, 500, 'Erro ao buscar escapadas', 'Não conseguimos consultar os preços das escapadas agora. Tente novamente em instantes.');
     }
 
-    // Janela ativa: ?janela=id válido, senão a primeira com dados, senão a primeira
+    // Janela ativa: ?janela=id válido, senão a de menor preço recomendável,
+    // senão a primeira com dados, senão a primeira
     const janelaParam = typeof req.query.janela === 'string' ? req.query.janela : null;
     const janelasComDados = janelas.map((j) => ({ ...j, snapshot: snapshotsPorJanela.get(j.id) || null }));
     const janelaAtiva =
         janelasComDados.find((j) => j.id === janelaParam) ||
-        janelasComDados.find((j) => j.snapshot) ||
+        janelaMaisBarata(janelasComDados) ||
         janelasComDados[0];
 
     const isDefault = !slugParam;
@@ -114,7 +117,7 @@ function sendErrorPage(res, status, title, message) {
 </head>
 <body>
 <div class="discovery-empty" style="padding-top:80px;">
-    <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" onerror="this.style.display='none'">
+    <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" onerror="this.style.display='none'">
     <h3>${escapeHtml(title)}</h3>
     <p>${escapeHtml(message)}</p>
     <p style="margin-top:16px;"><a href="/escapadas" style="color:#E87722;font-weight:600;">Ver escapadas de fim de semana</a></p>
@@ -203,6 +206,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Styles -->
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
     <link rel="stylesheet" href="/assets/css/discovery.css">
     <link rel="stylesheet" href="/assets/css/escapadas.css">
 
@@ -221,7 +225,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
          ======================================== -->
     <section class="discovery-hero">
         <div class="container hero-content">
-            <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="hero-avatar"
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar"
                  onerror="this.style.display='none'">
             <h1 id="hero-title">Escapadas de Fim de Semana Saindo de ${escapeHtml(cidadeAtual.nome)}</h1>
             <p class="hero-subtitle" id="hero-subtitle">
@@ -325,7 +329,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
          BLOCO 8: EMPTY STATE (janela sem snapshot ainda)
          ======================================== -->
     <div class="discovery-empty" id="empty-state" style="${temDestinos ? 'display:none;' : ''}">
-        <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha"
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha"
              onerror="this.style.display='none'">
         <h3>Ainda sem preços para esta janela</h3>
         <p id="empty-message">A Tripinha atualiza os preços das escapadas duas vezes por dia. Volte em algumas horas ou escolha outra janela de datas.</p>
@@ -368,7 +372,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
          BLOCO 11: CTA FINAL
          ======================================== -->
     <section class="discovery-cta" id="cta-section">
-        <img src="/assets/images/tripinha/avatar-pensando.png" alt="Tripinha" class="cta-avatar"
+        <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="cta-avatar"
              onerror="this.style.display='none'">
         <h2>Quer viajar mais dias?</h2>
         <p>Veja o ranking completo de destinos baratos saindo de ${escapeHtml(cidadeAtual.nome)}, sem prender as datas.</p>
@@ -513,7 +517,7 @@ function renderJanelaChipHtml(janela, janelaAtiva) {
     const menorPreco = janela.snapshot?.destinos?.[0]?.preco || null;
     const feriadoClass = janela.categoria === 'feriado' ? ' janela-chip-feriado' : '';
     return `<button class="janela-chip${feriadoClass}${ativo ? ' active' : ''}" data-janela="${escapeHtml(janela.id)}"${ativo ? ' aria-current="true"' : ''}>
-            <span class="janela-chip-rotulo">${janela.categoria === 'feriado' ? '&#127958;&#65039; ' : ''}${escapeHtml(janela.rotulo)}</span>
+            <span class="janela-chip-rotulo">${escapeHtml(janela.rotulo)}</span>
             <span class="janela-chip-datas">${escapeHtml(janela.rotuloDatas)}${janela.categoria === 'feriado' && janela.feriado.folga === 0 && janela.feriado.estendeFimDeSemana ? ' · sem folga' : ''}</span>
             ${menorPreco ? `<span class="janela-chip-preco">a partir de R$ ${fmt(menorPreco)}</span>` : '<span class="janela-chip-preco janela-chip-preco-vazio">em breve</span>'}
         </button>`;
@@ -530,7 +534,6 @@ function renderFeriadoBarHtml(feriado, hoje, janelas) {
 
     return `
     <div class="feriado-bar" id="feriado-bar">
-        <span class="feriado-bar-emoji">&#128197;</span>
         <p class="feriado-bar-texto"><strong>${contagem}</strong> para ${escapeHtml(feriado.nome)} &middot; ${escapeHtml(descricaoEmenda(feriado))}</p>
         ${linkJanela}
     </div>`;

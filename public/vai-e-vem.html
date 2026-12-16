@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- vai-e-vem.html v1.1 (primeira versão registrada no cabeçalho)
+     v1.1: header compartilhado; topo padrão com a Tripinha em medalhão (benetrip-base.css); sem emoji em botões, labels e títulos;
+           chips de persona legíveis no topo laranja. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -41,6 +44,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <script src="/assets/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/benetrip-base.css">
 </head>
 <body>
 
@@ -54,19 +58,16 @@
     <!-- HERO -->
     <section class="hero-section" id="hero-section">
         <div class="container hero-content">
-            <div class="hero-avatar-circle">
-                <img src="assets/images/tripinha/tripinha-feliz.png" alt="Tripinha sorrindo"
-                     onerror="this.parentElement.style.display='none'">
-            </div>
-            <h1>Vai e Vem: sua rota de sempre pelo menor preço 🔁</h1>
+            <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="hero-avatar" width="104" height="104">
+            <h1>Vai e Vem: sua rota de sempre pelo menor preço</h1>
             <p>Visita a família em outra cidade? Namora à distância, trabalha ou estuda longe de casa?
                Escolha os dias da semana que você costuma ir e voltar, e a Tripinha fareja os próximos meses
-               pra mostrar quando a passagem tá valendo a pena. Chega de pesquisar a mesma rota toda hora! 🐕</p>
+               pra mostrar quando a passagem tá valendo a pena. Chega de pesquisar a mesma rota toda hora!</p>
             <div class="hero-personas">
-                <span class="persona-chip">👨‍👩‍👧 Ver a família</span>
-                <span class="persona-chip">❤️ Amor à distância</span>
-                <span class="persona-chip">💼 Trabalho em outra cidade</span>
-                <span class="persona-chip">🎓 Estudo fora</span>
+                <span class="persona-chip">Ver a família</span>
+                <span class="persona-chip">Amor à distância</span>
+                <span class="persona-chip">Trabalho em outra cidade</span>
+                <span class="persona-chip">Estudo fora</span>
             </div>
         </div>
     </section>
@@ -80,7 +81,7 @@
                     <!-- Origem + Destino -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="origem">📍 De onde você sai</label>
+                            <label for="origem">De onde você sai</label>
                             <div class="autocomplete-wrapper">
                                 <input type="text" id="origem" class="form-input"
                                        placeholder="Cidade onde você está"
@@ -91,7 +92,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="destino">🏠 Pra onde você sempre vai</label>
+                            <label for="destino">Pra onde você sempre vai</label>
                             <div class="autocomplete-wrapper">
                                 <input type="text" id="destino" class="form-input"
                                        placeholder="Cidade da família, do amor..."
@@ -105,20 +106,20 @@
                     <!-- Dias da semana -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label id="label-dias-ida">🛫 Dias que você pode ir</label>
+                            <label id="label-dias-ida">Dias que você pode ir</label>
                             <div class="dias-chips" id="dias-ida" role="group" aria-labelledby="label-dias-ida"></div>
                         </div>
                         <div class="form-group">
-                            <label id="label-dias-volta">🛬 Dias que você pode voltar</label>
+                            <label id="label-dias-volta">Dias que você pode voltar</label>
                             <div class="dias-chips" id="dias-volta" role="group" aria-labelledby="label-dias-volta"></div>
                         </div>
                     </div>
-                    <p class="dias-hint">💡 Cada ida combina com a volta seguinte naqueles dias. Por exemplo: ida na quinta + volta na segunda = o fim de semana estendido daquela semana.</p>
+                    <p class="dias-hint">Cada ida combina com a volta seguinte naqueles dias. Por exemplo: ida na quinta + volta na segunda = o fim de semana estendido daquela semana.</p>
 
                     <!-- Meses + Moeda -->
                     <div class="form-row">
                         <div class="form-group">
-                            <label id="label-meses">📆 Pesquisar quantos meses à frente?</label>
+                            <label id="label-meses">Pesquisar quantos meses à frente?</label>
                             <div class="meses-chips" id="meses-chips" role="group" aria-labelledby="label-meses">
                                 <button type="button" class="mes-chip" data-meses="1" aria-pressed="false">1 mês</button>
                                 <button type="button" class="mes-chip active" data-meses="2" aria-pressed="true" title="A janela conta 2 meses a partir de hoje e pode atravessar três meses do calendário">2 meses</button>
@@ -129,7 +130,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label id="label-moeda">💱 Moeda</label>
+                            <label id="label-moeda">Moeda</label>
                             <div class="currency-chips" role="group" aria-labelledby="label-moeda">
                                 <button type="button" class="currency-chip" data-currency="BRL" aria-pressed="true">R$</button>
                                 <button type="button" class="currency-chip" data-currency="USD" aria-pressed="false">US$</button>
@@ -140,7 +141,7 @@
 
                     <!-- Submit -->
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        🔍 Farejar Minha Rota
+                        Farejar Minha Rota
                     </button>
 
                 </form>
@@ -154,7 +155,7 @@
             <div class="loading-card">
                 <img src="assets/images/tripinha/avatar-pensando.png" alt="Tripinha buscando" class="loading-avatar"
                      onerror="this.style.display='none'">
-                <h2>🐕 Farejando todas as suas idas e voltas...</h2>
+                <h2>Farejando todas as suas idas e voltas...</h2>
                 <div class="progress-container">
                     <div class="progress-track">
                         <div class="progress-bar" id="progress-bar"></div>
@@ -175,7 +176,7 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        <p>🐕 Feito com amor pela Tripinha | Benetrip © 2026</p>
+        <p>Feito com amor pela Tripinha | Benetrip © 2026</p>
     </footer>
 
     <!-- SCRIPT -->
