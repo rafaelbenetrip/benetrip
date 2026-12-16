@@ -1,0 +1,67 @@
+/*
+ * BENETRIP TOKENS DE COR v1.0
+ * Única fonte de cor do site. Nenhuma página, CSS ou JS deve ter hex, rgb ou
+ * degradê solto: tudo usa var(--…) daqui.
+ *
+ * v1.0: primeira versão (Fase 1 do sistema de cores). Paleta da marca,
+ *       cores de ação, texto, fundo, borda, variação de preço, aviso, erro,
+ *       rodapé e foco. Contrastes conferidos em docs/cores/fase1-tokens.md.
+ *
+ * Exceções fora deste arquivo (aprovadas): <meta name="theme-color"> em
+ * #E87722, logo do Google no modal de login e ícone do WhatsApp em #25D366,
+ * além de ilustrações e imagens.
+ *
+ * Carregamento: <link rel="stylesheet" href="/assets/css/tokens.css"> antes
+ * de qualquer outro CSS. Na home (SSR) o servidor lê este arquivo e o embute
+ * no <style> junto com home-page.css.
+ */
+
+:root {
+    /* ===== Marca (decorativo) ===== */
+    --cor-marca-laranja: #E87722;      /* faixa do header, ícones, ilustração, bordas de destaque, borda do selecionado e do botão secundário */
+    --cor-marca-azul: #00A3E0;         /* logo, ícones, ilustração, borda tracejada. Nunca texto nem fundo de texto branco */
+
+    /* ===== Ação ===== */
+    --cor-acao: #E87722;               /* fundo do botão primário */
+    --cor-acao-texto: #21272A;         /* texto do botão primário (5,11:1) */
+    --cor-acao-hover: #EE8A3F;         /* hover do primário, mais claro (6,01:1 com texto escuro) */
+
+    /* ===== Texto ===== */
+    --cor-texto: #21272A;
+    --cor-texto-secundario: #5F6672;   /* 5,78:1 no branco; 5,35:1 no fundo da página */
+    --cor-texto-inverso: #FFFFFF;      /* texto sobre fundo escuro ou sobre --cor-queda */
+    --cor-laranja-texto: #B4530E;      /* laranja quando é texto sobre fundo claro (5,02:1) */
+    --cor-link: #0077A8;               /* links e textos informativos em azul (5,00:1) */
+
+    /* ===== Fundos ===== */
+    --cor-fundo-pagina: #F5F6F8;
+    --cor-fundo-card: #FFFFFF;
+    --cor-destaque-fundo: #FDF1E7;     /* só balão da Tripinha e item selecionado */
+    --cor-info-fundo: #E6F6FC;         /* só caixas de dica e informação neutra */
+
+    /* ===== Bordas ===== */
+    --cor-borda: #E5E7EB;              /* divisórias e contorno de card */
+
+    /* ===== Variação de preço ===== */
+    --cor-queda: #15803D;              /* preço caiu, opção barata (5,02:1) */
+    --cor-alta: #5F6672;               /* preço subiu, opção cara: cinza neutro, não vermelho */
+
+    /* ===== Cautela e erro ===== */
+    --cor-aviso-fundo: #FEF3C7;        /* viabilidade, não recomendado, bilhetes separados, conversão de moeda, fonte não verificada */
+    --cor-aviso-texto: #92400E;        /* texto e borda esquerda do aviso (6,37:1 no fundo do aviso) */
+    --cor-erro: #B91C1C;               /* só erro de formulário */
+
+    /* ===== Rodapé ===== */
+    --cor-rodape-fundo: #21272A;
+    --cor-rodape-texto: #FFFFFF;       /* 15,13:1 */
+    --cor-rodape-link: #D1D5DB;        /* 10,27:1 */
+
+    /* ===== Foco de teclado ===== */
+    --cor-foco: #0077A8;               /* contorno de 2px com afastamento de 2px */
+
+    /* ===== Sombra e sobreposição (o cinza escuro da marca com transparência) ===== */
+    --sombra-card: 0 2px 8px rgba(33, 39, 42, 0.08);
+    --sombra-elevada: 0 8px 24px rgba(33, 39, 42, 0.14);
+    --cor-sobreposicao: rgba(33, 39, 42, 0.5);        /* fundo atrás de modal e menu */
+    --cor-legenda-foto: rgba(33, 39, 42, 0.75);       /* faixa de legenda sobre foto, com texto branco (6,68:1 no pior caso) */
+}
