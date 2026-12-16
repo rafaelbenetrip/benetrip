@@ -51,6 +51,6 @@ As três páginas abrem em produção sem login. Não mudei nada.
 | `compararvoos.html` | `benetrip-places.js` | idem |
 | `multidatas.html` | `benetrip-places.js`, `vai-e-vem-promo.js` | idem, e o card da promo fica sem fundo e sem borda (a página responde 308 para `/comparar-voos`, então ninguém a vê) |
 
-Resolver é uma linha em cada página (`<link rel="stylesheet" href="/assets/css/tokens.css">`), mas mexe em página legada: fica para decisão do dono.
+Decisão do dono: não corrigir. Essas páginas entram na decisão de redirecionar ou apagar. No branch `claude/seguranca-admin-teste`, `chat.html`, `chat/index.html` e `destinos.html` já respondem 301 para `/descobrir-destinos`.
 
-**`assets/css/home.css` sem uso.** Nenhuma página nem função de `api/` carrega esse arquivo (a home usa `home-page.css`, embutido pelo `api/home-page.js`). Ficou de fora do grep de aceite e não foi alterado.
+**`assets/css/home.css` apagado.** Nenhuma página nem função de `api/` carregava esse arquivo (a home usa `home-page.css`, embutido pelo `api/home-page.js`). Saiu no commit seguinte ao da Fase 2, a pedido do dono.
