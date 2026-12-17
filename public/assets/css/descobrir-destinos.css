@@ -1,5 +1,9 @@
 /* ========================================
    DESCOBRIR DESTINOS - BENETRIP
+   v3.3 - Card de resultado inteiro leva ao Google Voos
+   v3.3: o link do botão cobre o card todo (como em Destinos Baratos e
+         Escapadas); tocar na foto ou no nome do destino abre a busca. O link
+         do mapa fica por cima e continua abrindo o Google Maps.
    v3.2 - Cores vindas de tokens.css (sistema de cores, fase 2)
    v3.1 - Família detalhada + Multi-select
    v3.1: moeda em real por padrão; a escolha de outra moeda virou o link
@@ -1885,4 +1889,43 @@ body {
     background: var(--cor-fundo-pagina);
     color: var(--cor-texto);
     border-color: var(--cor-marca-laranja);
+}
+
+/* ============================================================
+   v3.3 — CARD INTEIRO CLICÁVEL
+   Antes só o botão do fim do card levava ao Google Voos; tocar no
+   destino não fazia nada (no celular o botão fica bem abaixo da foto).
+   O ::after do botão se estende sobre o card: continua sendo um link de
+   verdade, sem JavaScript. Card sem link válido não tem botão, e então
+   nada é coberto.
+   ============================================================ */
+.top-destino,
+.destino-card,
+.surpresa-card {
+    position: relative;
+}
+
+.top-destino .btn-google-flights::after,
+.destino-card .btn-google-flights::after,
+.surpresa-card .btn-google-flights::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+/* Transform no botão o tornaria o bloco de referência do ::after: no
+   hover a área clicável encolheria para o botão e o card piscaria. */
+.top-destino .btn-google-flights:hover,
+.destino-card .btn-google-flights:hover,
+.surpresa-card .btn-google-flights:hover {
+    transform: none;
+}
+
+/* O link do mapa fica acima da área do card e abre o Google Maps */
+.top-destino .destino-mapa,
+.destino-card .destino-mapa,
+.surpresa-card .destino-mapa {
+    position: relative;
+    z-index: 1;
 }
