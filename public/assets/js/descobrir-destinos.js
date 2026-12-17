@@ -1,7 +1,10 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.5 - ESCOPO NACIONAL + FIX GEO
- * 
+ * Versão GOOGLE FLIGHTS v4.5.6 - ESCOPO NACIONAL + FIX GEO
+ *
+ * v4.5.6: origem agrupada (São Paulo, Rio, BH...) vai para o Google Voos pelo
+ *         código de cidade (/m/...), não pela lista de aeroportos repetidos,
+ *         que fazia o card abrir o Google Voos sem origem nem destino.
  * v4.5.5: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v4.5.4: formulário abre com a origem provável (?origem= vindo da home ou
  *         cidade do IP, via /api/sugestao-origem, sem API paga) e com as datas
@@ -1181,8 +1184,17 @@ const BenetripDiscovery = {
     getOrigemIataParaGoogleFlights() {
         const origem = this.state.formData.origem;
 
-        // v5.0: origem agregada → lista completa de aeroportos do grupo
-        // (o link do Google Flights aceita múltiplos aeroportos por trecho)
+        // v4.5.6: origem agregada → código de cidade do Google (/m/022pfm
+        // para São Paulo), que cobre todos os aeroportos dela. É o que o
+        // próprio Google Voos usa; com os aeroportos repetidos no trecho
+        // (GRU, CGH, VCP) o link abria sem origem nem destino.
+        if (origem.isCityCode && typeof BenetripFlightLinks !== 'undefined') {
+            const { codes } = BenetripFlightLinks.resolveAirports(origem, null);
+            if (codes.length > 0) {
+                this.log(`🏙️ Origem agrupada: ${origem.displayCode} → ${codes.join(', ')} no Google Voos`);
+                return codes;
+            }
+        }
         if (origem.isCityCode && origem.aeroportosIncluidos && origem.aeroportosIncluidos.length > 0) {
             this.log(`🏙️ Origem agrupada: ${origem.displayCode} → usando ${origem.aeroportosIncluidos.join(', ')} para Google Flights`);
             return origem.aeroportosIncluidos;

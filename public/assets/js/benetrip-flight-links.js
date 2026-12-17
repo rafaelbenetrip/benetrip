@@ -1,19 +1,21 @@
 /**
- * BENETRIP FLIGHT LINKS v1.1 — módulo compartilhado
+ * BENETRIP FLIGHT LINKS v1.2 — módulo compartilhado
  *
- * v1.1: CORREÇÃO — o Google Voos mudou onde lê os passageiros. Eles agora vão
- *       dentro do tfs (campo 8, um registro por pessoa), e o tfu vem zerado.
- *       Com o tfu antigo ({1:1,2:0,3:0}) o Google descartava origem e destino
- *       e abria a página inicial só com as datas: o card não levava à busca.
- *       Formato copiado de uma URL gerada pelo próprio Google em dez/2026.
+ * v1.2: CORREÇÃO — cidade agrupada (São Paulo, Rio, BH...) vai pelo código de
+ *       cidade do Google (/m/022pfm, tipo 3), como o próprio Google Voos faz
+ *       ao escolher "todos os aeroportos". Antes iam os aeroportos repetidos
+ *       no mesmo trecho (GRU, CGH, VCP), e o link abria o Google Voos sem
+ *       origem nem destino. Destinos Baratos e Escapadas, que mandam um
+ *       aeroporto só, continuavam funcionando.
+ * v1.1: passageiros dentro do tfs (campo 8, um registro por pessoa) e tfu
+ *       zerado, igual à URL que o próprio Google Voos gera (dez/2026).
  *
  * Regra transversal da auditoria: o link externo deve usar o aeroporto REAL
  * da tarifa encontrada. Quando a busca foi feita por cidade agregada (SAO,
  * RIO...) e o aeroporto da tarifa é conhecido (ex.: menor preço saiu de VCP),
  * o CTA abre exatamente esse aeroporto — nunca "o primeiro da lista" (GRU).
- * Quando o aeroporto real NÃO é conhecido, o link codifica TODOS os
- * aeroportos do grupo (o formato tfs do Google Flights aceita campos
- * repetidos por trecho), preservando a busca agregada.
+ * Quando o aeroporto real NÃO é conhecido, o link usa o código de cidade do
+ * Google, que cobre todos os aeroportos dela e preserva a busca agregada.
  *
  * Exposto em window.BenetripFlightLinks (browser) e module.exports (testes).
  */
@@ -45,7 +47,10 @@
         const b64 = typeof btoa !== 'undefined' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
         return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
-    function airportMsg(iata) { return [...varintField(1, 1), ...stringField(2, iata)]; }
+    // Tipo 1 = aeroporto (IATA); tipo 3 = cidade pelo código do Google (/m/...)
+    function airportMsg(code) {
+        return [...varintField(1, isCidadeGoogle(code) ? 3 : 1), ...stringField(2, code)];
+    }
 
     // Um trecho com 1..N aeroportos de origem e 1..N de destino
     function legMsg(date, originIatas, destIatas) {
@@ -55,10 +60,15 @@
         return bytes;
     }
 
+    function isIata(v) { return typeof v === 'string' && /^[A-Z]{3}$/i.test(v.trim()); }
+    // Código de entidade do Google (kgmid). Diferencia maiúsculas: não mexer.
+    function isCidadeGoogle(v) { return typeof v === 'string' && /^\/[mg]\/[0-9a-z_]+$/i.test(v.trim()); }
+
     function normList(value) {
         const arr = Array.isArray(value) ? value : [value];
-        return arr.filter(v => typeof v === 'string' && /^[A-Z]{3}$/i.test(v.trim()))
-            .map(v => v.trim().toUpperCase());
+        return arr
+            .filter(v => isIata(v) || isCidadeGoogle(v))
+            .map(v => (isIata(v) ? v.trim().toUpperCase() : v.trim()));
     }
 
     /**
@@ -75,6 +85,9 @@
         if (typeof lugar === 'string') {
             const codes = normList(lugar.split(','));
             return { codes, resolvido: codes.length > 1 ? 'grupo' : 'unico' };
+        }
+        if (lugar && lugar.isCityCode && isCidadeGoogle(lugar.code)) {
+            return { codes: [lugar.code.trim()], resolvido: 'grupo' };
         }
         if (lugar && lugar.isCityCode && Array.isArray(lugar.aeroportosIncluidos) && lugar.aeroportosIncluidos.length > 0) {
             return { codes: normList(lugar.aeroportosIncluidos), resolvido: 'grupo' };
@@ -103,7 +116,9 @@
 
     /**
      * Monta a URL do Google Flights.
-     * origins/destinations aceitam string IATA ou array de IATAs.
+     * origins/destinations aceitam IATA, código de cidade do Google (/m/...)
+     * ou array deles. Para cidade agrupada, prefira o código de cidade: o
+     * Google Voos deixou de abrir a busca com aeroportos repetidos no trecho.
      */
     function buildUrl({ origins, destinations, departDate, returnDate, adults = 1, children = 0, infants = 0, currency = 'BRL' }) {
         const o = normList(origins);
