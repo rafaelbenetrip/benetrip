@@ -54,16 +54,36 @@ test('origem agregada codifica os três aeroportos de São Paulo', () => {
     }
 });
 
-test('passageiros vão no tfu e datas na URL válida', () => {
+// Bytes do tfs/tfu de uma URL que o próprio Google Voos gerou (dez/2026)
+// para GRU⇄SSA, 10 a 15/02/2027, 2 adultos e 1 criança.
+const TFS_GOOGLE = 'CBwQAhoeEgoyMDI3LTAyLTEwagcIARIDR1JVcgcIARIDU1NBGh4SCjIwMjctMDItMTVqBwgBEgNTU0FyBwgBEgNHUlVAAUABQAJIAXABggELCP___________wGYAQE';
+const TFU_GOOGLE = 'EgYIABAAGAA';
+
+test('URL igual à que o Google Voos gera hoje (passageiros dentro do tfs)', () => {
     const url = links.buildUrl({
         origins: 'GRU', destinations: 'SSA',
-        departDate: '2026-11-12', returnDate: '2026-11-19',
-        adults: 2, children: 2, infants: 0, currency: 'BRL',
+        departDate: '2027-02-10', returnDate: '2027-02-15',
+        adults: 2, children: 1, infants: 0, currency: 'BRL',
     });
     const parsed = new URL(url);
     assert.equal(parsed.hostname, 'www.google.com');
-    assert.ok(parsed.searchParams.get('tfu'));
+    assert.equal(parsed.searchParams.get('tfs'), TFS_GOOGLE);
+    assert.equal(parsed.searchParams.get('tfu'), TFU_GOOGLE);
     assert.equal(parsed.searchParams.get('curr'), 'BRL');
+});
+
+test('cada passageiro vira um registro no tfs; bebê de colo é o tipo 4', () => {
+    const url = links.buildUrl({
+        origins: 'GRU', destinations: 'SSA',
+        departDate: '2027-02-10', returnDate: '2027-02-15',
+        adults: 2, children: 1, infants: 1,
+    });
+    const tfs = new URL(url).searchParams.get('tfs');
+    const raw = Buffer.from(tfs.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+    // campo 8 (varint) = byte 0x40 seguido do tipo
+    const tipos = [];
+    for (let i = 0; i < raw.length - 1; i++) if (raw[i] === 0x40 && raw[i + 1] <= 4) tipos.push(raw[i + 1]);
+    assert.deepEqual(tipos, [1, 1, 2, 4]);
 });
 
 test('só ida (sem returnDate) gera URL válida', () => {
