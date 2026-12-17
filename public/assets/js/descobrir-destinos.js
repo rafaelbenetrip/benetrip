@@ -1,7 +1,10 @@
 /**
  * BENETRIP - DESCOBRIR DESTINOS
- * Versão GOOGLE FLIGHTS v4.5.5 - ESCOPO NACIONAL + FIX GEO
- * 
+ * Versão GOOGLE FLIGHTS v4.5.6 - ESCOPO NACIONAL + FIX GEO
+ *
+ * v4.5.6: o card inteiro leva ao Google Voos (CSS v3.3), como em Destinos
+ *         Baratos e Escapadas. Destino sem aeroporto não ganha botão: o link
+ *         '#' reabria a própria página em vez da busca.
  * v4.5.5: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v4.5.4: formulário abre com a origem provável (?origem= vindo da home ou
  *         cidade do IP, via /api/sugestao-origem, sem API paga) e com as datas
@@ -1685,7 +1688,8 @@ const BenetripDiscovery = {
         const originIata = this.getOrigemIataParaGoogleFlights();
         
         const gerarLink = (d) => {
-            if (!d?.primary_airport) return '#';
+            // Sem aeroporto não há busca para abrir: sem link, sem botão
+            if (!d?.primary_airport) return '';
             return this.buildGoogleFlightsUrl(
                 originIata,
                 d.primary_airport,
@@ -1860,7 +1864,8 @@ const BenetripDiscovery = {
             const stopsTxt = stops === 0 ? 'Voo direto' : stops === 1 ? 'Voo com 1 parada' : `Voo com ${stops} paradas`;
             const link = d.primary_airport
                 ? this.buildGoogleFlightsUrl(originIata, d.primary_airport, dataIda, dataVolta, adultos, criancas, bebes, moeda)
-                : '#';
+                : '';
+            const href = this.safeHref(link);
             return `
                 <div class="destino-card destino-card-acima">
                     ${this.imagemHtml(d, 'alternativa')}
@@ -1870,7 +1875,7 @@ const BenetripDiscovery = {
                     <div class="acima-diferenca">+ ${this.formatarPreco(diff.diferenca, moeda)} acima do orçamento (+${diff.percentual}%)</div>
                     <div class="flight-info">✈️ ${stopsTxt}</div>
                     ${this.ciaHtml(d)}
-                    <a href="${this.safeHref(link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">Ver no Google Flights →</a>
+                    ${href ? `<a href="${href}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">Ver no Google Flights →</a>` : ''}
                 </div>`;
         }).join('');
         return `
@@ -2032,7 +2037,7 @@ const BenetripDiscovery = {
                                 ${epocaHtml(d)}
                                 ${negativoHtml(d)}
                                 ${dicaHtml(d)}
-                                <a href="${this.safeHref(d.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">${googleFlightsBtnIcon} ${googleFlightsBtnLabel} →</a>
+                                ${this.safeHref(d.link) ? `<a href="${this.safeHref(d.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">${googleFlightsBtnIcon} ${googleFlightsBtnLabel} →</a>` : ''}
                             </div>
                         `).join('')}
                     </div>
@@ -2058,9 +2063,9 @@ const BenetripDiscovery = {
                     ${epocaHtml(destinos.surpresa)}
                     ${negativoHtml(destinos.surpresa)}
                     ${dicaHtml(destinos.surpresa)}
-                    <a href="${this.safeHref(destinos.surpresa.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">
+                    ${this.safeHref(destinos.surpresa.link) ? `<a href="${this.safeHref(destinos.surpresa.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights">
                         ${googleFlightsBtnIcon} Descobrir no Google Flights ✈️
-                    </a>
+                    </a>` : ''}
                 </div>
             `;
         }
@@ -2099,9 +2104,9 @@ const BenetripDiscovery = {
                 ${epocaHtml(destinos.top_destino)}
                 ${negativoHtml(destinos.top_destino)}
                 ${dicaHtml(destinos.top_destino)}
-                <a href="${this.safeHref(destinos.top_destino.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights btn-google-flights-destaque">
+                ${this.safeHref(destinos.top_destino.link) ? `<a href="${this.safeHref(destinos.top_destino.link)}" target="_blank" rel="noopener" class="btn-ver-voos btn-google-flights btn-google-flights-destaque">
                     ${googleFlightsBtnIcon} ${googleFlightsBtnLabel} ✈️
-                </a>
+                </a>` : ''}
             </div>
             ${alternativasHtml}
             ${surpresaHtml}
