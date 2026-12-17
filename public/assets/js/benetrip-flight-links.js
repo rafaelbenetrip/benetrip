@@ -1,11 +1,5 @@
 /**
- * BENETRIP FLIGHT LINKS v1.1 — módulo compartilhado
- *
- * v1.1: CORREÇÃO — o Google Voos mudou onde lê os passageiros. Eles agora vão
- *       dentro do tfs (campo 8, um registro por pessoa), e o tfu vem zerado.
- *       Com o tfu antigo ({1:1,2:0,3:0}) o Google descartava origem e destino
- *       e abria a página inicial só com as datas: o card não levava à busca.
- *       Formato copiado de uma URL gerada pelo próprio Google em dez/2026.
+ * BENETRIP FLIGHT LINKS v1.0 — módulo compartilhado
  *
  * Regra transversal da auditoria: o link externo deve usar o aeroporto REAL
  * da tarifa encontrada. Quando a busca foi feita por cidade agregada (SAO,
@@ -85,22 +79,6 @@
         return { codes: [], resolvido: null };
     }
 
-    // Passageiros no tfs, um registro por pessoa (enum do Google Voos):
-    // 1 = adulto, 2 = criança, 3 = bebê com assento, 4 = bebê de colo.
-    // Os bebês da Benetrip são "de colo, até 2 anos" → 4.
-    const PAX_ADULTO = 1;
-    const PAX_CRIANCA = 2;
-    const PAX_BEBE_COLO = 4;
-
-    // Campo 16 da URL do Google: {1: 2^64 - 1} (sem limite de preço). Varint
-    // de 64 bits não cabe no helper de 32 bits, por isso vai em bytes.
-    const SEM_LIMITE_PRECO = [0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
-
-    // tfu como o Google gera hoje: {2: {1:0, 2:0, 3:0}}
-    const TFU_ZERADO = toBase64Url(messageField(2, [
-        ...varintField(1, 0), ...varintField(2, 0), ...varintField(3, 0),
-    ]));
-
     /**
      * Monta a URL do Google Flights.
      * origins/destinations aceitam string IATA ou array de IATAs.
@@ -116,27 +94,20 @@
             ...messageField(3, legMsg(departDate, o, d)),
         ];
         if (returnDate) tfsBytes.push(...messageField(3, legMsg(returnDate, d, o)));
+        tfsBytes.push(...varintField(14, 1));
 
-        const nAdultos = Math.max(1, adults | 0);
-        const nCriancas = Math.max(0, children | 0);
-        const nBebes = Math.max(0, infants | 0);
-        for (let i = 0; i < nAdultos; i++) tfsBytes.push(...varintField(8, PAX_ADULTO));
-        for (let i = 0; i < nCriancas; i++) tfsBytes.push(...varintField(8, PAX_CRIANCA));
-        for (let i = 0; i < nBebes; i++) tfsBytes.push(...varintField(8, PAX_BEBE_COLO));
-
-        tfsBytes.push(
-            ...varintField(9, 1),                       // classe econômica
-            ...varintField(14, 1),
-            ...messageField(16, SEM_LIMITE_PRECO),
-            ...varintField(19, returnDate ? 1 : 2),     // 1 = ida e volta, 2 = só ida
-        );
+        const tfu = toBase64Url(messageField(2, [
+            ...varintField(1, Math.max(1, adults | 0)),
+            ...varintField(2, Math.max(0, children | 0)),
+            ...varintField(3, Math.max(0, infants | 0)),
+        ]));
 
         const currMap = { BRL: 'BRL', USD: 'USD', EUR: 'EUR' };
         const hlMap = { BRL: 'pt-BR', USD: 'en', EUR: 'en' };
         const glMap = { BRL: 'br', USD: 'us', EUR: 'de' };
         const params = new URLSearchParams();
         params.set('tfs', toBase64Url(tfsBytes));
-        params.set('tfu', TFU_ZERADO);
+        params.set('tfu', tfu);
         params.set('curr', currMap[currency] || 'BRL');
         params.set('hl', hlMap[currency] || 'pt-BR');
         params.set('gl', glMap[currency] || 'br');
