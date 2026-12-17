@@ -1,4 +1,7 @@
-// api/cron/instagram-post.js - Cron Job de Post Automático no Instagram v2.0
+// api/cron/instagram-post.js - Cron Job de Post Automático no Instagram v2.1
+//
+// v2.1: autenticação falha fechada (api/_lib/cron-auth.js). Sem CRON_SECRET
+//       definida responde 503 e não faz nada; antes, a rota ficava aberta.
 //
 // Roda diariamente via Vercel Cron. Cada dia da semana publica um FORMATO diferente.
 //
@@ -14,6 +17,8 @@
 // TRIGGER: Vercel Cron (1x/dia às 12:00 UTC = 9:00 BRT)
 // MANUAL: GET /api/cron/instagram-post?key=CRON_SECRET
 // PREVIEW: GET /api/cron/instagram-post?key=CRON_SECRET&preview=true
+
+import { verificarCronSecret } from '../_lib/cron-auth.js';
 
 export const maxDuration = 120;
 
@@ -41,16 +46,13 @@ const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
 
-    // Auth
-    const authHeader = req.headers['authorization'];
-    const cronSecret = process.env.CRON_SECRET;
-    const queryKey = req.query?.key;
-    const isVercelCron = authHeader === `Bearer ${cronSecret}`;
-    const isManualWithKey = queryKey && queryKey === cronSecret;
-
-    if (cronSecret && !isVercelCron && !isManualWithKey) {
-        return res.status(401).json({ error: 'Não autorizado' });
+    // Auth: falha fechada (sem CRON_SECRET responde 503 e não gera nem publica)
+    const auth = verificarCronSecret(req);
+    if (!auth.ok) {
+        return res.status(auth.status).json({ error: auth.erro });
     }
+    // Daqui em diante a variável existe: repassa o segredo às rotas internas
+    const cronSecret = process.env.CRON_SECRET;
 
     const isPreview = req.query?.preview === 'true';
     const formatoOverride = req.query?.formato || null;
@@ -87,7 +89,7 @@ export default async function handler(req, res) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': cronSecret ? `Bearer ${cronSecret}` : '',
+                'Authorization': `Bearer ${cronSecret}`,
             },
             body: JSON.stringify({ formato }),
         });
@@ -135,7 +137,7 @@ export default async function handler(req, res) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': cronSecret ? `Bearer ${cronSecret}` : '',
+                'Authorization': `Bearer ${cronSecret}`,
             },
             body: JSON.stringify({
                 imageUrl,

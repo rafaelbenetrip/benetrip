@@ -1,4 +1,7 @@
-// api/instagram/publish.js - Publicador no Instagram via Graph API v1.0
+// api/instagram/publish.js - Publicador no Instagram via Graph API v1.1
+//
+// v1.1: autenticação falha fechada (api/_lib/cron-auth.js). Sem CRON_SECRET
+//       definida responde 503; antes, a rota ficava aberta a qualquer um.
 //
 // Publica posts no Instagram Business usando a Meta Graph API.
 //
@@ -34,6 +37,8 @@
 // 5. Use o page_access_token como INSTAGRAM_ACCESS_TOKEN
 // 6. Obtenha o Instagram Business ID:
 //    GET https://graph.facebook.com/v19.0/{PAGE_ID}?fields=instagram_business_account&access_token={PAGE_TOKEN}
+
+import { verificarCronSecret } from '../_lib/cron-auth.js';
 
 export const maxDuration = 60;
 
@@ -163,15 +168,10 @@ export default async function handler(req, res) {
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'POST') return res.status(405).json({ error: 'Apenas POST' });
 
-    // Autenticação
-    const authHeader = req.headers['authorization'];
-    const cronSecret = process.env.CRON_SECRET;
-    const isAuth = (cronSecret && authHeader === `Bearer ${cronSecret}`) ||
-                   (cronSecret && req.query?.key === cronSecret) ||
-                   !cronSecret;
-
-    if (!isAuth) {
-        return res.status(401).json({ error: 'Não autorizado' });
+    // Autenticação: falha fechada (sem CRON_SECRET responde 503 e não publica)
+    const auth = verificarCronSecret(req);
+    if (!auth.ok) {
+        return res.status(auth.status).json({ error: auth.erro });
     }
 
     // Verificar variáveis de ambiente
