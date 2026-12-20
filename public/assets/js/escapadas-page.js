@@ -1,5 +1,10 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.7
+ * BENETRIP ESCAPADAS PAGE v1.8
+ * v1.8: seletor "Aeroportos de saída" (São Paulo, Rio, Campinas): marcar e
+ *       desmarcar junta de novo as janelas no navegador, sem fetch. Card diz
+ *       de onde sai e o Google Flights abre desse aeroporto. Congonhas e
+ *       Santos Dumont na busca abrem a página da cidade só com eles marcados;
+ *       sem preços diários deles ainda, seguem em tempo real como antes.
  * v1.7: busca de cidade só por itens da lista: cidades com preços diários,
  *       Congonhas e Santos Dumont e aeroportos do Brasil pelo autocomplete
  *       (benetrip-places.js), que rodam em tempo real com aviso da Tripinha.
@@ -30,6 +35,7 @@ const EscapadasPage = {
         origemNome: 'São Paulo',
         origemManual: false,   // true = cidade fora das 30, busca ao vivo
         liveLimite: false,     // true = a busca ao vivo chegou ao limite do dia
+        grupo: null,           // seletor de aeroportos (SSR): { aeroportos, marcados, marcadosPadrao }
         janelas: [],
         janelaAtiva: null,     // objeto da janela ativa
         liveDestinos: {},      // { janelaId: [...] } resultados da busca ao vivo
@@ -55,6 +61,10 @@ const EscapadasPage = {
         this.state.origemSlug = inicial.origemSlug || null;
         this.state.janelas = inicial.janelas;
         this.state.janelaAtiva = inicial.janelas.find(j => j.id === inicial.janelaAtiva) || inicial.janelas[0] || null;
+        this.state.grupo = inicial.grupo || null;
+        // Com seletor, os destinos de cada janela vêm por aeroporto e são
+        // juntados aqui (o HTML do servidor já mostra o mesmo resultado)
+        if (this.state.grupo) this.recombinarJanelas();
         this.state.destinosFiltrados = [...(this.state.janelaAtiva?.destinos || [])];
         this.cidadesAutomaticas = inicial.cidadesAutomaticas || [];
         this.aeroportosExtras = inicial.aeroportosExtras || [];
@@ -62,6 +72,15 @@ const EscapadasPage = {
 
         this.bindEvents();
         this.setupMedicao();
+
+        // Congonhas ou Santos Dumont pedidos pela busca (?aeroportos=cgh) e
+        // ainda sem preços diários: busca em tempo real, como antes do seletor
+        const pedido = (new URLSearchParams(location.search).get('aeroportos') || '').toUpperCase();
+        const extraPedido = this.aeroportosExtras.find(a => a.codigo === pedido);
+        if (extraPedido && !this.state.grupo?.aeroportos.some(a => a.codigo === pedido && a.disponivel)) {
+            this.selecionarCidadeLive(extraPedido.codigo, extraPedido.nome, { extra: true });
+            return;
+        }
 
         // Deep link de busca ao vivo (?origem=RAO): links compartilhados de
         // cidades fora das 30 reconstroem a busca ao abrir
@@ -91,7 +110,7 @@ const EscapadasPage = {
             if (!acao && !card) return;
             const item = e.target.closest('.dest-item');
             const principal = item?.querySelector('a.dest-card') || card;
-            const dados = { origem: this.state.origemAtual, destino: principal?.dataset.aeroporto };
+            const dados = { origem: principal?.dataset.origem || this.state.origemAtual, destino: principal?.dataset.aeroporto };
 
             if (acao) {
                 if ((acao.getAttribute('href') || '').startsWith('/roteiro-viagem')) A.montarRoteiro('escapadas', dados);
@@ -173,6 +192,12 @@ const EscapadasPage = {
                 if (escolha) this.escolherSugestao(escolha);
             });
         }
+
+        // === AEROPORTOS DE SAÍDA ===
+        document.getElementById('aeroportos-selector')?.addEventListener('click', (e) => {
+            const chip = e.target.closest('.aeroporto-chip');
+            if (chip) this.toggleAeroporto(chip.dataset.aeroporto);
+        });
 
         // === SELETOR DE JANELA ===
         document.getElementById('janela-selector')?.addEventListener('click', (e) => {
@@ -291,7 +316,7 @@ const EscapadasPage = {
     },
 
     // Escolha de um item da lista (clique ou Enter). Congonhas e Santos
-    // Dumont ainda não têm página: buscam em tempo real.
+    // Dumont abrem a página da cidade só com eles marcados.
     escolherSugestao(escolha) {
         const suggestions = document.getElementById('city-suggestions');
         if (suggestions) suggestions.style.display = 'none';
@@ -303,9 +328,104 @@ const EscapadasPage = {
 
         if (escolha.tipo === 'diario') {
             window.location.href = escolha.slug === 'sao-paulo' ? '/escapadas' : `/escapadas/${escolha.slug}`;
+        } else if (escolha.tipo === 'extra' && this.caminhoDoExtra(escolha.codigo)) {
+            window.location.href = this.caminhoDoExtra(escolha.codigo);
         } else {
             this.selecionarCidadeLive(escolha.codigo, escolha.nome, { extra: escolha.tipo === 'extra' });
         }
+    },
+
+    // /escapadas?aeroportos=cgh ou /escapadas/rio-de-janeiro?aeroportos=sdu
+    caminhoDoExtra(codigo) {
+        const extra = this.aeroportosExtras.find(a => a.codigo === codigo);
+        const cidade = extra && this.cidadesAutomaticas.find(c => c.codigo === extra.cidade);
+        if (!cidade) return null;
+        const base = cidade.slug === 'sao-paulo' ? '/escapadas' : `/escapadas/${cidade.slug}`;
+        return `${base}?aeroportos=${codigo.toLowerCase()}`;
+    },
+
+    // ============================================================
+    // AEROPORTOS DE SAÍDA: marcar/desmarcar junta as janelas no cliente
+    // ============================================================
+    toggleAeroporto(codigo) {
+        const g = this.state.grupo;
+        if (!g || this.state.origemManual) return;
+        if (!g.aeroportos.some(a => a.codigo === codigo && a.disponivel)) return;
+        const marcados = new Set(g.marcados);
+        if (marcados.has(codigo)) {
+            if (marcados.size === 1) return; // pelo menos um fica marcado
+            marcados.delete(codigo);
+        } else {
+            marcados.add(codigo);
+        }
+        g.marcados = g.aeroportos.map(a => a.codigo).filter(c => marcados.has(c));
+        window.BenetripAnalytics?.aeroportosSaida('escapadas', { aeroportos: g.marcados });
+
+        // URL sem parâmetro quando volta ao padrão da cidade
+        const url = new URL(location.href);
+        if (g.marcados.join(',') === (g.marcadosPadrao || []).join(',')) url.searchParams.delete('aeroportos');
+        else url.searchParams.set('aeroportos', g.marcados.join(',').toLowerCase());
+        history.replaceState(history.state, '', url.pathname + url.search);
+
+        document.querySelectorAll('#aeroportos-selector .aeroporto-chip').forEach(chip => {
+            const marcado = g.marcados.includes(chip.dataset.aeroporto);
+            chip.classList.toggle('active', marcado);
+            chip.setAttribute('aria-pressed', String(marcado));
+        });
+
+        this.recombinarJanelas();
+        this.atualizarChipsJanela();
+        const heroSub = document.getElementById('hero-subtitle');
+        if (heroSub) heroSub.textContent = `Fins de semana e feriados nacionais saindo de ${this.state.origemNome} (${this.rotuloAeroportos(g.marcados)}), com preço real por data. Para quem não está de férias.`;
+        this.resetarFiltros();
+        this.renderizar();
+    },
+
+    // Mesma regra de combinarEscapadas (api/_lib/escapadas-shared.js): por
+    // destino, o voo que cabe na janela ganha de um mais barato que não cabe;
+    // depois ordena por viabilidade e preço.
+    recombinarJanelas() {
+        const g = this.state.grupo;
+        const O = window.BenetripOrigens;
+        if (!g || !O) return;
+        const nomes = Object.fromEntries(g.aeroportos.map(a => [a.codigo, a.nome]));
+        const peso = (d) => this.pesoViabilidade(d);
+        for (const j of this.state.janelas) {
+            const porAeroporto = j.porAeroporto || {};
+            const comDados = g.marcados.filter(c => Array.isArray(porAeroporto[c]) && porAeroporto[c].length > 0);
+            if (comDados.length === 0) {
+                j.destinos = [];
+                j.dataSnapshot = null;
+                continue;
+            }
+            j.destinos = O.combinarDestinos(porAeroporto, comDados, nomes, 50, peso)
+                .sort((a, b) => (peso(a) - peso(b)) || ((a.preco || 0) - (b.preco || 0)))
+                .map((d, i) => Object.assign({}, d, { posicao: i + 1 }));
+            j.dataSnapshot = comDados.map(c => (j.datas || {})[c]).filter(Boolean).sort()[0] || null;
+        }
+    },
+
+    // Peso do servidor (ordenarPorViabilidade): boa e aceitável juntas
+    pesoViabilidade(d) {
+        return ({ boa: 0, aceitavel: 0, desconhecida: 1, inviavel: 2 })[d?.viabilidade?.nivel] ?? 1;
+    },
+
+    // "a partir de R$ X" de cada janela, com os aeroportos marcados
+    atualizarChipsJanela() {
+        for (const j of this.state.janelas) {
+            const el = document.querySelector(`.janela-chip[data-janela="${j.id}"] .janela-chip-preco`);
+            if (!el) continue;
+            const preco = j.destinos?.[0]?.preco;
+            el.textContent = preco ? `a partir de R$ ${this.fmt(preco)}` : 'em breve';
+            el.classList.toggle('janela-chip-preco-vazio', !preco);
+        }
+    },
+
+    // "Guarulhos, Congonhas e Viracopos"
+    rotuloAeroportos(codigos) {
+        const nomes = Object.fromEntries((this.state.grupo?.aeroportos || []).map(a => [a.codigo, a.nome]));
+        const lista = codigos.map(c => nomes[c] || c);
+        return lista.length <= 1 ? (lista[0] || '') : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
     },
 
     // ============================================================
@@ -318,6 +438,9 @@ const EscapadasPage = {
         this.state.origemAtual = iata;
         this.state.origemNome = nome;
         this.state.liveDestinos = {};
+        // Busca ao vivo sai de um aeroporto só: o seletor da cidade some
+        this.state.grupo = null;
+        document.getElementById('aeroportos-selector')?.remove();
 
         document.querySelectorAll('.origin-chip').forEach(c => c.classList.remove('active'));
         document.querySelectorAll('.janela-chip-preco').forEach(el => { el.textContent = 'buscar'; el.classList.add('janela-chip-preco-vazio'); });
@@ -325,7 +448,8 @@ const EscapadasPage = {
         const heroTitle = document.getElementById('hero-title');
         if (heroTitle) heroTitle.textContent = `Escapadas de Fim de Semana Saindo de ${nome}`;
         const heroSub = document.getElementById('hero-subtitle');
-        const rotulo = nome === iata ? iata : `${nome} (${iata})`;
+        // "São Paulo (Congonhas)" vira "São Paulo (Congonhas, CGH)", sem parêntese duplo
+        const rotulo = nome === iata ? iata : (/\)$/.test(nome) ? nome.replace(/\)$/, `, ${iata})`) : `${nome} (${iata})`);
         if (heroSub) heroSub.textContent = extra
             ? `A Tripinha busca agora, em tempo real, os voos saindo de ${rotulo}, nas datas exatas de cada janela. Os valores são deste momento.`
             : `${rotulo} ainda não tem preços diários por aqui, então a Tripinha busca agora, em tempo real, nas datas exatas de cada janela. Os valores são deste momento.`;
@@ -603,9 +727,10 @@ const EscapadasPage = {
         const sourceEl = document.querySelector('.active-city-source');
         // No modo ao vivo o aviso fica à vista depois da busca (o topo some no celular)
         if (sourceEl) {
+            const g = this.state.grupo;
             sourceEl.textContent = this.state.origemManual
                 ? `ida e volta · ${this.state.origemNome} · busca em tempo real, valores deste momento`
-                : `ida e volta · ${this.state.origemNome}`;
+                : `ida e volta · ${this.state.origemNome}${g ? ` (${g.marcados.join(', ')})` : ''}`;
         }
 
         // No modo ao vivo, o chip da janela mostra o menor preço encontrado
@@ -706,11 +831,12 @@ const EscapadasPage = {
     // da janela (link real: imune a bloqueio de popup, funciona com clique do
     // meio). Sem código IATA cai no calendário interno de preços.
     hrefDoDestino(d) {
+        const origem = d.origem || this.state.origemAtual;
         if (d.aeroporto && d.data_ida && d.data_volta) {
-            return this.buildGoogleFlightsUrl(this.state.origemAtual, d.aeroporto, d.data_ida, d.data_volta);
+            return this.buildGoogleFlightsUrl(origem, d.aeroporto, d.data_ida, d.data_volta);
         }
         const params = new URLSearchParams({
-            origem: this.state.origemAtual,
+            origem,
             destino: d.aeroporto || d.nome,
             nome: d.nome,
         });
@@ -811,7 +937,7 @@ const EscapadasPage = {
 
     hrefSemanaMaisBarata(d) {
         const params = new URLSearchParams({
-            origem: String(this.state.origemAtual || '').toUpperCase(),
+            origem: String(d.origem || this.state.origemAtual || '').toUpperCase(),
             destino: String(d.aeroporto || '').toUpperCase(),
             nome: d.nome || '',
         });
@@ -823,7 +949,7 @@ const EscapadasPage = {
     },
 
     renderAcoesCard(d) {
-        const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(this.state.origemAtual || ''));
+        const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(d.origem || this.state.origemAtual || ''));
         const nome = this.esc(d.nome);
         return `<div class="dest-acoes">
                 <a class="dest-acao" href="${this.esc(this.hrefMontarRoteiro(d))}" aria-label="Montar roteiro em ${nome}">Montar roteiro</a>
@@ -865,7 +991,7 @@ const EscapadasPage = {
 
         return `
             <article class="dest-item">
-            <a class="dest-card${!viab.recomendavel ? ' dest-card-inviavel' : ''}" href="${this.safeHref(this.hrefDoDestino(d))}" target="_blank" rel="noopener nofollow" data-aeroporto="${this.esc(aeroporto)}" data-nome="${nome}" data-duracao="${noites || ''}" data-ida="${this.esc(d.data_ida || '')}" data-volta="${this.esc(d.data_volta || '')}">
+            <a class="dest-card${!viab.recomendavel ? ' dest-card-inviavel' : ''}" href="${this.safeHref(this.hrefDoDestino(d))}" target="_blank" rel="noopener nofollow"${d.origem ? ` data-origem="${this.esc(d.origem)}"` : ''} data-aeroporto="${this.esc(aeroporto)}" data-nome="${nome}" data-duracao="${noites || ''}" data-ida="${this.esc(d.data_ida || '')}" data-volta="${this.esc(d.data_volta || '')}">
                 <div class="dest-card-inner">
                     <div class="dest-image-wrapper">
                         <img class="dest-image" src="${imgSrc}" alt="${nome}" loading="lazy"
@@ -882,6 +1008,7 @@ const EscapadasPage = {
                             <h3 class="dest-name">${nome}</h3>
                             <p class="dest-country">${pais}${vooTexto ? ` · ${vooTexto}` : ''}</p>
                         </div>
+                        ${d.saida ? `<p class="dest-saida">Sai de ${this.esc(d.saida)} (${this.esc(d.origem)})</p>` : ''}
                         ${disclosure}
                         <div class="dest-tags">${estilosTags}</div>
                         ${periodo ? `<div class="dest-dates" title="Ida e volta nas datas da janela selecionada">
@@ -969,6 +1096,10 @@ const EscapadasPage = {
         const params = new URLSearchParams();
         if (this.state.janelaAtiva) params.set('janela', this.state.janelaAtiva.id);
         if (this.state.origemManual) params.set('origem', this.state.origemAtual);
+        const g = this.state.grupo;
+        if (g && g.marcados.join(',') !== (g.marcadosPadrao || []).join(',')) {
+            params.set('aeroportos', g.marcados.join(',').toLowerCase());
+        }
         const qs = params.toString();
         return qs ? `${base}?${qs}` : base;
     },

@@ -1,4 +1,7 @@
-// api/_lib/escapadas-shared.js - BENETRIP ESCAPADAS SHARED v1.1
+// api/_lib/escapadas-shared.js - BENETRIP ESCAPADAS SHARED v1.2
+// v1.2: combinarEscapadas() junta as janelas dos aeroportos marcados (São
+//       Paulo, Rio, Campinas): por destino, vence o voo que cabe na janela e,
+//       entre esses, o mais barato. pesoViabilidade() exportado.
 // v1.1: estilos nacionais vêm do mapa fixo (destination-styles.js), na gravação
 //       e na leitura; "boa" e "aceitável" passam a ser um só grupo ordenado por
 //       preço (Porto Velho a R$ 2.947 ficava atrás de destinos de R$ 3.300).
@@ -23,7 +26,7 @@ import {
     MIN_DIAS_FERIADO,
     MAX_DIAS_FERIADO,
 } from './feriados.js';
-import { calcularVariacoesHistorico } from './discovery-shared.js';
+import { calcularVariacoesHistorico, combinarDestinos, MAX_DESTINOS_COMBINADOS } from './discovery-shared.js';
 import { estilosConhecidos, aplicarEstilosConhecidos } from './destination-styles.js';
 import { avaliarViabilidade, NIVEL, separarPorViabilidade as separarViabilidade } from './travel-viability.js';
 
@@ -375,15 +378,25 @@ export function selecionarEFormatarDestinos(destinosRaw, janela) {
 // O selo de viabilidade continua no card. Reatribui `posicao` para bater com
 // a ordem exibida. A separação em duas listas (principal x seção fechada)
 // acontece na renderização, via separarPorViabilidade().
+const PESO_VIABILIDADE = { [NIVEL.BOA]: 0, [NIVEL.ACEITAVEL]: 0, [NIVEL.DESCONHECIDA]: 1, [NIVEL.INVIAVEL]: 2 };
+
+export function pesoViabilidade(d) {
+    return PESO_VIABILIDADE[d?.viabilidade?.nivel] ?? 1;
+}
+
 export function ordenarPorViabilidade(destinos) {
-    const peso = { [NIVEL.BOA]: 0, [NIVEL.ACEITAVEL]: 0, [NIVEL.DESCONHECIDA]: 1, [NIVEL.INVIAVEL]: 2 };
     return [...destinos]
-        .sort((a, b) => {
-            const pa = peso[a.viabilidade?.nivel] ?? 1;
-            const pb = peso[b.viabilidade?.nivel] ?? 1;
-            return pa - pb || (a.preco || 0) - (b.preco || 0);
-        })
+        .sort((a, b) => pesoViabilidade(a) - pesoViabilidade(b) || (a.preco || 0) - (b.preco || 0))
         .map((d, i) => ({ ...d, posicao: i + 1 }));
+}
+
+// Seletor de aeroportos: junta os destinos de uma janela vindos de cada
+// aeroporto marcado. Por destino, o voo que cabe na janela ganha de um mais
+// barato que não cabe. Espelhado em public/assets/js/escapadas-page.js.
+export function combinarEscapadas(porAeroporto, marcados, nomes = {}) {
+    return ordenarPorViabilidade(
+        combinarDestinos(porAeroporto, marcados, nomes, MAX_DESTINOS_COMBINADOS, pesoViabilidade)
+    );
 }
 
 // ============================================================

@@ -1,4 +1,6 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.7
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.8
+// v1.8: rótulo e HTML do seletor de aeroportos passam a vir de
+//       discovery-shared.js (a /escapadas usa o mesmo seletor).
 // v1.7: seletor "Aeroportos de saída" em São Paulo (GRU, CGH, VCP), Rio (GIG,
 //       SDU) e Campinas (VCP + GRU, CGH): a página junta os snapshots dos
 //       aeroportos marcados (?aeroportos=gru,cgh) e cada card diz de onde
@@ -37,6 +39,8 @@ import {
     aeroportosMarcados,
     combinarDestinos,
     nomesDosAeroportos,
+    rotuloAeroportos,
+    renderSeletorAeroportosHtml,
     encontrarCidadePorSlug,
     fetchSnapshotComVariacao,
     fmt,
@@ -164,27 +168,6 @@ async function montarGrupo(grupo, cidadeAtual, snapshotPrincipal, paramAeroporto
             datas,
         },
     };
-}
-
-function rotuloAeroportos(codigos, nomes) {
-    const lista = codigos.map((c) => nomes[c] || c);
-    return lista.length <= 1 ? (lista[0] || '') : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
-}
-
-function renderSeletorAeroportosHtml(grupoInfo) {
-    const opcoes = grupoInfo.aeroportos.filter((a) => a.disponivel);
-    if (opcoes.length < 2) return '';
-    const chips = opcoes.map((a) => {
-        const marcado = grupoInfo.marcados.includes(a.codigo);
-        return `<button type="button" class="aeroporto-chip${marcado ? ' active' : ''}" data-aeroporto="${escapeHtml(a.codigo)}" aria-pressed="${marcado}">${escapeHtml(a.nome)} <span class="aeroporto-chip-codigo">${escapeHtml(a.codigo)}</span></button>`;
-    }).join('\n            ');
-    return `
-    <div class="aeroportos-selector" id="aeroportos-selector" role="group" aria-label="Aeroportos de saída">
-        <span class="aeroportos-label">Aeroportos de saída</span>
-        <div class="aeroportos-chips">
-            ${chips}
-        </div>
-    </div>`;
 }
 
 // ============================================================
