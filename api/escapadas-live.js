@@ -1,4 +1,6 @@
-// api/escapadas-live.js - BENETRIP ESCAPADAS AO VIVO v1.0
+// api/escapadas-live.js - BENETRIP ESCAPADAS AO VIVO v1.1
+// v1.1: limite diário da busca ao vivo por IP e total (api/_lib/limite-ao-vivo.js);
+//       acima dele, HTTP 429 sem cache.
 // Busca escapadas em tempo real para QUALQUER cidade de origem (fora das 30
 // com snapshot diário), sempre presa a uma janela ativa (fds ou feriado).
 //
@@ -15,6 +17,7 @@
 //   cards ficam idênticos aos das cidades automáticas.
 
 import { janelasAtivas, hojeISO, buscarDestinosJanela, selecionarEFormatarDestinos } from './_lib/escapadas-shared.js';
+import { verificarERegistrar, MENSAGEM_LIMITE } from './_lib/limite-ao-vivo.js';
 
 export const maxDuration = 60;
 
@@ -41,6 +44,13 @@ export default async function handler(req, res) {
             error: 'janela inválida ou não está mais ativa',
             janelasAtivas: janelas.map((j) => j.id),
         });
+    }
+
+    // Só chega aqui o que a CDN não respondeu do cache (30 min por origem+janela)
+    const limite = await verificarERegistrar({ pagina: 'escapadas', req, origem });
+    if (!limite.permitido) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(429).json({ success: false, error: 'limite', motivo: limite.motivo, message: MENSAGEM_LIMITE });
     }
 
     try {

@@ -1,4 +1,10 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.5
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.7
+// v1.7: seletor "Aeroportos de saída" em São Paulo (GRU, CGH, VCP), Rio (GIG,
+//       SDU) e Campinas (VCP + GRU, CGH): a página junta os snapshots dos
+//       aeroportos marcados (?aeroportos=gru,cgh) e cada card diz de onde
+//       sai. Aeroporto sem snapshot não vira opção.
+// v1.6: busca de cidade com autocomplete de aeroportos do mundo (benetrip-places.js
+//       + benetrip-origens.js); aeroportos extras (CGH, SDU) nos dados iniciais.
 // v1.5: chips rápidos seguem o tamanho de CHIPS_PADRAO (Campinas entrou).
 // v1.4: carrega tokens.css antes dos outros estilos (também na página de erro);
 //       link da página de erro em var(--cor-link).
@@ -26,6 +32,11 @@ import {
     CIDADE_PADRAO_CODIGO,
     TIPO_PADRAO,
     carregarCidades,
+    carregarAeroportosExtras,
+    grupoDaCidade,
+    aeroportosMarcados,
+    combinarDestinos,
+    nomesDosAeroportos,
     encontrarCidadePorSlug,
     fetchSnapshotComVariacao,
     fmt,
@@ -88,14 +99,92 @@ export default async function handler(req, res) {
         return sendErrorPage(res, 500, 'Erro ao buscar destinos', 'Não conseguimos consultar os destinos baratos agora. Tente novamente em instantes.');
     }
 
+    // Cidade com vários aeroportos: junta os snapshots dos marcados
+    let grupoInfo = null;
+    const grupo = grupoDaCidade(cidadeAtual);
+    if (grupo) {
+        const montado = await montarGrupo(grupo, cidadeAtual, snapshot, req.query.aeroportos);
+        grupoInfo = montado.grupoInfo;
+        snapshot = montado.snapshot;
+    }
+
     const isDefault = !slugParam;
-    const html = renderPage({ cidadeAtual, cidades, snapshot, isDefault });
+    const html = renderPage({ cidadeAtual, cidades, snapshot, isDefault, grupoInfo });
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Robots-Tag', 'index, follow');
     // Dados mudam ~1x/dia por cidade (cron roda 2x/dia). CDN guarda 6h, revalida em background por até 24h.
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=21600, stale-while-revalidate=86400');
     return res.status(200).send(html);
+}
+
+// ============================================================
+// SELETOR DE AEROPORTOS — snapshots de cada aeroporto do grupo
+// ============================================================
+// O snapshot do aeroporto principal já veio; os outros falham sozinhos (só
+// deixam de ser opção). Sem nenhum com dados, a página segue como antes.
+async function montarGrupo(grupo, cidadeAtual, snapshotPrincipal, paramAeroportos) {
+    const snapshots = { [cidadeAtual.codigo]: snapshotPrincipal };
+    await Promise.all(grupo.aeroportos
+        .filter((a) => a.codigo !== cidadeAtual.codigo)
+        .map(async (a) => {
+            try {
+                snapshots[a.codigo] = await fetchSnapshotComVariacao(a.codigo, TIPO_PADRAO);
+            } catch (err) {
+                console.error(`[destinos-baratos-page] Erro ao buscar snapshot de ${a.codigo}:`, err.message);
+                snapshots[a.codigo] = null;
+            }
+        }));
+
+    const porAeroporto = {};
+    const datas = {};
+    for (const a of grupo.aeroportos) {
+        const snap = snapshots[a.codigo];
+        if (snap && Array.isArray(snap.destinos) && snap.destinos.length > 0) {
+            porAeroporto[a.codigo] = snap.destinos;
+            datas[a.codigo] = snap.data;
+        }
+    }
+    const disponiveis = Object.keys(porAeroporto);
+    if (disponiveis.length === 0) return { grupoInfo: null, snapshot: snapshotPrincipal };
+
+    const marcados = aeroportosMarcados(paramAeroportos, grupo, disponiveis);
+    const nomes = nomesDosAeroportos();
+    const destinos = combinarDestinos(porAeroporto, marcados, nomes);
+    // Badge honesto: a data mais antiga entre os aeroportos marcados
+    const data = marcados.map((c) => datas[c]).sort()[0];
+
+    return {
+        snapshot: { data, destinos },
+        grupoInfo: {
+            aeroportos: grupo.aeroportos.map((a) => ({ ...a, disponivel: disponiveis.includes(a.codigo) })),
+            marcados,
+            marcadosPadrao: aeroportosMarcados('', grupo, disponiveis),
+            porAeroporto,
+            datas,
+        },
+    };
+}
+
+function rotuloAeroportos(codigos, nomes) {
+    const lista = codigos.map((c) => nomes[c] || c);
+    return lista.length <= 1 ? (lista[0] || '') : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
+}
+
+function renderSeletorAeroportosHtml(grupoInfo) {
+    const opcoes = grupoInfo.aeroportos.filter((a) => a.disponivel);
+    if (opcoes.length < 2) return '';
+    const chips = opcoes.map((a) => {
+        const marcado = grupoInfo.marcados.includes(a.codigo);
+        return `<button type="button" class="aeroporto-chip${marcado ? ' active' : ''}" data-aeroporto="${escapeHtml(a.codigo)}" aria-pressed="${marcado}">${escapeHtml(a.nome)} <span class="aeroporto-chip-codigo">${escapeHtml(a.codigo)}</span></button>`;
+    }).join('\n            ');
+    return `
+    <div class="aeroportos-selector" id="aeroportos-selector" role="group" aria-label="Aeroportos de saída">
+        <span class="aeroportos-label">Aeroportos de saída</span>
+        <div class="aeroportos-chips">
+            ${chips}
+        </div>
+    </div>`;
 }
 
 // ============================================================
@@ -130,7 +219,7 @@ function sendErrorPage(res, status, title, message) {
 // ============================================================
 // MONTAGEM DA PÁGINA
 // ============================================================
-function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
+function renderPage({ cidadeAtual, cidades, snapshot, isDefault, grupoInfo = null }) {
     const destinos = snapshot?.destinos || [];
     // Lugares e aeroportos são contagens distintas (vários destinos podem
     // compartilhar o mesmo aeroporto e a mesma tarifa)
@@ -158,6 +247,11 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     const insight = conteudoTripinha.insight;
     const tripinhaPick = conteudoTripinha.escolha;
     const quedasHtml = temDestinos ? renderQuedasHtml(destinos) : '';
+    const nomesAeroportos = grupoInfo ? Object.fromEntries(grupoInfo.aeroportos.map((a) => [a.codigo, a.nome])) : {};
+    const codigosExibidos = grupoInfo ? grupoInfo.marcados.join(', ') : cidadeAtual.codigo;
+    const partindoDe = grupoInfo
+        ? `${cidadeAtual.nome} (${rotuloAeroportos(grupoInfo.marcados, nomesAeroportos)})`
+        : `${cidadeAtual.nome} (${cidadeAtual.codigo})`;
     const pickHtml = temDestinos ? renderTripinhaPickHtml(tripinhaPick, destinos) : '';
 
     return `<!DOCTYPE html>
@@ -224,7 +318,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
                  onerror="this.style.display='none'">
             <h1 id="hero-title">Destinos Baratos Saindo de ${escapeHtml(cidadeAtual.nome)}</h1>
             <p class="hero-subtitle" id="hero-subtitle">
-                A Tripinha farejou os voos mais baratos partindo de ${escapeHtml(cidadeAtual.nome)} (${escapeHtml(cidadeAtual.codigo)}). Preços reais, atualizados todos os dias.
+                A Tripinha farejou os voos mais baratos partindo de ${escapeHtml(partindoDe)}. Preços reais, atualizados todos os dias.
             </p>
 
             <!-- BUSCA DE CIDADE (dentro do hero) -->
@@ -233,10 +327,10 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
                     <svg class="city-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <label class="sr-only" for="city-search-input">Cidade ou aeroporto de origem</label>
                     <input type="text" id="city-search-input"
-                           placeholder="Digite sua cidade ou código do aeroporto..."
+                           placeholder="Digite uma cidade ou aeroporto..."
                            autocomplete="off" maxlength="60"
                            aria-describedby="city-search-hint">
-                    <span id="city-search-hint" class="sr-only">Digite pelo menos duas letras para ver sugestões de cidades e aeroportos.</span>
+                    <span id="city-search-hint" class="sr-only">Digite pelo menos duas letras e escolha uma cidade ou aeroporto da lista.</span>
                     <button class="city-search-clear" id="city-search-clear" style="display:none;" aria-label="Limpar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
@@ -258,6 +352,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
             <button class="origin-chip origin-chip-more" id="origin-more-btn">Mais cidades</button>
         </div>
     </div>
+${grupoInfo ? renderSeletorAeroportosHtml(grupoInfo) : ''}
 
     <!-- ========================================
          BLOCO 3: INDICADOR DE CIDADE ATIVA + BADGE
@@ -265,7 +360,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     <div class="active-city-bar" id="active-city-bar" style="${temDestinos ? '' : 'display:none;'}">
         <div class="active-city-info">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span class="active-city-name" id="active-city-name">${escapeHtml(cidadeAtual.nome)} (${escapeHtml(cidadeAtual.codigo)})</span>
+            <span class="active-city-name" id="active-city-name">${escapeHtml(cidadeAtual.nome)} (${escapeHtml(codigosExibidos)})</span>
             <span class="active-city-badge badge-auto" id="active-city-badge">${escapeHtml(badge || '')}</span>
         </div>
         <span class="active-city-source" id="active-city-source">Dados automáticos</span>
@@ -374,7 +469,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
                 <span class="section-count" id="section-count">${contagem.lugares} lugar${contagem.lugares !== 1 ? 'es' : ''} &middot; ${contagem.aeroportos} aeroporto${contagem.aeroportos !== 1 ? 's' : ''}</span>
             </div>
         </div>
-        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${destinos.map((d) => renderCardHtml(d, { href: hrefDoDestino(d, cidadeAtual), origem: cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
+        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${destinos.map((d) => renderCardHtml(d, { href: hrefDoDestino(d, cidadeAtual), origem: d.origem || cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
     </main>
 
     ${renderOutrasCidadesHtml(cidades, cidadeAtual)}
@@ -421,7 +516,9 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
         dataSnapshot: snapshot?.data || null,
         insight,
         tripinhaPick,
-        cidadesAutomaticas: cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, regiao: c.regiao, slug: c.slug })),
+        cidadesAutomaticas: cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, regiao: c.regiao, slug: c.slug, ...(c.aeroportos ? { aeroportos: c.aeroportos } : {}) })),
+        grupo: grupoInfo,
+        aeroportosExtras: carregarAeroportosExtras().map((a) => ({ codigo: a.codigo, nome: a.nome, aeroporto: a.aeroporto, cidade: a.cidade, estado: a.estado })),
     })}</script>
     <script>
         window.__DISCOVERY_INITIAL__ = JSON.parse(document.getElementById('discovery-initial-data').textContent);
@@ -433,6 +530,8 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     <script src="/assets/js/benetrip-auth.js"></script>
     <script src="/assets/js/benetrip-shared-ui.js"></script>
     <script src="/assets/js/benetrip-analytics.js"></script>
+    <script src="/assets/js/benetrip-places.js"></script>
+    <script src="/assets/js/benetrip-origens.js"></script>
     <script src="/assets/js/discovery-page.js"></script>
 </body>
 </html>`;
@@ -560,10 +659,11 @@ function jsonLdSafe(obj) {
 // preço mostrado. Sem IATA ou datas cai no calendário interno de preços.
 // Espelha hrefDoDestino de public/assets/js/discovery-page.js.
 function hrefDoDestino(d, cidadeAtual) {
+    const origem = d.origem || cidadeAtual.codigo;
     if (d.aeroporto && d.data_ida && d.data_volta) {
-        return buildGoogleFlightsUrl(cidadeAtual.codigo, d.aeroporto, d.data_ida, d.data_volta);
+        return buildGoogleFlightsUrl(origem, d.aeroporto, d.data_ida, d.data_volta);
     }
-    const params = new URLSearchParams({ origem: cidadeAtual.codigo, destino: d.aeroporto || d.nome, nome: d.nome });
+    const params = new URLSearchParams({ origem, destino: d.aeroporto || d.nome, nome: d.nome });
     if (d.duracao_ideal?.ideal) params.set('duracao', d.duracao_ideal.ideal);
     if (d.data_ida) params.set('data_ida', d.data_ida);
     if (d.data_volta) params.set('data_volta', d.data_volta);

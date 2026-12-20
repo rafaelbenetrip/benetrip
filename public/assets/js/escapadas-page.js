@@ -1,5 +1,10 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.6
+ * BENETRIP ESCAPADAS PAGE v1.7
+ * v1.7: busca de cidade só por itens da lista: cidades com preços diários,
+ *       Congonhas e Santos Dumont e aeroportos do Brasil pelo autocomplete
+ *       (benetrip-places.js), que rodam em tempo real com aviso da Tripinha.
+ *       Texto livre não vira busca. Limite diário da busca ao vivo e busca
+ *       ao vivo sem voos têm mensagem própria.
  * v1.6: evento busca_ao_vivo com o código de origem.
  * v1.5: no celular, focar a busca de cidade leva o campo para o alto da tela
  *       (a lista de sugestões ficava espremida atrás do teclado).
@@ -24,6 +29,7 @@ const EscapadasPage = {
         origemAtual: 'GRU',
         origemNome: 'São Paulo',
         origemManual: false,   // true = cidade fora das 30, busca ao vivo
+        liveLimite: false,     // true = a busca ao vivo chegou ao limite do dia
         janelas: [],
         janelaAtiva: null,     // objeto da janela ativa
         liveDestinos: {},      // { janelaId: [...] } resultados da busca ao vivo
@@ -34,6 +40,11 @@ const EscapadasPage = {
     },
 
     cidadesAutomaticas: [],
+    aeroportosExtras: [],
+    // Itens da lista de sugestões aberta (o clique e o Enter escolhem daqui)
+    _sugestoes: [],
+    _seqSugestoes: 0,
+    _timerSugestoes: null,
 
     init() {
         const inicial = window.__ESCAPADAS_INITIAL__;
@@ -46,6 +57,8 @@ const EscapadasPage = {
         this.state.janelaAtiva = inicial.janelas.find(j => j.id === inicial.janelaAtiva) || inicial.janelas[0] || null;
         this.state.destinosFiltrados = [...(this.state.janelaAtiva?.destinos || [])];
         this.cidadesAutomaticas = inicial.cidadesAutomaticas || [];
+        this.aeroportosExtras = inicial.aeroportosExtras || [];
+        this._msgVazioServidor = document.getElementById('empty-message')?.textContent || '';
 
         this.bindEvents();
         this.setupMedicao();
@@ -126,14 +139,19 @@ const EscapadasPage = {
             cityInput.addEventListener('input', () => {
                 const val = cityInput.value.trim();
                 if (cityClear) cityClear.style.display = val ? 'flex' : 'none';
-                if (val.length >= 2) this.mostrarSugestoesCidade(val);
-                else if (suggestions) suggestions.style.display = 'none';
+                if (val.length >= 2) {
+                    this.mostrarSugestoesCidade(val);
+                } else {
+                    this._seqSugestoes++; // descarta resposta atrasada do autocomplete
+                    if (suggestions) suggestions.style.display = 'none';
+                }
             });
+            // Enter escolhe o primeiro item da lista; texto solto não vira busca
             cityInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    const val = cityInput.value.trim();
-                    if (val.length >= 2) this.selecionarCidadeDigitada(val);
+                    const aberta = suggestions && suggestions.style.display === 'block';
+                    if (aberta && this._sugestoes.length > 0) this.escolherSugestao(this._sugestoes[0]);
                 }
             });
             document.addEventListener('click', (e) => {
@@ -150,16 +168,9 @@ const EscapadasPage = {
         if (suggestions) {
             suggestions.addEventListener('click', (e) => {
                 const item = e.target.closest('.city-suggestion-item');
-                if (!item || item.disabled) return;
-                if (cityInput) cityInput.value = '';
-                if (cityClear) cityClear.style.display = 'none';
-                suggestions.style.display = 'none';
-                if (item.dataset.auto === 'true') {
-                    const slug = item.dataset.slug;
-                    window.location.href = slug === 'sao-paulo' ? '/escapadas' : `/escapadas/${slug}`;
-                } else {
-                    this.selecionarCidadeLive(item.dataset.code);
-                }
+                if (!item || item.dataset.idx === undefined) return;
+                const escolha = this._sugestoes[parseInt(item.dataset.idx, 10)];
+                if (escolha) this.escolherSugestao(escolha);
             });
         }
 
@@ -204,85 +215,120 @@ const EscapadasPage = {
     },
 
     // ============================================================
-    // BUSCA DE CIDADE (30 automáticas + qualquer aeroporto ao vivo)
+    // BUSCA DE CIDADE (cidades com preços diários + aeroportos do Brasil ao vivo)
     // ============================================================
-    normalizar(s) {
-        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    },
-
+    // Cidades com preços diários aparecem na hora; os aeroportos do Brasil
+    // do autocomplete (Travelpayouts, gratuito) chegam em seguida.
     mostrarSugestoesCidade(query) {
         const container = document.getElementById('city-suggestions');
-        if (!container) return;
+        const O = window.BenetripOrigens;
+        if (!container || !O) return;
 
-        const q = this.normalizar(query);
-        const isIATA = /^[a-z]{3}$/i.test(query.trim());
-        const matches = this.cidadesAutomaticas.filter(c =>
-            this.normalizar(c.nome).includes(q) || c.codigo.toLowerCase().includes(q)
-        ).slice(0, 6);
+        const base = { cidades: this.cidadesAutomaticas, extras: this.aeroportosExtras, soBrasil: true };
+        const locais = O.sugestoesLocais(query, base);
+        this.renderizarSugestoes({ diarios: locais, aoVivo: [], foraDoBrasil: 0 }, { carregando: true });
+
+        clearTimeout(this._timerSugestoes);
+        const seq = ++this._seqSugestoes;
+        this._timerSugestoes = setTimeout(async () => {
+            const P = window.BenetripPlaces;
+            let lugares = [];
+            let falhou = !P;
+            if (P) {
+                try {
+                    const r = await P.search(query);
+                    lugares = r.results || [];
+                    falhou = !!r.apiError;
+                } catch (e) {
+                    falhou = true;
+                }
+            }
+            if (seq !== this._seqSugestoes) return;
+            this.renderizarSugestoes(O.montarSugestoes(locais, lugares, base), { falhou });
+        }, 300);
+    },
+
+    renderizarSugestoes({ diarios, aoVivo, foraDoBrasil }, { carregando = false, falhou = false } = {}) {
+        const container = document.getElementById('city-suggestions');
+        if (!container) return;
+        // A busca ao vivo das escapadas aceita só código de aeroporto (3 letras)
+        const aoVivoValidos = aoVivo.filter(s => /^[A-Z]{3}$/.test(s.codigo));
+        this._sugestoes = [...diarios, ...aoVivoValidos];
 
         let html = '';
-        if (matches.length > 0) {
+        let idx = 0;
+        if (diarios.length > 0) {
             html += '<div class="suggestions-group-label">Cidades com preços diários</div>';
-            matches.forEach(c => {
-                html += `<button class="city-suggestion-item" data-auto="true" data-slug="${c.slug}" data-code="${c.codigo}">
-                    <span class="suggestion-name">${c.nome}</span>
-                    <span class="suggestion-meta">${c.codigo} · ${c.estado} · <span class="suggestion-badge-auto">Atualizado diariamente</span></span>
+            diarios.forEach(s => {
+                html += `<button type="button" class="city-suggestion-item" data-idx="${idx++}">
+                    <span class="suggestion-name">${this.esc(s.nome)}</span>
+                    <span class="suggestion-meta">${this.esc(s.codigo)}${s.estado ? ' · ' + this.esc(s.estado) : ''} · <span class="suggestion-badge-auto">Atualizado diariamente</span></span>
+                </button>`;
+            });
+        }
+        if (aoVivoValidos.length > 0) {
+            html += '<div class="suggestions-group-label">Outros aeroportos · busca em tempo real</div>';
+            aoVivoValidos.forEach(s => {
+                html += `<button type="button" class="city-suggestion-item suggestion-manual" data-idx="${idx++}">
+                    <span class="suggestion-name">${this.esc(s.rotulo)}</span>
+                    <span class="suggestion-meta">${this.esc(s.codigo)}${s.estado ? ' · ' + this.esc(s.estado) : ''} · Busca em tempo real nas datas de cada janela</span>
                 </button>`;
             });
         }
 
-        html += '<div class="suggestions-group-label">Buscar ao vivo</div>';
-        if (isIATA) {
-            const code = query.trim().toUpperCase();
-            html += `<button class="city-suggestion-item suggestion-manual" data-auto="false" data-code="${code}">
-                <span class="suggestion-name">Buscar escapadas saindo de ${code}</span>
-                <span class="suggestion-meta">Pesquisa em tempo real nas datas da janela · alguns segundos</span>
-            </button>`;
-        } else {
-            html += `<button class="city-suggestion-item suggestion-manual" disabled style="opacity:.65;cursor:default;">
-                <span class="suggestion-name">Para outras cidades, digite o código do aeroporto</span>
-                <span class="suggestion-meta">Ex.: RAO (Ribeirão Preto), UDI (Uberlândia), XAP (Chapecó)</span>
-            </button>`;
+        if (carregando) {
+            html += '<div class="suggestions-status">Procurando aeroportos...</div>';
+        } else if (falhou) {
+            html += `<div class="suggestions-status">A busca de aeroportos não respondeu agora.${diarios.length ? ' Escolha uma das cidades acima ou tente de novo.' : ' Tente de novo em instantes.'}</div>`;
+        } else if (this._sugestoes.length === 0) {
+            html += foraDoBrasil > 0
+                ? '<div class="suggestions-status">As escapadas saem só de aeroportos no Brasil.</div>'
+                : '<div class="suggestions-status">Nenhuma cidade ou aeroporto do Brasil com esse nome.</div>';
         }
 
         container.innerHTML = html;
         container.style.display = 'block';
     },
 
-    selecionarCidadeDigitada(val) {
-        const q = this.normalizar(val);
-        const auto = this.cidadesAutomaticas.find(c =>
-            c.codigo.toLowerCase() === q || this.normalizar(c.nome) === q
-        );
+    // Escolha de um item da lista (clique ou Enter). Congonhas e Santos
+    // Dumont ainda não têm página: buscam em tempo real.
+    escolherSugestao(escolha) {
         const suggestions = document.getElementById('city-suggestions');
         if (suggestions) suggestions.style.display = 'none';
+        const cityInput = document.getElementById('city-search-input');
+        if (cityInput) cityInput.value = '';
+        const cityClear = document.getElementById('city-search-clear');
+        if (cityClear) cityClear.style.display = 'none';
+        this._seqSugestoes++;
 
-        if (auto) {
-            window.location.href = auto.slug === 'sao-paulo' ? '/escapadas' : `/escapadas/${auto.slug}`;
-        } else if (/^[a-z]{3}$/i.test(val.trim())) {
-            this.selecionarCidadeLive(val.trim().toUpperCase());
+        if (escolha.tipo === 'diario') {
+            window.location.href = escolha.slug === 'sao-paulo' ? '/escapadas' : `/escapadas/${escolha.slug}`;
         } else {
-            this.mostrarSugestoesCidade(val); // mantém a dica do código IATA visível
+            this.selecionarCidadeLive(escolha.codigo, escolha.nome, { extra: escolha.tipo === 'extra' });
         }
     },
 
     // ============================================================
     // BUSCA AO VIVO (cidade fora das 30: /api/escapadas-live por janela)
     // ============================================================
-    selecionarCidadeLive(iata) {
+    selecionarCidadeLive(iata, nome = iata, { extra = false } = {}) {
         window.BenetripAnalytics?.buscaAoVivo('escapadas', { origem: iata });
         this.state.origemManual = true;
+        this.state.liveLimite = false;
         this.state.origemAtual = iata;
-        this.state.origemNome = iata;
+        this.state.origemNome = nome;
         this.state.liveDestinos = {};
 
         document.querySelectorAll('.origin-chip').forEach(c => c.classList.remove('active'));
         document.querySelectorAll('.janela-chip-preco').forEach(el => { el.textContent = 'buscar'; el.classList.add('janela-chip-preco-vazio'); });
 
         const heroTitle = document.getElementById('hero-title');
-        if (heroTitle) heroTitle.textContent = `Escapadas de Fim de Semana Saindo de ${iata}`;
+        if (heroTitle) heroTitle.textContent = `Escapadas de Fim de Semana Saindo de ${nome}`;
         const heroSub = document.getElementById('hero-subtitle');
-        if (heroSub) heroSub.textContent = `Busca em tempo real saindo de ${iata}, nas datas exatas de cada janela. Preços de agora, direto da fonte.`;
+        const rotulo = nome === iata ? iata : `${nome} (${iata})`;
+        if (heroSub) heroSub.textContent = extra
+            ? `A Tripinha busca agora, em tempo real, os voos saindo de ${rotulo}, nas datas exatas de cada janela. Os valores são deste momento.`
+            : `${rotulo} ainda não tem preços diários por aqui, então a Tripinha busca agora, em tempo real, nas datas exatas de cada janela. Os valores são deste momento.`;
 
         this.buscarLive(this.state.janelaAtiva);
     },
@@ -307,10 +353,11 @@ const EscapadasPage = {
             } catch (e) { /* cache inválido */ }
         }
 
-        this.mostrarLoading(`Buscando voos de ${this.state.origemAtual} para ${janela.rotuloDatas}...`);
+        this.mostrarLoading(`Buscando agora, em tempo real, voos saindo de ${this.state.origemNome} para ${janela.rotuloDatas}: leva alguns segundos.`);
 
         try {
             const resp = await fetch(`/api/escapadas-live?origem=${encodeURIComponent(this.state.origemAtual)}&janela=${encodeURIComponent(janela.id)}`);
+            if (resp.status === 429) this.state.liveLimite = true;
             const data = resp.ok ? await resp.json() : null;
 
             if (data?.success) {
@@ -554,7 +601,12 @@ const EscapadasPage = {
                 : (janela?.dataSnapshot ? this.badgeAtualizacao(janela.dataSnapshot) : 'Aguardando preços');
         }
         const sourceEl = document.querySelector('.active-city-source');
-        if (sourceEl) sourceEl.textContent = `ida e volta · ${this.state.origemNome}`;
+        // No modo ao vivo o aviso fica à vista depois da busca (o topo some no celular)
+        if (sourceEl) {
+            sourceEl.textContent = this.state.origemManual
+                ? `ida e volta · ${this.state.origemNome} · busca em tempo real, valores deste momento`
+                : `ida e volta · ${this.state.origemNome}`;
+        }
 
         // No modo ao vivo, o chip da janela mostra o menor preço encontrado
         if (this.state.origemManual && janela) {
@@ -583,6 +635,14 @@ const EscapadasPage = {
         document.getElementById('filters-section').style.display = temDestinos ? 'block' : 'none';
         document.getElementById('destinations-section').style.display = temDestinos ? 'block' : 'none';
         document.getElementById('empty-state').style.display = temDestinos ? 'none' : 'block';
+        const msgVazio = document.getElementById('empty-message');
+        if (msgVazio && !temDestinos) {
+            msgVazio.textContent = !this.state.origemManual
+                ? this._msgVazioServidor
+                : this.state.liveLimite
+                    ? 'A busca em tempo real chegou ao limite de hoje. As cidades com preços diários continuam valendo: escolha uma delas na busca.'
+                    : `A busca em tempo real não achou voos saindo de ${this.state.origemNome} nestas datas. Tente outra janela.`;
+        }
         const shareFab = document.getElementById('share-fab');
         if (shareFab) shareFab.style.display = temDestinos ? 'flex' : 'none';
 
