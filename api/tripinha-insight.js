@@ -1,4 +1,6 @@
-// api/tripinha-insight.js - BENETRIP TRIPINHA INSIGHT v3.1
+// api/tripinha-insight.js - BENETRIP TRIPINHA INSIGHT v3.2
+// v3.2: devolve também a escolha da Tripinha (mesmo template), para o seletor
+//       de aeroportos refazer o destaque ao trocar os aeroportos marcados.
 // v3.1: sem LLM. A frase sai do template determinístico com os números dos
 //       próprios destinos (regra: LLM não escreve preço).
 // Gera uma frase curta da Tripinha interpretando os destinos baratos.
@@ -34,6 +36,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
         success: true,
         insight: resultado.insight,
+        escolha: resultado.escolha || null,
         modelo: 'template',
     });
 }

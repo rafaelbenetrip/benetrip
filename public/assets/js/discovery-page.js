@@ -1,5 +1,10 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.8
+ * BENETRIP DISCOVERY PAGE v3.9
+ * v3.9: seletor "Aeroportos de saída" (São Paulo, Rio, Campinas): marcar e
+ *       desmarcar junta os destinos dos aeroportos no cliente, sem novo
+ *       fetch, e atualiza ?aeroportos= na URL. Cards, quedas e Escolha da
+ *       Tripinha usam o aeroporto de onde sai o preço (data-origem). Cidades
+ *       com seletor e Congonhas/Santos Dumont abrem pela página do servidor.
  * v3.8: busca de cidade só por itens da lista: cidades com preços diários,
  *       Congonhas e Santos Dumont (aeroportos extras) e aeroportos do mundo
  *       pelo autocomplete (benetrip-places.js), que rodam em tempo real com
@@ -48,6 +53,7 @@ const DiscoveryPage = {
         origemManual: false,       // true = busca ao vivo, false = snapshot
         origemBusca: null,         // código enviado à busca ao vivo (kgmid de agregador)
         origemGeo: null,           // { pais, codigo_pais } do autocomplete
+        grupo: null,               // seletor de aeroportos (SSR): { aeroportos, marcados, marcadosPadrao, porAeroporto, datas }
         destinos: [],
         destinosFiltrados: [],
         dataSnapshot: null,
@@ -105,6 +111,7 @@ const DiscoveryPage = {
         this.state.dataSnapshot = inicial.dataSnapshot || null;
         this.state.insight = inicial.insight || null;
         this.state.tripinhaPick = inicial.tripinhaPick || null;
+        this.state.grupo = inicial.grupo || null;
         this.state.destinosFiltrados = [...this.state.destinos];
         this.resetarFiltros();
 
@@ -193,7 +200,7 @@ const DiscoveryPage = {
             if (!acao && !card) return;
             const item = e.target.closest('.dest-item');
             const principal = item?.querySelector('a.dest-card') || card;
-            const dados = { origem: this.state.origemAtual, destino: principal?.dataset.aeroporto };
+            const dados = { origem: principal?.dataset.origem || this.state.origemAtual, destino: principal?.dataset.aeroporto };
 
             if (acao) {
                 if ((acao.getAttribute('href') || '').startsWith('/roteiro-viagem')) A.montarRoteiro('destinos_baratos', dados);
@@ -295,6 +302,12 @@ const DiscoveryPage = {
             // trocar via AJAX (como antes), mas com URL real via pushState.
             e.preventDefault();
             this.selecionarCidade(origin, name, false);
+        });
+
+        // === AEROPORTOS DE SAÍDA (São Paulo, Rio, Campinas) ===
+        document.getElementById('aeroportos-selector')?.addEventListener('click', (e) => {
+            const chip = e.target.closest('.aeroporto-chip');
+            if (chip) this.toggleAeroporto(chip.dataset.aeroporto);
         });
 
         // === FILTROS ===
@@ -500,10 +513,82 @@ const DiscoveryPage = {
     },
 
     // ============================================================
+    // AEROPORTOS DE SAÍDA: marcar/desmarcar junta os destinos no cliente
+    // ============================================================
+    toggleAeroporto(codigo) {
+        const g = this.state.grupo;
+        if (!g || !g.porAeroporto?.[codigo]) return;
+        const marcados = new Set(g.marcados);
+        if (marcados.has(codigo)) {
+            if (marcados.size === 1) return; // pelo menos um fica marcado
+            marcados.delete(codigo);
+        } else {
+            marcados.add(codigo);
+        }
+        g.marcados = g.aeroportos.map(a => a.codigo).filter(c => marcados.has(c));
+        window.BenetripAnalytics?.aeroportosSaida('destinos_baratos', { aeroportos: g.marcados });
+
+        // URL sem parâmetro quando volta ao padrão da cidade
+        const url = new URL(location.href);
+        if (g.marcados.join(',') === (g.marcadosPadrao || []).join(',')) url.searchParams.delete('aeroportos');
+        else url.searchParams.set('aeroportos', g.marcados.join(',').toLowerCase());
+        history.replaceState(history.state, '', url.pathname + url.search);
+
+        this.aplicarGrupo();
+    },
+
+    aplicarGrupo() {
+        const g = this.state.grupo;
+        const nomes = Object.fromEntries(g.aeroportos.map(a => [a.codigo, a.nome]));
+        this.state.destinos = window.BenetripOrigens.combinarDestinos(g.porAeroporto, g.marcados, nomes);
+        this.state.dataSnapshot = g.marcados.map(c => g.datas[c]).sort()[0] || null;
+        // Fala e escolha da Tripinha refeitas pelo template com a nova lista
+        this.state.insight = null;
+        this.state.tripinhaPick = null;
+
+        document.querySelectorAll('#aeroportos-selector .aeroporto-chip').forEach(chip => {
+            const marcado = g.marcados.includes(chip.dataset.aeroporto);
+            chip.classList.toggle('active', marcado);
+            chip.setAttribute('aria-pressed', String(marcado));
+        });
+
+        this.state.destinosFiltrados = [...this.state.destinos];
+        this.renderizar();
+        this.aplicarFiltros();
+    },
+
+    // Cache da fala da Tripinha: por origem e, no seletor, por aeroportos marcados
+    chaveInsight() {
+        const g = this.state.grupo;
+        return `tripinha_insight_${this.state.origemAtual}${g ? '_' + g.marcados.join('-') : ''}`;
+    },
+
+    // "Guarulhos, Congonhas e Viracopos"
+    rotuloAeroportos(codigos) {
+        const nomes = Object.fromEntries((this.state.grupo?.aeroportos || []).map(a => [a.codigo, a.nome]));
+        const lista = codigos.map(c => nomes[c] || c);
+        return lista.length <= 1 ? (lista[0] || '') : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
+    },
+
+    // ============================================================
     // SELECIONAR CIDADE (automática ou manual)
     // ============================================================
     selecionarCidade(code, name, isManual, opts = {}) {
         const { pushState = true } = opts;
+
+        // Cidade com seletor de aeroportos, ou Congonhas/Santos Dumont: a
+        // página do servidor junta os snapshots (não há um só /api/discovery)
+        if (!isManual) {
+            const cidade = this.cidadeDaPagina(code);
+            const extra = this.aeroportosExtras.some(a => a.codigo === code);
+            if (cidade && (extra || Array.isArray(cidade.aeroportos))) {
+                const destino = this.caminhoDaCidade(cidade) + (extra ? `?aeroportos=${code.toLowerCase()}` : '');
+                if (destino !== location.pathname + location.search) window.location.href = destino;
+                return;
+            }
+        }
+        this.state.grupo = null;
+        document.getElementById('aeroportos-selector')?.remove();
 
         // Atualizar chips
         document.querySelectorAll('.origin-chip').forEach(c => c.classList.remove('active'));
@@ -916,7 +1001,8 @@ const DiscoveryPage = {
         const badgeEl = document.getElementById('active-city-badge');
         const sourceEl = document.getElementById('active-city-source');
 
-        if (nameEl) nameEl.textContent = `${this.state.origemNome} (${this.state.origemAtual})`;
+        const g = this.state.grupo;
+        if (nameEl) nameEl.textContent = `${this.state.origemNome} (${g ? g.marcados.join(', ') : this.state.origemAtual})`;
 
         document.title = `Destinos Baratos Saindo de ${this.state.origemNome} | Benetrip`;
 
@@ -928,7 +1014,7 @@ const DiscoveryPage = {
         if (heroSubtitle) {
             const temDiario = !!this.cidadeDaPagina(this.state.origemAtual);
             heroSubtitle.textContent = !this.state.origemManual
-                ? `A Tripinha farejou os voos mais baratos partindo de ${this.state.origemNome} (${this.state.origemAtual}). Preços reais, atualizados todos os dias.`
+                ? `A Tripinha farejou os voos mais baratos partindo de ${this.state.origemNome} (${g ? this.rotuloAeroportos(g.marcados) : this.state.origemAtual}). Preços reais, atualizados todos os dias.`
                 : temDiario
                     ? `Os preços de hoje de ${this.state.origemNome} (${this.state.origemAtual}) ainda não tinham chegado, então a Tripinha buscou agora, em tempo real. Os valores são deste momento.`
                     : `${this.state.origemNome} (${this.state.origemAtual}) ainda não tem preços diários por aqui, então a Tripinha buscou agora, em tempo real. Os valores são deste momento.`;
@@ -1037,7 +1123,7 @@ const DiscoveryPage = {
         const cards = quedas.map(d => {
             const periodo = this.fmtPeriodo(d.data_ida, d.data_volta);
             return `
-            <button class="queda-card" data-aeroporto="${d.aeroporto}" data-nome="${d.nome}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${d.data_ida || ''}" data-volta="${d.data_volta || ''}">
+            <button class="queda-card"${d.origem ? ` data-origem="${this.esc(d.origem)}"` : ''} data-aeroporto="${d.aeroporto}" data-nome="${d.nome}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${d.data_ida || ''}" data-volta="${d.data_volta || ''}">
                 <span class="queda-badge">↓ ${this.fmtPct(d.variacao.percentual)}%</span>
                 <span class="queda-nome">${d.nome}</span>
                 <span class="queda-precos"><s>R$ ${this.fmt(d.variacao.preco_anterior)}</s> <strong>R$ ${this.fmt(d.preco)}</strong></span>
@@ -1075,7 +1161,7 @@ const DiscoveryPage = {
 
         const periodo = this.fmtPeriodo(dest.data_ida, dest.data_volta);
         section.innerHTML = `
-            <div class="tripinha-pick-card" data-aeroporto="${dest.aeroporto}" data-nome="${dest.nome}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${dest.data_ida || ''}" data-volta="${dest.data_volta || ''}">
+            <div class="tripinha-pick-card"${dest.origem ? ` data-origem="${this.esc(dest.origem)}"` : ''} data-aeroporto="${dest.aeroporto}" data-nome="${dest.nome}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${dest.data_ida || ''}" data-volta="${dest.data_volta || ''}">
                 <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
                 <div class="pick-content">
                     <span class="pick-label">Escolha da Tripinha</span>
@@ -1096,13 +1182,14 @@ const DiscoveryPage = {
     // cai no calendário interno de preços.
     hrefDoDestino(dataset) {
         const aeroporto = dataset.aeroporto;
+        const origem = dataset.origem || this.state.origemAtual;
         if (aeroporto && dataset.ida && dataset.volta) {
-            return this.buildGoogleFlightsUrl(this.state.origemAtual, aeroporto, dataset.ida, dataset.volta);
+            return this.buildGoogleFlightsUrl(origem, aeroporto, dataset.ida, dataset.volta);
         }
         const dest = aeroporto || dataset.nome;
         if (!dest) return null;
         const params = new URLSearchParams({
-            origem: this.state.origemAtual,
+            origem,
             destino: dest,
             nome: dataset.nome || '',
         });
@@ -1120,7 +1207,7 @@ const DiscoveryPage = {
         if (!href) return;
         if (href.startsWith('https://')) {
             window.BenetripAnalytics?.saidaGoogleFlights('destinos_baratos', {
-                origem: this.state.origemAtual, destino: dataset.aeroporto, posicao,
+                origem: dataset.origem || this.state.origemAtual, destino: dataset.aeroporto, posicao,
             });
             // Sem a flag 'noopener' (com ela o retorno é sempre null e não dá
             // pra detectar bloqueio); corta o opener manualmente.
@@ -1250,7 +1337,7 @@ const DiscoveryPage = {
 
     hrefSemanaMaisBarata(d) {
         const params = new URLSearchParams({
-            origem: String(this.state.origemAtual || '').toUpperCase(),
+            origem: String(d.origem || this.state.origemAtual || '').toUpperCase(),
             destino: String(d.aeroporto || '').toUpperCase(),
             nome: d.nome || '',
         });
@@ -1262,7 +1349,7 @@ const DiscoveryPage = {
     },
 
     renderAcoesCard(d) {
-        const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(this.state.origemAtual || ''));
+        const temRota = /^[A-Za-z]{3}$/.test(String(d.aeroporto || '')) && /^[A-Za-z]{3}$/.test(String(d.origem || this.state.origemAtual || ''));
         const nome = this.esc(d.nome);
         return `<div class="dest-acoes">
                 <a class="dest-acao" href="${this.esc(this.hrefMontarRoteiro(d))}" aria-label="Montar roteiro em ${nome}">Montar roteiro</a>
@@ -1303,7 +1390,7 @@ const DiscoveryPage = {
 
         return `
             <article class="dest-item">
-            <a class="dest-card" href="${this.safeHref(this.hrefDoDestino({ aeroporto, nome: d.nome, duracao: d.duracao_ideal?.ideal || '', ida: d.data_ida, volta: d.data_volta }))}" target="_blank" rel="noopener nofollow" data-aeroporto="${this.esc(aeroporto)}" data-nome="${this.esc(d.nome)}" data-duracao="${d.duracao_ideal?.ideal || ''}" data-ida="${this.esc(d.data_ida || '')}" data-volta="${this.esc(d.data_volta || '')}">
+            <a class="dest-card" href="${this.safeHref(this.hrefDoDestino({ origem: d.origem, aeroporto, nome: d.nome, duracao: d.duracao_ideal?.ideal || '', ida: d.data_ida, volta: d.data_volta }))}" target="_blank" rel="noopener nofollow"${d.origem ? ` data-origem="${this.esc(d.origem)}"` : ''} data-aeroporto="${this.esc(aeroporto)}" data-nome="${this.esc(d.nome)}" data-duracao="${d.duracao_ideal?.ideal || ''}" data-ida="${this.esc(d.data_ida || '')}" data-volta="${this.esc(d.data_volta || '')}">
                 <div class="dest-card-inner">
                     <div class="dest-image-wrapper">
                         <img class="dest-image" src="${imgSrc}" alt="${this.esc(d.nome)}" loading="lazy"
@@ -1317,6 +1404,7 @@ const DiscoveryPage = {
                             <h3 class="dest-name">${this.esc(d.nome)}</h3>
                             <p class="dest-country">${this.esc(d.pais)}</p>
                         </div>
+                        ${d.saida ? `<p class="dest-saida">Sai de ${this.esc(d.saida)} (${this.esc(d.origem)})</p>` : ''}
                         ${disclosure}
                         <div class="dest-tags">${estilosTags}</div>
                         ${datasHtml}
@@ -1413,7 +1501,7 @@ const DiscoveryPage = {
         if (this.state.destinos.length === 0) return;
 
         // Cache por origem (evita chamadas repetidas na mesma sessão)
-        const cacheKey = `tripinha_insight_${this.state.origemAtual}`;
+        const cacheKey = this.chaveInsight();
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
             try {
@@ -1421,6 +1509,10 @@ const DiscoveryPage = {
                 if (Date.now() - data.timestamp < 15 * 60 * 1000) {
                     textEl.textContent = data.insight;
                     bar.style.display = 'flex';
+                    if (this.state.grupo && data.escolha) {
+                        this.state.tripinhaPick = data.escolha;
+                        this.renderizarTripinhaPick();
+                    }
                     return;
                 }
             } catch (e) { /* cache inválido */ }
@@ -1456,10 +1548,16 @@ const DiscoveryPage = {
             if (data.success && data.insight) {
                 textEl.textContent = data.insight;
                 bar.style.display = 'flex';
+                // Seletor de aeroportos: a escolha também é refeita pelo template
+                if (this.state.grupo && data.escolha) {
+                    this.state.tripinhaPick = data.escolha;
+                    this.renderizarTripinhaPick();
+                }
 
                 // Salvar no cache
                 sessionStorage.setItem(cacheKey, JSON.stringify({
                     insight: data.insight,
+                    escolha: data.escolha || null,
                     modelo: data.modelo,
                     timestamp: Date.now(),
                 }));
@@ -1551,7 +1649,7 @@ const DiscoveryPage = {
         if (this.state.insight) {
             insightLine = `\n🐶 ${this.state.insight}\n`;
         } else {
-            const cacheKey = `tripinha_insight_${this.state.origemAtual}`;
+            const cacheKey = this.chaveInsight();
             const cached = sessionStorage.getItem(cacheKey);
             if (cached) {
                 try {

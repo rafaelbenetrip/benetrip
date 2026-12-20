@@ -1,4 +1,9 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.4
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.5
+// v1.5: seletor de aeroportos (grupoDaCidade, aeroportosMarcados,
+//       combinarDestinos): São Paulo (GRU, CGH, VCP), Rio (GIG, SDU) e
+//       Campinas (VCP + GRU, CGH); cada destino combinado leva `origem` e
+//       `saida` (aeroporto de onde sai o preço). Quedas e Escolha da Tripinha
+//       levam data-origem quando o destino tem origem própria.
 // v1.4: carregarAeroportosExtras() para a busca de cidade das páginas.
 // v1.3: Campinas (VCP) entra nos chips rápidos; carregarOrigensDoCron() devolve
 //       a lista que os crons pesquisam: cidades com página + aeroportos extras
@@ -67,6 +72,68 @@ export function carregarAeroportosExtras() {
 export function carregarOrigensDoCron() {
     const data = lerArquivoCidades();
     return [...(data.cidades || []), ...(data.aeroportos_extras || [])];
+}
+
+// ============================================================
+// GRUPO DE AEROPORTOS DA PÁGINA (seletor "Aeroportos de saída")
+// ============================================================
+// Nome curto de cada aeroporto pesquisado pelo cron (Guarulhos, Congonhas...)
+export function nomesDosAeroportos() {
+    const nomes = {};
+    for (const c of carregarCidades()) nomes[c.codigo] = c.aeroporto || c.nome;
+    for (const a of carregarAeroportosExtras()) nomes[a.codigo] = a.aeroporto || a.nome;
+    return nomes;
+}
+
+// Cidade com mais de um aeroporto no seletor -> { aeroportos, marcadosPadrao }
+export function grupoDaCidade(cidade) {
+    if (!cidade || !Array.isArray(cidade.aeroportos) || cidade.aeroportos.length < 2) return null;
+    const nomes = nomesDosAeroportos();
+    const codigos = cidade.aeroportos;
+    const padrao = Array.isArray(cidade.aeroportos_marcados) && cidade.aeroportos_marcados.length > 0
+        ? cidade.aeroportos_marcados.filter((c) => codigos.includes(c))
+        : codigos;
+    return {
+        aeroportos: codigos.map((codigo) => ({ codigo, nome: nomes[codigo] || codigo })),
+        marcadosPadrao: padrao,
+    };
+}
+
+// "?aeroportos=cgh,gru" -> ['GRU', 'CGH'] na ordem do grupo, só entre os que
+// têm dados. Pedido vazio ou inválido cai no padrão da cidade; padrão sem
+// dados cai no primeiro aeroporto disponível.
+export function aeroportosMarcados(param, grupo, disponiveis) {
+    const temDados = new Set(disponiveis || []);
+    const ordem = grupo.aeroportos.map((a) => a.codigo).filter((c) => temDados.has(c));
+    const pedidos = String(param || '').toUpperCase().split(',').map((c) => c.trim()).filter(Boolean);
+    let marcados = ordem.filter((c) => pedidos.includes(c));
+    if (marcados.length === 0) marcados = ordem.filter((c) => grupo.marcadosPadrao.includes(c));
+    if (marcados.length === 0) marcados = ordem.slice(0, 1);
+    return marcados;
+}
+
+export const MAX_DESTINOS_COMBINADOS = 50;
+
+// Junta os destinos dos aeroportos marcados: cada lugar fica com o preço mais
+// barato entre eles e guarda de onde sai (origem/saida). A variação de preço
+// é a do snapshot desse aeroporto. Espelha combinarDestinos de
+// public/assets/js/benetrip-origens.js.
+export function combinarDestinos(porAeroporto, marcados, nomes = {}, limite = MAX_DESTINOS_COMBINADOS) {
+    const preco = (d) => (Number(d.preco) > 0 ? Number(d.preco) : Infinity);
+    const melhor = new Map();
+    for (const codigo of marcados || []) {
+        for (const d of porAeroporto?.[codigo] || []) {
+            const chave = chaveDestino(d);
+            const atual = melhor.get(chave);
+            if (!atual || preco(d) < preco(atual)) {
+                melhor.set(chave, { ...d, origem: codigo, saida: nomes[codigo] || codigo });
+            }
+        }
+    }
+    return [...melhor.values()]
+        .sort((a, b) => preco(a) - preco(b))
+        .slice(0, limite)
+        .map((d, i) => ({ ...d, posicao: i + 1 }));
 }
 
 export function encontrarCidadePorSlug(slug) {
@@ -577,7 +644,7 @@ export function renderCardHtml(d, opts) {
     const tagFecha = href ? '</a>' : '</article>';
 
     const card = `
-        ${tagAbre} data-aeroporto="${aeroporto}" data-nome="${nome}" data-duracao="${duracaoIdeal}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
+        ${tagAbre}${d.origem ? ` data-origem="${escapeHtml(d.origem)}"` : ''} data-aeroporto="${aeroporto}" data-nome="${nome}" data-duracao="${duracaoIdeal}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
             <div class="dest-card-inner">
                 <div class="dest-image-wrapper">
                     <img class="dest-image" src="${imgSrc}" alt="${nome}" loading="lazy"
@@ -594,6 +661,7 @@ export function renderCardHtml(d, opts) {
                         <h3 class="dest-name">${nome}</h3>
                         <p class="dest-country">${pais}</p>
                     </div>
+                    ${d.saida ? `<p class="dest-saida">Sai de ${escapeHtml(d.saida)} (${escapeHtml(d.origem)})</p>` : ''}
                     ${viaAeroporto}
                     <div class="dest-tags">${estilosTags}</div>
                     ${datasHtml}
@@ -728,7 +796,7 @@ export function renderQuedasHtml(destinos) {
         .map((d) => {
             const periodo = fmtPeriodo(d.data_ida, d.data_volta);
             return `
-            <button class="queda-card" data-aeroporto="${escapeHtml(d.aeroporto)}" data-nome="${escapeHtml(d.nome)}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
+            <button class="queda-card"${d.origem ? ` data-origem="${escapeHtml(d.origem)}"` : ''} data-aeroporto="${escapeHtml(d.aeroporto)}" data-nome="${escapeHtml(d.nome)}" data-duracao="${d.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(d.data_ida || '')}" data-volta="${escapeHtml(d.data_volta || '')}">
                 <span class="queda-badge">&darr; ${fmtPct(d.variacao.percentual)}%</span>
                 <span class="queda-nome">${escapeHtml(d.nome)}</span>
                 <span class="queda-precos"><s>R$ ${fmt(d.variacao.preco_anterior)}</s> <strong>R$ ${fmt(d.preco)}</strong></span>
@@ -755,7 +823,7 @@ export function renderTripinhaPickHtml(pick, destinos) {
 
     const periodo = fmtPeriodo(dest.data_ida, dest.data_volta);
     return `
-        <div class="tripinha-pick-card" data-aeroporto="${escapeHtml(dest.aeroporto)}" data-nome="${escapeHtml(dest.nome)}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(dest.data_ida || '')}" data-volta="${escapeHtml(dest.data_volta || '')}">
+        <div class="tripinha-pick-card"${dest.origem ? ` data-origem="${escapeHtml(dest.origem)}"` : ''} data-aeroporto="${escapeHtml(dest.aeroporto)}" data-nome="${escapeHtml(dest.nome)}" data-duracao="${dest.duracao_ideal?.ideal ?? ''}" data-ida="${escapeHtml(dest.data_ida || '')}" data-volta="${escapeHtml(dest.data_volta || '')}">
             <img src="/assets/images/tripinha/tripinha-medalhao.webp" alt="Tripinha" class="pick-avatar" onerror="this.style.display='none'">
             <div class="pick-content">
                 <span class="pick-label">Escolha da Tripinha</span>

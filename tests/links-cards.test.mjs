@@ -63,7 +63,8 @@ test('as duas páginas SSR passam a origem para o card', () => {
         const src = readFileSync(new URL(f, import.meta.url), 'utf8');
         const chamadas = src.match(/renderCardHtml\([^)]*\{[\s\S]*?\}\)/g) || [];
         assert.ok(chamadas.length > 0);
-        for (const c of chamadas) assert.match(c, /origem: cidadeAtual\.codigo/, `${f}: ${c.slice(0, 60)}`);
+        // Com o seletor de aeroportos, o destino pode trazer a própria origem (CGH)
+        for (const c of chamadas) assert.match(c, /origem: (d\.origem \|\| )?cidadeAtual\.codigo/, `${f}: ${c.slice(0, 60)}`);
     }
 });
 

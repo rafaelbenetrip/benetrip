@@ -1,7 +1,9 @@
 /**
- * BENETRIP ORIGENS v1.0 — origem escolhida na busca de cidade das páginas de
+ * BENETRIP ORIGENS v1.1 — origem escolhida na busca de cidade das páginas de
  * preço (/destinos-baratos e /escapadas)
  *
+ * v1.1: combinarDestinos() para o seletor de aeroportos (São Paulo, Rio,
+ *       Campinas): mesmo resultado do servidor (api/_lib/discovery-shared.js).
  * v1.0: decide o que fazer com o lugar escolhido no autocomplete
  *       (benetrip-places.js): página com preços diários, aeroporto extra do
  *       cron (Congonhas, Santos Dumont) ou busca em tempo real. O campo só
@@ -89,5 +91,27 @@
         return { diarios, aoVivo, foraDoBrasil };
     }
 
-    return { AGREGADORES, normalizar, sugestoesLocais, resolverLugar, montarSugestoes };
+    // Junta os destinos dos aeroportos marcados: cada lugar fica com o preço
+    // mais barato entre eles e guarda de onde sai (origem/saida). Espelha
+    // combinarDestinos de api/_lib/discovery-shared.js.
+    function combinarDestinos(porAeroporto, marcados, nomes = {}, limite = 50) {
+        const preco = (d) => (Number(d.preco) > 0 ? Number(d.preco) : Infinity);
+        const chave = (d) => `${String(d.nome || '').toLowerCase()}_${String(d.pais || '').toLowerCase()}`;
+        const melhor = new Map();
+        for (const codigo of marcados || []) {
+            for (const d of (porAeroporto && porAeroporto[codigo]) || []) {
+                const k = chave(d);
+                const atual = melhor.get(k);
+                if (!atual || preco(d) < preco(atual)) {
+                    melhor.set(k, Object.assign({}, d, { origem: codigo, saida: nomes[codigo] || codigo }));
+                }
+            }
+        }
+        return Array.from(melhor.values())
+            .sort((a, b) => preco(a) - preco(b))
+            .slice(0, limite)
+            .map((d, i) => Object.assign({}, d, { posicao: i + 1 }));
+    }
+
+    return { AGREGADORES, normalizar, sugestoesLocais, resolverLugar, montarSugestoes, combinarDestinos };
 });

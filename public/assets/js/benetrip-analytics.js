@@ -1,6 +1,8 @@
 /**
- * BENETRIP ANALYTICS v1.2 — eventos das ferramentas
+ * BENETRIP ANALYTICS v1.3 — eventos das ferramentas
  *
+ * v1.3: aeroportos_saida { aeroportos, pagina }: aeroportos marcados no
+ *       seletor de São Paulo, Rio e Campinas (ex.: "GRU,CGH").
  * v1.2: busca_ao_vivo { origem, pagina }: origem pesquisada em tempo real nas
  *       páginas de preço (só o código de 3 letras; texto digitado não sai).
  *       Mostra quais cidades fora da lista diária as pessoas procuram.
@@ -51,6 +53,8 @@
         'semana_mais_barata',
         // v1.2
         'busca_ao_vivo',
+        // v1.3
+        'aeroportos_saida',
     ];
 
     // Plano Pro da Vercel Web Analytics: 2 propriedades por evento
@@ -155,5 +159,11 @@
         // pagina: 'destinos_baratos' | 'escapadas'
         buscaAoVivo: (pagina, { origem } = {}) =>
             track('busca_ao_vivo', { origem: rota(origem), pagina }),
+        // aeroportos: códigos de 3 letras marcados, na ordem do seletor
+        aeroportosSaida: (pagina, { aeroportos = [] } = {}) =>
+            track('aeroportos_saida', {
+                aeroportos: (aeroportos || []).map((c) => String(c).toUpperCase()).filter((c) => /^[A-Z]{3}$/.test(c)).join(','),
+                pagina,
+            }),
     };
 });
