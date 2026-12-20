@@ -1,6 +1,10 @@
 /**
- * BENETRIP HOME PAGE v1.2
+ * BENETRIP HOME PAGE v1.3
  * Comportamento da home renderizada no servidor (api/home-page.js).
+ *
+ * v1.3 — Ao escolher uma cidade na busca, o campo mostra o nome dela e a
+ *   linha abaixo avisa que ela está abrindo (no celular a página nova
+ *   demora e nada mudava na tela). Ao voltar pelo navegador, o campo limpa.
  *
  * v1.2 — Busca "Saindo de outra cidade?" igual à do Destinos Baratos
  *   (benetrip-origens.js sobre benetrip-places.js): cidades com preços
@@ -148,6 +152,47 @@
             input.setAttribute('aria-expanded', 'true');
         }
 
+        // A página da cidade escolhida leva alguns segundos para chegar no
+        // celular: o campo e a linha de aviso mostram que ela está abrindo.
+        var aviso = document.getElementById('home-origem-aviso');
+
+        function avisarEscolha(s) {
+            fechar();
+            input.value = s.tipo === 'ao-vivo' ? (s.nome || s.codigo) : s.nome;
+            input.setAttribute('aria-busy', 'true');
+            form.classList.add('home-origem-abrindo');
+            if (!aviso) return;
+            aviso.textContent = '';
+            var giro = document.createElement('span');
+            giro.className = 'home-origem-giro';
+            giro.setAttribute('aria-hidden', 'true');
+            aviso.appendChild(giro);
+            aviso.appendChild(document.createTextNode(s.tipo === 'ao-vivo'
+                ? 'Abrindo ' + (s.nome || s.codigo) + ': a Tripinha vai buscar os voos em tempo real, leva alguns segundos.'
+                : 'Abrindo os destinos baratos saindo de ' + s.nome + '...'));
+            aviso.hidden = false;
+        }
+
+        function limparAviso() {
+            input.value = '';
+            input.removeAttribute('aria-busy');
+            form.classList.remove('home-origem-abrindo');
+            if (aviso) { aviso.hidden = true; aviso.textContent = ''; }
+        }
+
+        // Voltar do navegador traz a home da memória com o aviso ainda na tela
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) limparAviso();
+        });
+
+        // Toque ou clique num item: o link segue normalmente, o aviso aparece antes
+        lista.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[role="option"]');
+            if (!a) return;
+            var i = parseInt(String(a.id).replace('home-origem-op-', ''), 10);
+            if (opcoes[i]) avisarEscolha(opcoes[i]);
+        });
+
         function abrir(termo) {
             var texto = String(termo || '').trim();
             if (texto.length < 2) { fechar(); return; }
@@ -191,7 +236,10 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var escolhida = opcoes[ativo >= 0 ? ativo : 0];
-            if (escolhida) window.location.href = hrefDaEscolha(escolhida);
+            if (!escolhida) return;
+            var href = hrefDaEscolha(escolhida);
+            avisarEscolha(escolhida);
+            window.location.href = href;
         });
 
         document.addEventListener('click', function (e) {

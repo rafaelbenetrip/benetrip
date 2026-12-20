@@ -1,7 +1,10 @@
 /*
- * BENETRIP HOME PAGE v1.3
+ * BENETRIP HOME PAGE v1.4
  * Estilos da home renderizada no servidor (api/home-page.js).
  *
+ * v1.4: aviso "Abrindo os destinos baratos saindo de ..." abaixo da busca de
+ *       origem, com indicador girando (parado com movimento reduzido); campo
+ *       com borda de destaque enquanto a cidade abre.
  * v1.3: lista da busca de origem com grupos ("Cidades com preços diários",
  *       "Outros aeroportos · busca em tempo real") e linha de status; um
  *       contorno de foco só, no campo arredondado (o input ganhava um
@@ -250,6 +253,34 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     font-size: 0.85rem;
     color: var(--cor-texto-secundario);
 }
+
+.home-origem-aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--cor-destaque-fundo);
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.home-origem-aviso[hidden] { display: none; }
+
+.home-origem-giro {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid var(--cor-borda);
+    border-top-color: var(--cor-marca-laranja);
+    animation: home-origem-giro 0.8s linear infinite;
+}
+@keyframes home-origem-giro { to { transform: rotate(360deg); } }
+
+.home-origem-abrindo .home-origem-campo { border-color: var(--cor-marca-laranja); }
 
 .home-ctas {
     display: grid;
@@ -629,4 +660,5 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
     .hc-card, .hc-card:hover { transition: none; transform: none; }
+    .home-origem-giro { animation: none; border-color: var(--cor-marca-laranja); }
 }
