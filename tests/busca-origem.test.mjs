@@ -99,6 +99,45 @@ test('sugestões não repetem destino entre a lista local e o autocomplete', () 
     assert.deepEqual(s.aoVivo.map((x) => x.codigo), ['CPQ']);
 });
 
+test('Miami: cidade inteira e aeroporto sozinho são opções separadas', () => {
+    // Mesmo codigoBuscaDe da home e do Destinos Baratos (BenetripPlaces.toLegacy)
+    const kgmid = { MIA: '/m/0f2v0' };
+    const opts = { ...base, codigoBuscaDe: (p) => (p.isAggregate && kgmid[p.code]) || p.code };
+    const s = O.montarSugestoes([], [
+        agregador('MIA', 'Miami', 'Estados Unidos', 'US'),
+        aeroporto('MIA', 'Miami', 'Aeroporto Internacional de Miami', 'Estados Unidos', 'US'),
+        aeroporto('FLL', 'Fort Lauderdale', 'Fort Lauderdale-Hollywood', 'Estados Unidos', 'US'),
+    ], opts);
+    assert.deepEqual(s.aoVivo.map((x) => [x.codigo, x.codigoBusca]),
+        [['MIA', '/m/0f2v0'], ['MIA', 'MIA'], ['FLL', 'FLL']]);
+});
+
+test('home passa o código de busca e marca a cidade inteira no link (&todos=1)', () => {
+    const home = readFileSync(new URL('../public/assets/js/home-page.js', import.meta.url), 'utf-8');
+    assert.match(home, /codigoBuscaDe:/);
+    assert.match(home, /montarSugestoes\(locais, lugares, opcoesBusca\)/);
+    assert.match(home, /s\.codigoBusca !== s\.codigo\) q\.set\('todos', '1'\)/);
+    const pagina = readFileSync(new URL('../public/assets/js/discovery-page.js', import.meta.url), 'utf-8');
+    assert.match(pagina, /q\.get\('todos'\) === '1' \? window\.BenetripPlaces\?\.CITY_GROUPS/);
+    assert.match(pagina, /discovery_live_\$\{this\.state\.origemBusca \|\| origem\}/);
+});
+
+test('busca ao vivo: 404 é "sem voos", outro erro é "não respondeu", e a tela anterior some', () => {
+    const pagina = readFileSync(new URL('../public/assets/js/discovery-page.js', import.meta.url), 'utf-8');
+    assert.match(pagina, /response\.status === 404\) \{\s*\/\/ O servidor respondeu/);
+    assert.match(pagina, /Não encontrei voos saindo de/);
+    assert.match(pagina, /não respondeu agora\. Tente de novo em alguns minutos/);
+    assert.doesNotMatch(pagina, /Erro ao buscar destinos de/);
+    const vazio = pagina.slice(pagina.indexOf('    mostrarVazio(mensagem) {'));
+    assert.match(vazio.slice(0, 600), /this\.esconderResultados\(\)/);
+    assert.match(vazio.slice(0, 600), /this\.state\.destinos = \[\]/);
+    const esconder = pagina.slice(pagina.indexOf('    esconderResultados() {'), pagina.indexOf('    mostrarLoading(msg) {'));
+    for (const id of ['tripinha-insight-bar', 'quedas-section', 'tripinha-pick-section', 'destinations-section']) {
+        assert.ok(esconder.includes(`'${id}'`), id);
+    }
+    assert.match(esconder, /stats-bar[\s\S]*innerHTML = ''/);
+});
+
 // ---------------- páginas carregam os scripts na ordem certa ----------------
 for (const arquivo of ['destinos-baratos-page.js', 'escapadas-page.js']) {
     test(`${arquivo} carrega autocomplete e origens antes do JS da página`, () => {
