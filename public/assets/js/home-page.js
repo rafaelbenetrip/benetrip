@@ -1,6 +1,14 @@
 /**
- * BENETRIP HOME PAGE v1.2
+ * BENETRIP HOME PAGE v1.4
  * Comportamento da home renderizada no servidor (api/home-page.js).
+ *
+ * v1.4 — Cidade com vários aeroportos (Miami, Nova York) e o aeroporto
+ *   sozinho aparecem como opções separadas, como no Destinos Baratos; a
+ *   cidade inteira vai no link com &todos=1.
+ *
+ * v1.3 — Ao escolher uma cidade na busca, o campo mostra o nome dela e a
+ *   linha abaixo avisa que ela está abrindo (no celular a página nova
+ *   demora e nada mudava na tela). Ao voltar pelo navegador, o campo limpa.
  *
  * v1.2 — Busca "Saindo de outra cidade?" igual à do Destinos Baratos
  *   (benetrip-origens.js sobre benetrip-places.js): cidades com preços
@@ -41,6 +49,16 @@
     }
 
     var base = { cidades: dados.cidades || [], extras: dados.aeroportosExtras || [] };
+    // Mesmo critério do Destinos Baratos: cidade agregadora conhecida busca
+    // pelo código do Google, então não se confunde com o aeroporto de mesmo código
+    var opcoesBusca = {
+        cidades: base.cidades,
+        extras: base.extras,
+        codigoBuscaDe: function (place) {
+            var P = window.BenetripPlaces;
+            return P && P.toLegacy ? P.toLegacy(place).code : place.code;
+        },
+    };
 
     function caminhoCidade(slug) {
         return !slug || slug === 'sao-paulo' ? '/destinos-baratos' : '/destinos-baratos/' + slug;
@@ -55,6 +73,8 @@
         var q = new URLSearchParams({ origem: s.codigo, nome: s.nome || s.codigo });
         if (s.pais) q.set('pais', s.pais);
         if (s.codigoPais) q.set('cp', s.codigoPais);
+        // "Miami · todos os aeroportos": a busca vai pelo código do Google
+        if (s.codigoBusca && s.codigoBusca !== s.codigo) q.set('todos', '1');
         return '/destinos-baratos?' + q.toString();
     }
 
@@ -148,6 +168,47 @@
             input.setAttribute('aria-expanded', 'true');
         }
 
+        // A página da cidade escolhida leva alguns segundos para chegar no
+        // celular: o campo e a linha de aviso mostram que ela está abrindo.
+        var aviso = document.getElementById('home-origem-aviso');
+
+        function avisarEscolha(s) {
+            fechar();
+            input.value = s.tipo === 'ao-vivo' ? (s.nome || s.codigo) : s.nome;
+            input.setAttribute('aria-busy', 'true');
+            form.classList.add('home-origem-abrindo');
+            if (!aviso) return;
+            aviso.textContent = '';
+            var giro = document.createElement('span');
+            giro.className = 'home-origem-giro';
+            giro.setAttribute('aria-hidden', 'true');
+            aviso.appendChild(giro);
+            aviso.appendChild(document.createTextNode(s.tipo === 'ao-vivo'
+                ? 'Abrindo ' + (s.nome || s.codigo) + ': a Tripinha vai buscar os voos em tempo real, leva alguns segundos.'
+                : 'Abrindo os destinos baratos saindo de ' + s.nome + '...'));
+            aviso.hidden = false;
+        }
+
+        function limparAviso() {
+            input.value = '';
+            input.removeAttribute('aria-busy');
+            form.classList.remove('home-origem-abrindo');
+            if (aviso) { aviso.hidden = true; aviso.textContent = ''; }
+        }
+
+        // Voltar do navegador traz a home da memória com o aviso ainda na tela
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) limparAviso();
+        });
+
+        // Toque ou clique num item: o link segue normalmente, o aviso aparece antes
+        lista.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[role="option"]');
+            if (!a) return;
+            var i = parseInt(String(a.id).replace('home-origem-op-', ''), 10);
+            if (opcoes[i]) avisarEscolha(opcoes[i]);
+        });
+
         function abrir(termo) {
             var texto = String(termo || '').trim();
             if (texto.length < 2) { fechar(); return; }
@@ -161,7 +222,7 @@
                 var P = window.BenetripPlaces;
                 var pronto = function (lugares, falhou) {
                     if (minha !== seq) return; // resposta atrasada de um termo antigo
-                    desenhar(O.montarSugestoes(locais, lugares, base), falhou ? 'falhou' : null);
+                    desenhar(O.montarSugestoes(locais, lugares, opcoesBusca), falhou ? 'falhou' : null);
                 };
                 if (!P) { pronto([], true); return; }
                 P.search(texto).then(function (r) {
@@ -191,7 +252,10 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var escolhida = opcoes[ativo >= 0 ? ativo : 0];
-            if (escolhida) window.location.href = hrefDaEscolha(escolhida);
+            if (!escolhida) return;
+            var href = hrefDaEscolha(escolhida);
+            avisarEscolha(escolhida);
+            window.location.href = href;
         });
 
         document.addEventListener('click', function (e) {

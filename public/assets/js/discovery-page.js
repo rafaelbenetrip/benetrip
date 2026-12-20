@@ -1,5 +1,11 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.10
+ * BENETRIP DISCOVERY PAGE v3.11
+ * v3.11: busca em tempo real que falha ou volta vazia não deixa mais na tela
+ *        os números, a frase da Tripinha e os cards da cidade anterior.
+ *        "Sem voos" (404) e "a busca não respondeu" (erro, tempo esgotado)
+ *        têm mensagens diferentes. Cidade com vários aeroportos (Miami,
+ *        Nova York) e o aeroporto sozinho deixam de dividir o mesmo cache;
+ *        link da home só busca a cidade inteira com &todos=1.
  * v3.10: no celular, focar a busca de cidade não passa mais do campo (a
  *        conta da rolagem ignorava o teclado do iPhone); o campo fica no alto
  *        com scrollIntoView. Link da home com origem em tempo real
@@ -478,8 +484,10 @@ const DiscoveryPage = {
         const nome = String(q.get('nome') || '').trim().slice(0, 60) || codigo;
         const pais = String(q.get('pais') || '').trim().slice(0, 60);
         const codigoPais = String(q.get('cp') || '').toUpperCase();
-        // Cidade com vários aeroportos (NYC, LON...) busca pelo código do Google
-        const grupo = window.BenetripPlaces?.CITY_GROUPS?.[codigo];
+        // Cidade com vários aeroportos (NYC, LON...) escolhida como "todos os
+        // aeroportos" vem com &todos=1 e busca pelo código do Google; sem ele,
+        // só o aeroporto (MIA sozinho, sem Fort Lauderdale)
+        const grupo = q.get('todos') === '1' ? window.BenetripPlaces?.CITY_GROUPS?.[codigo] : null;
         this.state.origemBusca = grupo ? grupo.kgmid : codigo;
         this.state.origemGeo = /^[A-Z]{2}$/.test(codigoPais) ? { pais, codigo_pais: codigoPais } : null;
         this.selecionarCidade(codigo, nome, true, { pushState: false });
@@ -621,7 +629,10 @@ const DiscoveryPage = {
         document.getElementById('aeroportos-selector')?.remove();
 
         // Atualizar chips
-        document.querySelectorAll('.origin-chip').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.origin-chip').forEach(c => {
+            c.classList.remove('active');
+            c.removeAttribute('aria-current');
+        });
         const chipExistente = document.querySelector(`.origin-chip[data-origin="${code}"]`);
         if (chipExistente) chipExistente.classList.add('active');
 
@@ -711,7 +722,9 @@ const DiscoveryPage = {
             : `Ainda não tenho preços diários de ${this.state.origemNome} (${origem}). Estou buscando agora, em tempo real: leva alguns segundos.`);
 
         // Checar cache
-        const cacheKey = `discovery_live_${origem}`;
+        // Chave pelo código buscado: Miami (todos os aeroportos) e MIA sozinho
+        // são buscas diferentes com o mesmo código de exibição
+        const cacheKey = `discovery_live_${this.state.origemBusca || origem}`;
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
             try {
@@ -744,6 +757,13 @@ const DiscoveryPage = {
                 this.mostrarVazio('A busca em tempo real chegou ao limite de hoje. As cidades com preços diários continuam valendo: escolha uma delas na busca.');
                 return;
             }
+            if (response.status === 404) {
+                // O servidor respondeu: as buscas não trouxeram nenhum voo
+                const corpo = await response.json().catch(() => null);
+                console.warn('Busca ao vivo sem destinos:', corpo?._debug || corpo);
+                this.mostrarVazio(`Não encontrei voos saindo de ${this.state.origemNome} nesta busca. Tente outra cidade ou um aeroporto específico.`);
+                return;
+            }
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const data = await response.json();
@@ -766,11 +786,12 @@ const DiscoveryPage = {
                 this.state.destinosFiltrados = [...this.state.destinos];
                 this.renderizar();
             } else {
-                this.mostrarVazio(`Nenhum destino encontrado saindo de ${this.state.origemNome}. Tente outra cidade.`);
+                this.mostrarVazio(`Não encontrei voos saindo de ${this.state.origemNome} nesta busca. Tente outra cidade ou um aeroporto específico.`);
             }
         } catch (error) {
+            // Erro do servidor, tempo esgotado ou conexão caída
             console.error('Erro na busca ao vivo:', error);
-            this.mostrarVazio(`Erro ao buscar destinos de ${this.state.origemNome}. Tente novamente.`);
+            this.mostrarVazio(`A busca em tempo real de ${this.state.origemNome} não respondeu agora. Tente de novo em alguns minutos.`);
         } finally {
             this.state.carregando = false;
         }
@@ -1600,24 +1621,33 @@ const DiscoveryPage = {
     // ============================================================
     // LOADING / VAZIO
     // ============================================================
+    // Tira da tela tudo que pertence à lista anterior: números, frase da
+    // Tripinha, quedas, escolha, filtros e cards. renderizar() redesenha.
+    esconderResultados() {
+        ['destinations-section', 'filters-section', 'cta-section', 'share-fab',
+         'quedas-section', 'tripinha-pick-section', 'tripinha-insight-bar'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        const stats = document.getElementById('stats-bar');
+        if (stats) stats.innerHTML = '';
+    },
+
     mostrarLoading(msg) {
         document.getElementById('loading-state').style.display = 'block';
         document.getElementById('loading-message').textContent = msg || 'Buscando destinos...';
         document.getElementById('empty-state').style.display = 'none';
-        document.getElementById('destinations-section').style.display = 'none';
-        document.getElementById('filters-section').style.display = 'none';
-        document.getElementById('cta-section').style.display = 'none';
-        document.getElementById('share-fab').style.display = 'none';
-        const quedas = document.getElementById('quedas-section');
-        if (quedas) quedas.style.display = 'none';
-        const pick = document.getElementById('tripinha-pick-section');
-        if (pick) pick.style.display = 'none';
+        this.esconderResultados();
     },
 
     mostrarVazio(mensagem) {
+        this.state.destinos = [];
+        this.state.destinosFiltrados = [];
+        this.state.insight = null;
+        this.state.tripinhaPick = null;
         document.getElementById('loading-state').style.display = 'none';
         document.getElementById('empty-state').style.display = 'block';
-        document.getElementById('destinations-section').style.display = 'none';
+        this.esconderResultados();
         document.getElementById('empty-message').textContent = mensagem;
         document.getElementById('active-city-bar').style.display = 'flex';
         this.atualizarCityBar();

@@ -1,4 +1,6 @@
-// api/home-page.js - BENETRIP HOME SSR v1.4
+// api/home-page.js - BENETRIP HOME SSR v1.5
+// v1.5: linha de aviso (role="status") abaixo da busca de origem: ao escolher
+//       uma cidade, mostra que a nova cidade está abrindo.
 // v1.4: busca "Saindo de outra cidade?" igual à do Destinos Baratos: cidades
 //       com preços diários, Congonhas e Santos Dumont (AEROPORTOS_EXTRAS) e
 //       aeroportos do mundo pelo autocomplete (benetrip-places.js +
@@ -280,6 +282,7 @@ function renderTopo({ origem, cidade, faixa, fala }) {
                             <input id="home-origem-input" type="text" placeholder="Digite uma cidade ou aeroporto" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-origem-lista">
                         </div>
                         <ul class="home-origem-lista" id="home-origem-lista" role="listbox" hidden></ul>
+                        <p class="home-origem-aviso" id="home-origem-aviso" role="status" aria-live="polite" hidden></p>
                     </form>
                     <div class="home-ctas">
                         <a class="home-cta home-cta-primario" href="${hrefDestinosBaratos(origem)}">Ver destinos baratos</a>
