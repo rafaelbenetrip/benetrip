@@ -1,5 +1,8 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.4
+ * BENETRIP ESCAPADAS PAGE v1.6
+ * v1.6: evento busca_ao_vivo com o código de origem.
+ * v1.5: no celular, focar a busca de cidade leva o campo para o alto da tela
+ *       (a lista de sugestões ficava espremida atrás do teclado).
  * v1.4: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v1.3: medição de cliques (fase 4): saída para o Google Flights com rota e
  *       posição e os links "Montar roteiro" e "Ver semana mais barata".
@@ -109,6 +112,17 @@ const EscapadasPage = {
         const suggestions = document.getElementById('city-suggestions');
 
         if (cityInput) {
+            // No celular, o teclado ocupa metade da tela: leva o campo para o
+            // alto para a lista de sugestões ter espaço abaixo dele.
+            cityInput.addEventListener('focus', () => {
+                if (!window.matchMedia('(max-width: 767px)').matches) return;
+                setTimeout(() => {
+                    const box = document.getElementById('city-search-box') || cityInput;
+                    const topo = box.getBoundingClientRect().top + window.scrollY - 12;
+                    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
+                }, 300);
+            });
+
             cityInput.addEventListener('input', () => {
                 const val = cityInput.value.trim();
                 if (cityClear) cityClear.style.display = val ? 'flex' : 'none';
@@ -256,6 +270,7 @@ const EscapadasPage = {
     // BUSCA AO VIVO (cidade fora das 30: /api/escapadas-live por janela)
     // ============================================================
     selecionarCidadeLive(iata) {
+        window.BenetripAnalytics?.buscaAoVivo('escapadas', { origem: iata });
         this.state.origemManual = true;
         this.state.origemAtual = iata;
         this.state.origemNome = iata;

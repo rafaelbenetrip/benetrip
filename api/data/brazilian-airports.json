@@ -1,7 +1,8 @@
 {
-  "_version": "2.0",
-  "_description": "Cidades brasileiras com pesquisa automática diária de destinos baratos",
-  "_instructions": "Estas cidades são pesquisadas automaticamente pelo cron. Para outras cidades, o usuário pode buscar manualmente na página.",
+  "_version": "3.0",
+  "_description": "Cidades brasileiras com pesquisa automática diária de destinos baratos e escapadas",
+  "_instructions": "`cidades` são as que têm página própria (/destinos-baratos/<cidade> e /escapadas/<cidade>). `aeroportos_extras` são aeroportos que o cron também pesquisa todo dia, mas que não viram página: aparecem na página da cidade indicada em `cidade` (código do aeroporto principal dela). Os crons pesquisam cidades + aeroportos_extras (30 no total).",
+  "_changelog": "3.0: saem Boa Vista (BVB) e Macapá (MCP); entram Congonhas (CGH) e Santos Dumont (SDU) como aeroportos extras de São Paulo e do Rio.",
   "cidades": [
     { "codigo": "GRU", "nome": "São Paulo", "estado": "SP", "regiao": "sudeste" },
     { "codigo": "GIG", "nome": "Rio de Janeiro", "estado": "RJ", "regiao": "sudeste" },
@@ -30,8 +31,10 @@
     { "codigo": "IGU", "nome": "Foz do Iguaçu", "estado": "PR", "regiao": "sul" },
     { "codigo": "PVH", "nome": "Porto Velho", "estado": "RO", "regiao": "norte" },
     { "codigo": "PMW", "nome": "Palmas", "estado": "TO", "regiao": "norte" },
-    { "codigo": "MCP", "nome": "Macapá", "estado": "AP", "regiao": "norte" },
-    { "codigo": "RBR", "nome": "Rio Branco", "estado": "AC", "regiao": "norte" },
-    { "codigo": "BVB", "nome": "Boa Vista", "estado": "RR", "regiao": "norte" }
+    { "codigo": "RBR", "nome": "Rio Branco", "estado": "AC", "regiao": "norte" }
+  ],
+  "aeroportos_extras": [
+    { "codigo": "CGH", "nome": "São Paulo (Congonhas)", "aeroporto": "Congonhas", "cidade": "GRU", "estado": "SP", "regiao": "sudeste" },
+    { "codigo": "SDU", "nome": "Rio de Janeiro (Santos Dumont)", "aeroporto": "Santos Dumont", "cidade": "GIG", "estado": "RJ", "regiao": "sudeste" }
   ]
 }

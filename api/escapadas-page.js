@@ -1,4 +1,5 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.4
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.5
+// v1.5: chips rápidos seguem o tamanho de CHIPS_PADRAO (Campinas entrou).
 // v1.4: carrega tokens.css antes dos outros estilos (também na página de erro);
 //       link da página de erro em var(--cor-link).
 // v1.3: carrega benetrip-analytics.js (medição de cliques, fase 4).
@@ -504,7 +505,7 @@ function montarChips(cidadeAtual, cidades) {
     const porCodigo = new Map(cidades.map((c) => [c.codigo, c]));
     const chipsBase = CHIPS_PADRAO.map((codigo) => porCodigo.get(codigo)).filter(Boolean);
     const semAtual = chipsBase.filter((c) => c.codigo !== cidadeAtual.codigo);
-    return [cidadeAtual, ...semAtual].slice(0, 10);
+    return [cidadeAtual, ...semAtual].slice(0, CHIPS_PADRAO.length);
 }
 
 function renderChipsHtml(chips, cidadeAtual) {

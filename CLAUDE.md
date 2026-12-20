@@ -20,7 +20,7 @@ Plataforma brasileira de planejamento de viagens. Vanilla HTML/CSS/JS servido da
 
 ## Mapa rápido do código
 
-- Snapshots: `discovery_snapshots` (uma linha por `data`+`origem`+`tipo`). `tipo = 'destinos-baratos'` vem de `api/cron/update-discovery.js`; `tipo = 'fds-AAAA-MM-DD'` e `'feriado-<slug>-<ano>'` vêm de `api/cron/update-escapadas.js`. 30 origens em `api/data/brazilian-airports.json`.
+- Snapshots: `discovery_snapshots` (uma linha por `data`+`origem`+`tipo`). `tipo = 'destinos-baratos'` vem de `api/cron/update-discovery.js`; `tipo = 'fds-AAAA-MM-DD'` e `'feriado-<slug>-<ano>'` vêm de `api/cron/update-escapadas.js`. Origens em `api/data/brazilian-airports.json` (cópia idêntica em `public/assets/data/`): 28 `cidades` com página + `aeroportos_extras` (CGH e SDU, mostrados na página de São Paulo e do Rio) = 30 origens nos crons, via `carregarOrigensDoCron()`.
 - SSR existente: `api/destinos-baratos-page.js` e `api/escapadas-page.js`, ligados por `rewrites` no `vercel.json`. Funções compartilhadas em `api/_lib/discovery-shared.js`, `api/_lib/escapadas-shared.js`, `api/_lib/feriados.js`.
 - Header compartilhado: `public/assets/js/benetrip-header.js` (injeta header, menu lateral e overlay em `#benetrip-header-root`).
 - Analytics: Vercel Web Analytics (`/_vercel/insights/script.js`) + wrapper de eventos `public/assets/js/benetrip-analytics.js`.

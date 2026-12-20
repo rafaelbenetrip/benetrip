@@ -1,6 +1,9 @@
 /* ========================================
    DISCOVERY PAGES - BENETRIP
-   Versão: 3.2
+   Versão: 3.3
+   v3.3: lista de sugestões da busca de cidade não fica mais cortada: o topo
+         deixa de esconder o que passa da borda (overflow) e sobe acima da
+         barra fixa de chips enquanto a lista está aberta.
    v3.2: cores só por tokens (tokens.css). Botão primário laranja com texto
          escuro e raio de 12px; selecionado com fundo claro, borda de 2px e
          negrito; preços em --cor-texto; queda em verde com seta, alta em cinza
@@ -71,6 +74,20 @@ body {
 }
 
 /* ---- Busca de cidade no hero ---- */
+/* O topo padrão (benetrip-base.css) usa overflow: hidden e põe o
+   .hero-content em z-index 1. Isso cortava a lista de sugestões na borda do
+   topo e a deixava por baixo da barra fixa de chips (z-index 50). Os enfeites
+   ::before/::after que pediam o overflow estão desligados nesta página. */
+body .discovery-hero {
+    overflow: visible;
+}
+
+/* Só sobe enquanto a lista está aberta: com ela fechada, a barra fixa de
+   chips continua por cima do topo quando a página rola. */
+body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
+    z-index: 60;
+}
+
 .hero-city-search {
     width: 100%;
     max-width: 480px;

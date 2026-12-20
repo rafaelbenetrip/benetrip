@@ -1,6 +1,10 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.5
+ * BENETRIP DISCOVERY PAGE v3.7
+ * v3.7: evento busca_ao_vivo com o código de origem.
  *
+ * v3.6: no celular, focar a busca de cidade leva o campo para o alto da tela
+ *       (a lista de sugestões ficava espremida atrás do teclado); "Mais
+ *       cidades" volta a abrir a lista (o clique fora a fechava na hora).
  * v3.5: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  * v3.4: medição de cliques (fase 4): saída para o Google Flights com rota e
  *       posição (cards, "Escolha da Tripinha" e "Maiores quedas") e os links
@@ -198,6 +202,17 @@ const DiscoveryPage = {
         const suggestions = document.getElementById('city-suggestions');
 
         if (cityInput) {
+            // No celular, o teclado ocupa metade da tela: leva o campo para o
+            // alto para a lista de sugestões ter espaço abaixo dele.
+            cityInput.addEventListener('focus', () => {
+                if (!window.matchMedia('(max-width: 767px)').matches) return;
+                setTimeout(() => {
+                    const box = document.getElementById('city-search-box') || cityInput;
+                    const topo = box.getBoundingClientRect().top + window.scrollY - 12;
+                    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
+                }, 300);
+            });
+
             cityInput.addEventListener('input', () => {
                 const val = cityInput.value.trim();
                 if (cityClear) cityClear.style.display = val ? 'flex' : 'none';
@@ -218,7 +233,9 @@ const DiscoveryPage = {
 
             // Fechar sugestões ao clicar fora
             document.addEventListener('click', (e) => {
-                if (!e.target.closest('.hero-city-search') && suggestions) {
+                // "Mais cidades" fica na barra de chips, fora da busca: sem essa
+                // exceção, o mesmo clique que abre a lista a fechava em seguida.
+                if (!e.target.closest('.hero-city-search, #origin-more-btn') && suggestions) {
                     suggestions.style.display = 'none';
                 }
             });
@@ -506,6 +523,7 @@ const DiscoveryPage = {
     async carregarDestinosAoVivo(origem) {
         if (this.state.carregando) return;
         this.state.carregando = true;
+        window.BenetripAnalytics?.buscaAoVivo('destinos_baratos', { origem });
         this.state.origemManual = true;
         this.state.insight = null;      // busca ao vivo não tem insight pré-gerado
         this.state.tripinhaPick = null;
