@@ -1,4 +1,6 @@
-// api/_lib/origem-detectada.js - BENETRIP ORIGEM DETECTADA v1.1
+// api/_lib/origem-detectada.js - BENETRIP ORIGEM DETECTADA v1.2
+// v1.2: AEROPORTOS_EXTRAS (Congonhas e Santos Dumont) para a busca de origem
+//       da home, também espelho testado do JSON. Não viram origem detectada.
 // v1.1: saem Boa Vista e Macapá (deixaram de ter snapshot diário); a lista
 //       segue as 28 cidades com página.
 // v1.0: associa a cidade do visitante (header x-vercel-ip-city) a uma das 30
@@ -40,6 +42,13 @@ export const ORIGENS = [
     { codigo: 'PVH', nome: 'Porto Velho', estado: 'RO', slug: 'porto-velho' },
     { codigo: 'PMW', nome: 'Palmas', estado: 'TO', slug: 'palmas' },
     { codigo: 'RBR', nome: 'Rio Branco', estado: 'AC', slug: 'rio-branco' },
+];
+
+// Aeroportos que o cron pesquisa sem página própria: aparecem na página da
+// cidade indicada em `cidade`. Espelho de aeroportos_extras do JSON.
+export const AEROPORTOS_EXTRAS = [
+    { codigo: 'CGH', nome: 'São Paulo (Congonhas)', aeroporto: 'Congonhas', cidade: 'GRU', estado: 'SP' },
+    { codigo: 'SDU', nome: 'Rio de Janeiro (Santos Dumont)', aeroporto: 'Santos Dumont', cidade: 'GIG', estado: 'RJ' },
 ];
 
 // "S%C3%A3o%20Paulo" / "Sao Paulo" / "SÃO PAULO" -> "sao paulo"

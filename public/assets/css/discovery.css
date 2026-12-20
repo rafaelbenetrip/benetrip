@@ -1,6 +1,9 @@
 /* ========================================
    DISCOVERY PAGES - BENETRIP
-   Versão: 3.5
+   Versão: 3.6
+   v3.6: busca de cidade e filtro com 16px no celular (abaixo disso o iPhone dá zoom e
+         rola a página ao focar); contorno de foco no campo arredondado, não
+         num retângulo dentro dele; scroll-margin para o campo não colar no topo.
    v3.5: seletor "Aeroportos de saída" (São Paulo, Rio, Campinas) abaixo dos
          chips de cidade; linha "Sai de Congonhas (CGH)" no card. No celular
          os chips de aeroporto quebram linha para os três ficarem à vista.
@@ -108,7 +111,16 @@ body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
     padding: 4px 8px 4px 14px;
     gap: 6px;
     box-shadow: var(--sombra-elevada);
+    scroll-margin-top: 12px;
 }
+
+/* Um contorno só, no campo arredondado (o de benetrip-base.css cairia no
+   retângulo do input, dentro da borda) */
+.city-search-box:focus-within {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+#city-search-input:focus-visible { outline: none !important; }
 
 .city-search-icon {
     flex-shrink: 0;
@@ -130,6 +142,12 @@ body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
 #city-search-input::placeholder {
     color: var(--cor-texto-secundario);
     font-size: 13px;
+}
+
+/* 16px no celular: com menos, o Safari do iPhone dá zoom e rola a página */
+@media (max-width: 767px) {
+    #city-search-input { font-size: 16px; }
+    #city-search-input::placeholder { font-size: 14px; }
 }
 
 .city-search-clear {
@@ -517,6 +535,13 @@ body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
 #smart-search-input::placeholder {
     color: var(--cor-texto-secundario);
     font-size: 12px;
+}
+
+/* 16px no celular, pelo mesmo motivo da busca de cidade */
+@media (max-width: 767px) {
+    #smart-search-input { font-size: 16px; }
+    /* o zoom depende só do texto digitado; o exemplo segue pequeno para caber */
+    #smart-search-input::placeholder { font-size: 12px; }
 }
 
 .smart-search-btn {

@@ -1,7 +1,11 @@
 /*
- * BENETRIP HOME PAGE v1.2
+ * BENETRIP HOME PAGE v1.3
  * Estilos da home renderizada no servidor (api/home-page.js).
  *
+ * v1.3: lista da busca de origem com grupos ("Cidades com preços diários",
+ *       "Outros aeroportos · busca em tempo real") e linha de status; um
+ *       contorno de foco só, no campo arredondado (o input ganhava um
+ *       retângulo dentro da borda, vindo de benetrip-base.css).
  * v1.2: cores só por tokens (tokens.css, embutido antes deste arquivo).
  *       Botão primário laranja com texto escuro e raio de 12px (sai a pílula
  *       cinza escura); secundário branco com contorno laranja de 1,5px; selo
@@ -194,7 +198,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .home-origem-campo input::placeholder { color: var(--cor-texto-secundario); }
-.home-origem-campo input:focus { outline: none; }
+.home-origem-campo input:focus,
+.home-origem-campo input:focus-visible { outline: none !important; }
 .home-origem-campo:focus-within { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
 
 .home-origem-lista {
@@ -228,7 +233,23 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .home-origem-lista li a[aria-selected="true"],
 .home-origem-lista li a:hover { background: var(--cor-fundo-pagina); }
 
-.home-origem-lista small { color: var(--cor-texto-secundario); font-size: 0.8rem; }
+.home-origem-lista small { color: var(--cor-texto-secundario); font-size: 0.8rem; flex-shrink: 0; }
+
+.home-origem-lista li.home-origem-grupo {
+    padding: 8px 12px 4px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cor-laranja-texto);
+}
+
+.home-origem-lista li.home-origem-status {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    color: var(--cor-texto-secundario);
+}
 
 .home-ctas {
     display: grid;
