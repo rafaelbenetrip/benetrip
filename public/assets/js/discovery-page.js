@@ -1,5 +1,11 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.7
+ * BENETRIP DISCOVERY PAGE v3.8
+ * v3.8: busca de cidade só por itens da lista: cidades com preços diários,
+ *       Congonhas e Santos Dumont (aeroportos extras) e aeroportos do mundo
+ *       pelo autocomplete (benetrip-places.js), que rodam em tempo real com
+ *       aviso da Tripinha. Texto livre não vira busca. "Nacional" passa a
+ *       ser relativo ao país de origem; limite diário da busca ao vivo
+ *       mostra mensagem própria.
  * v3.7: evento busca_ao_vivo com o código de origem.
  *
  * v3.6: no celular, focar a busca de cidade leva o campo para o alto da tela
@@ -40,6 +46,8 @@ const DiscoveryPage = {
         origemAtual: 'GRU',
         origemNome: 'São Paulo',
         origemManual: false,       // true = busca ao vivo, false = snapshot
+        origemBusca: null,         // código enviado à busca ao vivo (kgmid de agregador)
+        origemGeo: null,           // { pais, codigo_pais } do autocomplete
         destinos: [],
         destinosFiltrados: [],
         dataSnapshot: null,
@@ -61,6 +69,12 @@ const DiscoveryPage = {
 
     // Lista de cidades automáticas (carregada do JSON)
     cidadesAutomaticas: [],
+    // Aeroportos que o cron pesquisa sem página própria (CGH, SDU)
+    aeroportosExtras: [],
+    // Itens da lista de sugestões aberta (o clique e o Enter escolhem daqui)
+    _sugestoes: [],
+    _seqSugestoes: 0,
+    _timerSugestoes: null,
 
     // ============================================================
     // INICIALIZAÇÃO
@@ -130,6 +144,7 @@ const DiscoveryPage = {
         const inicial = window.__DISCOVERY_INITIAL__;
         if (inicial && Array.isArray(inicial.cidadesAutomaticas) && inicial.cidadesAutomaticas.length > 0) {
             this.cidadesAutomaticas = inicial.cidadesAutomaticas.map(c => ({ ...c, slug: c.slug || this.slugify(c.nome) }));
+            this.aeroportosExtras = Array.isArray(inicial.aeroportosExtras) ? inicial.aeroportosExtras : [];
             return;
         }
 
@@ -138,6 +153,7 @@ const DiscoveryPage = {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
             this.cidadesAutomaticas = (data.cidades || []).map(c => ({ ...c, slug: c.slug || this.slugify(c.nome) }));
+            this.aeroportosExtras = data.aeroportos_extras || [];
         } catch (err) {
             console.warn('Erro ao carregar cidades:', err);
             // Fallback: extrair dos chips do HTML
@@ -218,16 +234,18 @@ const DiscoveryPage = {
                 if (cityClear) cityClear.style.display = val ? 'flex' : 'none';
                 if (val.length >= 2) {
                     this.mostrarSugestoesCidade(val);
-                } else if (suggestions) {
-                    suggestions.style.display = 'none';
+                } else {
+                    this._seqSugestoes++; // descarta resposta atrasada do autocomplete
+                    if (suggestions) suggestions.style.display = 'none';
                 }
             });
 
+            // Enter escolhe o primeiro item da lista; texto solto não vira busca
             cityInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    const val = cityInput.value.trim();
-                    if (val.length >= 2) this.selecionarCidadeDigitada(val);
+                    const aberta = suggestions && suggestions.style.display === 'block';
+                    if (aberta && this._sugestoes.length > 0) this.escolherSugestao(this._sugestoes[0]);
                 }
             });
 
@@ -252,14 +270,9 @@ const DiscoveryPage = {
         if (suggestions) {
             suggestions.addEventListener('click', (e) => {
                 const item = e.target.closest('.city-suggestion-item');
-                if (!item) return;
-                const code = item.dataset.code;
-                const name = item.dataset.name;
-                const isAuto = item.dataset.auto === 'true';
-                if (cityInput) cityInput.value = '';
-                if (cityClear) cityClear.style.display = 'none';
-                suggestions.style.display = 'none';
-                this.selecionarCidade(code, name, !isAuto);
+                if (!item || item.dataset.idx === undefined) return;
+                const escolha = this._sugestoes[parseInt(item.dataset.idx, 10)];
+                if (escolha) this.escolherSugestao(escolha);
             });
         }
 
@@ -334,68 +347,111 @@ const DiscoveryPage = {
     // ============================================================
     // BUSCA DE CIDADE (sugestões)
     // ============================================================
+    // Cidades com preços diários aparecem na hora; os aeroportos do
+    // autocomplete (Travelpayouts, gratuito) chegam em seguida.
     mostrarSugestoesCidade(query) {
         const container = document.getElementById('city-suggestions');
+        const O = window.BenetripOrigens;
+        if (!container || !O) return;
+
+        const base = { cidades: this.cidadesAutomaticas, extras: this.aeroportosExtras };
+        const locais = O.sugestoesLocais(query, base);
+        this.renderizarSugestoes({ diarios: locais, aoVivo: [] }, { carregando: true });
+
+        clearTimeout(this._timerSugestoes);
+        const seq = ++this._seqSugestoes;
+        this._timerSugestoes = setTimeout(async () => {
+            const P = window.BenetripPlaces;
+            let lugares = [];
+            let falhou = !P;
+            if (P) {
+                try {
+                    const r = await P.search(query);
+                    lugares = r.results || [];
+                    falhou = !!r.apiError;
+                } catch (e) {
+                    falhou = true;
+                }
+            }
+            if (seq !== this._seqSugestoes) return;
+            const sugestoes = O.montarSugestoes(locais, lugares, {
+                ...base,
+                codigoBuscaDe: (place) => (P ? P.toLegacy(place).code : place.code),
+            });
+            this.renderizarSugestoes(sugestoes, { falhou });
+        }, 300);
+    },
+
+    renderizarSugestoes({ diarios, aoVivo }, { carregando = false, falhou = false } = {}) {
+        const container = document.getElementById('city-suggestions');
         if (!container) return;
-
-        const normalizado = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const isIATA = /^[A-Z]{3}$/i.test(query.trim());
-
-        // Buscar nas automáticas
-        const matches = this.cidadesAutomaticas.filter(c => {
-            const nome = c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            const codigo = c.codigo.toLowerCase();
-            return nome.includes(normalizado) || codigo.includes(normalizado);
-        }).slice(0, 6);
+        this._sugestoes = [...diarios, ...aoVivo];
 
         let html = '';
-
-        if (matches.length > 0) {
-            html += '<div class="suggestions-group-label">Cidades com dados diários</div>';
-            matches.forEach(c => {
-                html += `<button class="city-suggestion-item" data-code="${c.codigo}" data-name="${c.nome}" data-auto="true">
-                    <span class="suggestion-name">${c.nome}</span>
-                    <span class="suggestion-meta">${c.codigo} · ${c.estado} · <span class="suggestion-badge-auto">Atualizado diariamente</span></span>
+        let idx = 0;
+        if (diarios.length > 0) {
+            html += '<div class="suggestions-group-label">Cidades com preços diários</div>';
+            diarios.forEach(s => {
+                const ativa = s.codigo === this.state.origemAtual && !this.state.origemManual ? ' active' : '';
+                html += `<button type="button" class="city-suggestion-item${ativa}" data-idx="${idx++}">
+                    <span class="suggestion-name">${this.esc(s.nome)}</span>
+                    <span class="suggestion-meta">${this.esc(s.codigo)}${s.estado ? ' · ' + this.esc(s.estado) : ''} · <span class="suggestion-badge-auto">Atualizado diariamente</span></span>
+                </button>`;
+            });
+        }
+        if (aoVivo.length > 0) {
+            html += '<div class="suggestions-group-label">Outros aeroportos · busca em tempo real</div>';
+            aoVivo.forEach(s => {
+                html += `<button type="button" class="city-suggestion-item suggestion-manual" data-idx="${idx++}">
+                    <span class="suggestion-name">${this.esc(s.rotulo)}</span>
+                    <span class="suggestion-meta">${this.esc(s.codigo)}${s.pais ? ' · ' + this.esc(s.pais) : ''} · Busca em tempo real, leva alguns segundos</span>
                 </button>`;
             });
         }
 
-        // Sempre mostrar opção de busca manual
-        const nomeExibicao = isIATA ? query.toUpperCase() : query;
-        html += `<div class="suggestions-group-label">Buscar ao vivo</div>`;
-        html += `<button class="city-suggestion-item suggestion-manual" data-code="${isIATA ? query.toUpperCase() : query}" data-name="${nomeExibicao}" data-auto="false">
-            <span class="suggestion-name">Buscar "${nomeExibicao}" ao vivo</span>
-            <span class="suggestion-meta">Pesquisa em tempo real · pode demorar alguns segundos</span>
-        </button>`;
+        if (carregando) {
+            html += '<div class="suggestions-status">Procurando aeroportos...</div>';
+        } else if (falhou) {
+            html += `<div class="suggestions-status">A busca de aeroportos não respondeu agora.${diarios.length ? ' Escolha uma das cidades acima ou tente de novo.' : ' Tente de novo em instantes.'}</div>`;
+        } else if (this._sugestoes.length === 0) {
+            html += '<div class="suggestions-status">Nenhuma cidade ou aeroporto com esse nome.</div>';
+        }
 
         container.innerHTML = html;
         container.style.display = 'block';
     },
 
-    selecionarCidadeDigitada(val) {
-        const isIATA = /^[A-Z]{3}$/i.test(val.trim());
-        const normalizado = val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-        // Checar se é uma cidade automática
-        const autoMatch = this.cidadesAutomaticas.find(c => {
-            const nome = c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            return c.codigo.toLowerCase() === normalizado || nome === normalizado;
-        });
-
-        if (autoMatch) {
-            this.selecionarCidade(autoMatch.codigo, autoMatch.nome, false);
-        } else {
-            // Busca manual
-            const code = isIATA ? val.toUpperCase() : val;
-            this.selecionarCidade(code, val, true);
-        }
-
+    // Escolha de um item da lista (clique ou Enter)
+    escolherSugestao(escolha) {
         const suggestions = document.getElementById('city-suggestions');
         if (suggestions) suggestions.style.display = 'none';
         const cityInput = document.getElementById('city-search-input');
         if (cityInput) cityInput.value = '';
         const cityClear = document.getElementById('city-search-clear');
         if (cityClear) cityClear.style.display = 'none';
+        this._seqSugestoes++;
+
+        if (escolha.tipo === 'ao-vivo') {
+            this.state.origemBusca = escolha.codigoBusca;
+            this.state.origemGeo = escolha.pais ? { pais: escolha.pais, codigo_pais: escolha.codigoPais } : null;
+            this.selecionarCidade(escolha.codigo, escolha.nome, true);
+        } else {
+            this.selecionarCidade(escolha.codigo, escolha.nome, false);
+        }
+    },
+
+    // Cidade com página para um código: a própria, ou a do aeroporto principal
+    // quando o código é um aeroporto extra (CGH -> São Paulo)
+    cidadeDaPagina(codigo) {
+        const direta = this.cidadesAutomaticas.find(c => c.codigo === codigo);
+        if (direta) return direta;
+        const extra = this.aeroportosExtras.find(a => a.codigo === codigo);
+        return extra ? this.cidadesAutomaticas.find(c => c.codigo === extra.cidade) || null : null;
+    },
+
+    caminhoDaCidade(cidade) {
+        const slug = cidade?.slug || this.slugify(cidade?.nome);
+        return slug === 'sao-paulo' ? '/destinos-baratos' : `/destinos-baratos/${slug}`;
     },
 
     // ============================================================
@@ -418,14 +474,16 @@ const DiscoveryPage = {
             regioes[r].push(c);
         });
 
+        this._sugestoes = [];
         let html = '';
         for (const [regiao, cidades] of Object.entries(regioes)) {
-            html += `<div class="suggestions-group-label">${nomeRegiao[regiao] || regiao}</div>`;
+            html += `<div class="suggestions-group-label">${nomeRegiao[regiao] || this.esc(regiao)}</div>`;
             cidades.forEach(c => {
                 const ativa = c.codigo === this.state.origemAtual ? ' active' : '';
-                html += `<button class="city-suggestion-item${ativa}" data-code="${c.codigo}" data-name="${c.nome}" data-auto="true">
-                    <span class="suggestion-name">${c.nome}</span>
-                    <span class="suggestion-meta">${c.codigo} · ${c.estado}</span>
+                const idx = this._sugestoes.push({ tipo: 'diario', codigo: c.codigo, nome: c.nome, estado: c.estado, slug: c.slug }) - 1;
+                html += `<button type="button" class="city-suggestion-item${ativa}" data-idx="${idx}">
+                    <span class="suggestion-name">${this.esc(c.nome)}</span>
+                    <span class="suggestion-meta">${this.esc(c.codigo)} · ${this.esc(c.estado)}</span>
                 </button>`;
             });
         }
@@ -455,12 +513,16 @@ const DiscoveryPage = {
         this.state.origemAtual = code;
         this.state.origemNome = name;
         this.state.origemManual = isManual;
+        if (!isManual) {
+            this.state.origemBusca = null;
+            this.state.origemGeo = null;
+        }
 
+        // Aeroporto extra (CGH, SDU) fica no endereço da cidade dele
         if (pushState && !isManual) {
-            const cidade = this.cidadesAutomaticas.find(c => c.codigo === code);
-            const slug = cidade?.slug || this.slugify(name);
-            const path = slug === 'sao-paulo' ? '/destinos-baratos' : `/destinos-baratos/${slug}`;
-            if (location.pathname !== path) {
+            const cidade = this.cidadeDaPagina(code);
+            const path = cidade ? this.caminhoDaCidade(cidade) : null;
+            if (path && location.pathname !== path) {
                 history.pushState({ origem: code }, '', path);
             }
         }
@@ -528,7 +590,10 @@ const DiscoveryPage = {
         this.state.insight = null;      // busca ao vivo não tem insight pré-gerado
         this.state.tripinhaPick = null;
         this.resetarFiltros();
-        this.mostrarLoading(`Buscando voos saindo de ${this.state.origemNome} em tempo real...`);
+        const temDiario = !!this.cidadeDaPagina(origem);
+        this.mostrarLoading(temDiario
+            ? `Os preços de hoje de ${this.state.origemNome} ainda não chegaram. Estou buscando agora, em tempo real: leva alguns segundos.`
+            : `Ainda não tenho preços diários de ${this.state.origemNome} (${origem}). Estou buscando agora, em tempo real: leva alguns segundos.`);
 
         // Checar cache
         const cacheKey = `discovery_live_${origem}`;
@@ -552,12 +617,18 @@ const DiscoveryPage = {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    origem: origem,
+                    origem: this.state.origemBusca || origem,
                     moeda: 'BRL',
                     escopoDestino: 'todos',
+                    ...(this.state.origemGeo ? { origemGeo: this.state.origemGeo } : {}),
+                    fonte: 'destinos-baratos',
                 }),
             });
 
+            if (response.status === 429) {
+                this.mostrarVazio('A busca em tempo real chegou ao limite de hoje. As cidades com preços diários continuam valendo: escolha uma delas na busca.');
+                return;
+            }
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const data = await response.json();
@@ -601,7 +672,11 @@ const DiscoveryPage = {
         if (romKw.some(k => nome.includes(k))) estilos.push('romantico');
         if (estilos.length === 0) estilos.push('cidade');
 
-        const isIntl = (dest.country || '').toLowerCase() !== 'brazil' && (dest.country || '').toLowerCase() !== 'brasil';
+        // A API diz se o destino é do país da origem; sem essa informação,
+        // compara com o Brasil (origens das páginas são brasileiras)
+        const isIntl = typeof dest.domestico === 'boolean'
+            ? !dest.domestico
+            : (dest.country || '').toLowerCase() !== 'brazil' && (dest.country || '').toLowerCase() !== 'brasil';
 
         return {
             posicao,
@@ -851,17 +926,18 @@ const DiscoveryPage = {
         if (heroTitle) heroTitle.textContent = `Destinos Baratos Saindo de ${this.state.origemNome}`;
         const heroSubtitle = document.getElementById('hero-subtitle');
         if (heroSubtitle) {
-            heroSubtitle.textContent = this.state.origemManual
-                ? `A Tripinha está farejando os voos mais baratos partindo de ${this.state.origemNome} (${this.state.origemAtual}) em tempo real.`
-                : `A Tripinha farejou os voos mais baratos partindo de ${this.state.origemNome} (${this.state.origemAtual}). Preços reais, atualizados todos os dias.`;
+            const temDiario = !!this.cidadeDaPagina(this.state.origemAtual);
+            heroSubtitle.textContent = !this.state.origemManual
+                ? `A Tripinha farejou os voos mais baratos partindo de ${this.state.origemNome} (${this.state.origemAtual}). Preços reais, atualizados todos os dias.`
+                : temDiario
+                    ? `Os preços de hoje de ${this.state.origemNome} (${this.state.origemAtual}) ainda não tinham chegado, então a Tripinha buscou agora, em tempo real. Os valores são deste momento.`
+                    : `${this.state.origemNome} (${this.state.origemAtual}) ainda não tem preços diários por aqui, então a Tripinha buscou agora, em tempo real. Os valores são deste momento.`;
         }
 
         if (!this.state.origemManual) {
-            const cidade = this.cidadesAutomaticas.find(c => c.codigo === this.state.origemAtual);
-            const slug = cidade?.slug || this.slugify(this.state.origemNome);
-            const path = slug === 'sao-paulo' ? '/destinos-baratos' : `/destinos-baratos/${slug}`;
+            const cidade = this.cidadeDaPagina(this.state.origemAtual);
             const canonical = document.querySelector('link[rel="canonical"]');
-            if (canonical) canonical.setAttribute('href', `https://benetrip.com.br${path}`);
+            if (canonical && cidade) canonical.setAttribute('href', `https://benetrip.com.br${this.caminhoDaCidade(cidade)}`);
         }
 
         if (this.state.origemManual) {
@@ -869,7 +945,12 @@ const DiscoveryPage = {
                 badgeEl.textContent = 'Busca ao vivo';
                 badgeEl.className = 'active-city-badge badge-live';
             }
-            if (sourceEl) sourceEl.textContent = 'Dados em tempo real';
+            // Aviso que fica à vista depois da busca (o topo some no celular)
+            if (sourceEl) {
+                sourceEl.textContent = this.cidadeDaPagina(this.state.origemAtual)
+                    ? 'Preços de hoje ainda não chegaram: busca em tempo real, valores deste momento'
+                    : 'Sem preços diários para esta cidade: busca em tempo real, valores deste momento';
+            }
         } else {
             if (this.state.dataSnapshot) {
                 const dataObj = new Date(this.state.dataSnapshot + 'T12:00:00');

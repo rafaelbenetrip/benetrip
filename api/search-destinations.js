@@ -1,4 +1,8 @@
-// api/search-destinations.js - VERSÃO MULTI-CONTINENTE v3.9
+// api/search-destinations.js - VERSÃO MULTI-CONTINENTE v3.10
+// v3.10: campo `domestico` em cada destino (mesmo país da origem; null sem
+//        país de origem). Pedido com fonte 'destinos-baratos' passa pelo limite
+//        diário da busca ao vivo (api/_lib/limite-ao-vivo.js); as outras
+//        ferramentas seguem sem limite.
 // v3.9: geo parcial do frontend é completado pela tabela de aeroportos
 //       (sem isso, origens do autocomplete novo rodavam só a busca GLOBAL)
 // v3.7: ESTRATÉGIA UNIFICADA DE BUSCAS
@@ -17,6 +21,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { avaliarIdentidade, identidadeQuebrada } from './_lib/destination-identity.js';
+import { verificarERegistrar, MENSAGEM_LIMITE } from './_lib/limite-ao-vivo.js';
 
 export const maxDuration = 60;
 
@@ -348,7 +353,7 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Apenas POST' });
 
     try {
-        const { origem, dataIda, dataVolta, preferencias, moeda, escopoDestino, origemGeo: origemGeoBody } = req.body;
+        const { origem, dataIda, dataVolta, preferencias, moeda, escopoDestino, origemGeo: origemGeoBody, fonte } = req.body;
 
         if (!origem || typeof origem !== 'string') {
             return res.status(400).json({
@@ -370,6 +375,16 @@ export default async function handler(req, res) {
         }
         
         const origemCode = isKgmid ? origemRaw : origemRaw.toUpperCase();
+
+        // Busca ao vivo da página /destinos-baratos: teto diário por IP e total
+        if (fonte === 'destinos-baratos') {
+            const limite = await verificarERegistrar({ pagina: 'destinos-baratos', req, origem: origemCode });
+            if (!limite.permitido) {
+                console.warn(`⛔ Limite da busca ao vivo (${limite.motivo}) para ${origemCode}`);
+                res.setHeader('Cache-Control', 'no-store');
+                return res.status(429).json({ success: false, error: 'limite', motivo: limite.motivo, message: MENSAGEM_LIMITE });
+            }
+        }
 
         if (!process.env.SEARCHAPI_KEY) {
             return res.status(500).json({
@@ -493,6 +508,7 @@ export default async function handler(req, res) {
                         name: dest.name,
                         primary_airport: dest.primary_airport || '',
                         country: dest.country,
+                        domestico: paisOrigem ? Boolean(isDestinoDomestico) : null,
                         coordinates: dest.coordinates || null,
                         image: dest.image || '',
                         flight: {

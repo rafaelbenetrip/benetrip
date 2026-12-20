@@ -1,4 +1,5 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.3
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.4
+// v1.4: carregarAeroportosExtras() para a busca de cidade das páginas.
 // v1.3: Campinas (VCP) entra nos chips rápidos; carregarOrigensDoCron() devolve
 //       a lista que os crons pesquisam: cidades com página + aeroportos extras
 //       (Congonhas e Santos Dumont), que não viram página própria.
@@ -59,6 +60,10 @@ export function carregarCidades() {
 // O que os crons pesquisam todo dia: as cidades com página e os aeroportos
 // extras (CGH, SDU), que entram na página da cidade do aeroporto principal.
 // Os extras vão no fim da lista, então caem no último lote de cada cron.
+export function carregarAeroportosExtras() {
+    return lerArquivoCidades().aeroportos_extras || [];
+}
+
 export function carregarOrigensDoCron() {
     const data = lerArquivoCidades();
     return [...(data.cidades || []), ...(data.aeroportos_extras || [])];

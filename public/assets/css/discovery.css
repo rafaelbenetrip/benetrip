@@ -1,6 +1,8 @@
 /* ========================================
    DISCOVERY PAGES - BENETRIP
-   Versão: 3.3
+   Versão: 3.4
+   v3.4: linha de status na lista de sugestões (procurando aeroportos,
+         nenhum resultado, autocomplete fora do ar).
    v3.3: lista de sugestões da busca de cidade não fica mais cortada: o topo
          deixa de esconder o que passa da borda (overflow) e sobe acima da
          barra fixa de chips enquanto a lista está aberta.
@@ -218,6 +220,13 @@ body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
 
 .suggestion-manual {
     border-top: 1px solid var(--cor-borda);
+}
+
+.suggestions-status {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    color: var(--cor-texto-secundario);
+    padding: 10px 16px 12px;
 }
 
 .suggestion-manual .suggestion-name {

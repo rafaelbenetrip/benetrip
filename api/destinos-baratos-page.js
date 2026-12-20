@@ -1,4 +1,6 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.5
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.6
+// v1.6: busca de cidade com autocomplete de aeroportos do mundo (benetrip-places.js
+//       + benetrip-origens.js); aeroportos extras (CGH, SDU) nos dados iniciais.
 // v1.5: chips rápidos seguem o tamanho de CHIPS_PADRAO (Campinas entrou).
 // v1.4: carrega tokens.css antes dos outros estilos (também na página de erro);
 //       link da página de erro em var(--cor-link).
@@ -26,6 +28,7 @@ import {
     CIDADE_PADRAO_CODIGO,
     TIPO_PADRAO,
     carregarCidades,
+    carregarAeroportosExtras,
     encontrarCidadePorSlug,
     fetchSnapshotComVariacao,
     fmt,
@@ -233,10 +236,10 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
                     <svg class="city-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <label class="sr-only" for="city-search-input">Cidade ou aeroporto de origem</label>
                     <input type="text" id="city-search-input"
-                           placeholder="Digite sua cidade ou código do aeroporto..."
+                           placeholder="Digite uma cidade ou aeroporto..."
                            autocomplete="off" maxlength="60"
                            aria-describedby="city-search-hint">
-                    <span id="city-search-hint" class="sr-only">Digite pelo menos duas letras para ver sugestões de cidades e aeroportos.</span>
+                    <span id="city-search-hint" class="sr-only">Digite pelo menos duas letras e escolha uma cidade ou aeroporto da lista.</span>
                     <button class="city-search-clear" id="city-search-clear" style="display:none;" aria-label="Limpar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
@@ -422,6 +425,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
         insight,
         tripinhaPick,
         cidadesAutomaticas: cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, regiao: c.regiao, slug: c.slug })),
+        aeroportosExtras: carregarAeroportosExtras().map((a) => ({ codigo: a.codigo, nome: a.nome, aeroporto: a.aeroporto, cidade: a.cidade, estado: a.estado })),
     })}</script>
     <script>
         window.__DISCOVERY_INITIAL__ = JSON.parse(document.getElementById('discovery-initial-data').textContent);
@@ -433,6 +437,8 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault }) {
     <script src="/assets/js/benetrip-auth.js"></script>
     <script src="/assets/js/benetrip-shared-ui.js"></script>
     <script src="/assets/js/benetrip-analytics.js"></script>
+    <script src="/assets/js/benetrip-places.js"></script>
+    <script src="/assets/js/benetrip-origens.js"></script>
     <script src="/assets/js/discovery-page.js"></script>
 </body>
 </html>`;
