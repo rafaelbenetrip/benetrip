@@ -1,4 +1,6 @@
-// api/cron/update-escapadas.js - BENETRIP ESCAPADAS CRON v1.0
+// api/cron/update-escapadas.js - BENETRIP ESCAPADAS CRON v1.1
+// v1.1: a lista vem de carregarOrigensDoCron() (cidades com página + Congonhas
+//       e Santos Dumont, 30 no total).
 // Roda 2x/dia via Vercel Cron (7h e 19h UTC, deslocado do update-discovery).
 // Para cada cidade do lote, busca voos com DATAS FIXAS para cada janela de
 // escapada ativa (3 fins de semana rolantes + próximos feriados nacionais)
@@ -16,8 +18,7 @@
 // MANUAL:  GET /api/cron/update-escapadas?key=CRON_SECRET
 // FORÇAR LOTE: GET /api/cron/update-escapadas?key=CRON_SECRET&lote=1
 
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { carregarOrigensDoCron } from '../_lib/discovery-shared.js';
 import { janelasAtivas, hojeISO, buscarDestinosJanela, selecionarEFormatarDestinos } from '../_lib/escapadas-shared.js';
 
 export const maxDuration = 300; // 5 minutos
@@ -32,14 +33,7 @@ const LOTES_POR_DIA = 4;
 // ============================================================
 // CIDADES E LOTE (mesma mecânica do update-discovery)
 // ============================================================
-function carregarCidades() {
-    const filePath = join(process.cwd(), 'api', 'data', 'brazilian-airports.json');
-    const raw = readFileSync(filePath, 'utf-8');
-    const data = JSON.parse(raw);
-    return (data.cidades || []).sort((a, b) => (a.prioridade || 99) - (b.prioridade || 99));
-}
-
-function calcularLote(totalCidades, forcarLote, horaUTC = new Date().getUTCHours()) {
+export function calcularLote(totalCidades, forcarLote, horaUTC = new Date().getUTCHours()) {
     if (forcarLote !== undefined && forcarLote !== null) {
         const lote = parseInt(forcarLote);
         if (!isNaN(lote) && lote >= 0) return lote;
@@ -127,7 +121,7 @@ export default async function handler(req, res) {
 
     let todasCidades;
     try {
-        todasCidades = carregarCidades();
+        todasCidades = carregarOrigensDoCron();
     } catch (err) {
         console.error('Erro ao carregar brazilian-airports.json:', err.message);
         return res.status(500).json({ error: 'Falha ao carregar lista de cidades' });

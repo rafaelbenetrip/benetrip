@@ -1,5 +1,6 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.5
+ * BENETRIP ESCAPADAS PAGE v1.6
+ * v1.6: evento busca_ao_vivo com o código de origem.
  * v1.5: no celular, focar a busca de cidade leva o campo para o alto da tela
  *       (a lista de sugestões ficava espremida atrás do teclado).
  * v1.4: cores dos estilos inline vêm de tokens.css (var(--cor-*)).
@@ -269,6 +270,7 @@ const EscapadasPage = {
     // BUSCA AO VIVO (cidade fora das 30: /api/escapadas-live por janela)
     // ============================================================
     selecionarCidadeLive(iata) {
+        window.BenetripAnalytics?.buscaAoVivo('escapadas', { origem: iata });
         this.state.origemManual = true;
         this.state.origemAtual = iata;
         this.state.origemNome = iata;

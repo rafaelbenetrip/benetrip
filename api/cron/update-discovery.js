@@ -1,4 +1,7 @@
-// api/cron/update-discovery.js - BENETRIP DISCOVERY CRON v2.1
+// api/cron/update-discovery.js - BENETRIP DISCOVERY CRON v2.2
+// v2.2: a lista vem de carregarOrigensDoCron() (cidades com página + Congonhas
+//       e Santos Dumont, 30 no total). Sai a lista fixa de reserva: sem o
+//       arquivo, o cron falha com erro em vez de rodar uma lista paralela.
 // v2.1: estilos dos destinos nacionais vêm do mapa fixo (_lib/destination-styles.js);
 //       o LLM só classifica quem está fora do mapa. Insight e escolha da Tripinha
 //       deixam de ser gerados aqui: a página monta o texto do dado bruto.
@@ -21,9 +24,8 @@
 // MANUAL:  GET /api/cron/update-discovery?key=CRON_SECRET
 // FORÇAR LOTE: GET /api/cron/update-discovery?key=CRON_SECRET&lote=3
 
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { estilosConhecidos } from '../_lib/destination-styles.js';
+import { carregarOrigensDoCron } from '../_lib/discovery-shared.js';
 
 export const maxDuration = 300; // 5 minutos
 
@@ -33,30 +35,6 @@ export const maxDuration = 300; // 5 minutos
 const CIDADES_POR_LOTE = 15;     // Quantas cidades processar por execução
 const LOTES_POR_DIA = 2;         // Cron roda 2x/dia (30 cidades / 15 por lote)
 
-// Carregar cidades do JSON
-function carregarCidades() {
-    try {
-        const filePath = join(process.cwd(), 'api', 'data', 'brazilian-airports.json');
-        const raw = readFileSync(filePath, 'utf-8');
-        const data = JSON.parse(raw);
-        // Ordenar por prioridade (1 = mais importante, processa primeiro)
-        return (data.cidades || []).sort((a, b) => a.prioridade - b.prioridade);
-    } catch (err) {
-        console.warn('⚠️ Erro ao carregar brazilian-airports.json, usando fallback');
-        return [
-            { codigo: 'GRU', nome: 'São Paulo (Guarulhos)', estado: 'SP', regiao: 'sudeste', prioridade: 1 },
-            { codigo: 'GIG', nome: 'Rio de Janeiro (Galeão)', estado: 'RJ', regiao: 'sudeste', prioridade: 1 },
-            { codigo: 'BSB', nome: 'Brasília', estado: 'DF', regiao: 'centro-oeste', prioridade: 1 },
-            { codigo: 'CNF', nome: 'Belo Horizonte', estado: 'MG', regiao: 'sudeste', prioridade: 1 },
-            { codigo: 'SSA', nome: 'Salvador', estado: 'BA', regiao: 'nordeste', prioridade: 1 },
-            { codigo: 'REC', nome: 'Recife', estado: 'PE', regiao: 'nordeste', prioridade: 1 },
-            { codigo: 'POA', nome: 'Porto Alegre', estado: 'RS', regiao: 'sul', prioridade: 1 },
-            { codigo: 'CWB', nome: 'Curitiba', estado: 'PR', regiao: 'sul', prioridade: 1 },
-            { codigo: 'FOR', nome: 'Fortaleza', estado: 'CE', regiao: 'nordeste', prioridade: 1 },
-            { codigo: 'VCP', nome: 'Campinas', estado: 'SP', regiao: 'sudeste', prioridade: 1 },
-        ];
-    }
-}
 
 // Determinar qual lote processar baseado na execução do dia.
 // O cron roda LOTES_POR_DIA vezes ao dia (6h e 18h UTC): o dia é dividido em
@@ -463,7 +441,13 @@ export default async function handler(req, res) {
     }
 
     // Carregar cidades e calcular lote
-    const todasCidades = carregarCidades();
+    let todasCidades;
+    try {
+        todasCidades = carregarOrigensDoCron();
+    } catch (err) {
+        console.error('Erro ao carregar brazilian-airports.json:', err.message);
+        return res.status(500).json({ error: 'Falha ao carregar lista de cidades' });
+    }
     const loteForcar = req.query?.lote;
     const loteIndex = calcularLote(todasCidades.length, loteForcar);
     const inicio = loteIndex * CIDADES_POR_LOTE;

@@ -1,5 +1,6 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.6
+ * BENETRIP DISCOVERY PAGE v3.7
+ * v3.7: evento busca_ao_vivo com o código de origem.
  *
  * v3.6: no celular, focar a busca de cidade leva o campo para o alto da tela
  *       (a lista de sugestões ficava espremida atrás do teclado); "Mais
@@ -522,6 +523,7 @@ const DiscoveryPage = {
     async carregarDestinosAoVivo(origem) {
         if (this.state.carregando) return;
         this.state.carregando = true;
+        window.BenetripAnalytics?.buscaAoVivo('destinos_baratos', { origem });
         this.state.origemManual = true;
         this.state.insight = null;      // busca ao vivo não tem insight pré-gerado
         this.state.tripinhaPick = null;

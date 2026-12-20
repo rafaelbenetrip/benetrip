@@ -1,4 +1,6 @@
-// api/_lib/origem-detectada.js - BENETRIP ORIGEM DETECTADA v1.0
+// api/_lib/origem-detectada.js - BENETRIP ORIGEM DETECTADA v1.1
+// v1.1: saem Boa Vista e Macapá (deixaram de ter snapshot diário); a lista
+//       segue as 28 cidades com página.
 // v1.0: associa a cidade do visitante (header x-vercel-ip-city) a uma das 30
 //       origens que têm snapshot diário. Sem correspondência exata, não chuta:
 //       devolve null e quem chama decide o padrão (a home usa São Paulo).
@@ -37,9 +39,7 @@ export const ORIGENS = [
     { codigo: 'IGU', nome: 'Foz do Iguaçu', estado: 'PR', slug: 'foz-do-iguacu' },
     { codigo: 'PVH', nome: 'Porto Velho', estado: 'RO', slug: 'porto-velho' },
     { codigo: 'PMW', nome: 'Palmas', estado: 'TO', slug: 'palmas' },
-    { codigo: 'MCP', nome: 'Macapá', estado: 'AP', slug: 'macapa' },
     { codigo: 'RBR', nome: 'Rio Branco', estado: 'AC', slug: 'rio-branco' },
-    { codigo: 'BVB', nome: 'Boa Vista', estado: 'RR', slug: 'boa-vista' },
 ];
 
 // "S%C3%A3o%20Paulo" / "Sao Paulo" / "SÃO PAULO" -> "sao paulo"

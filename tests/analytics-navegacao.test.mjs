@@ -73,3 +73,11 @@ test('as três páginas carregam o wrapper e o JS que mede os cliques', () => {
         for (const c of chamadas) assert.ok(src.includes(`.${c}(`), `${f} não chama ${c}`);
     }
 });
+
+test('busca_ao_vivo leva só o código de 3 letras da origem e a página', () => {
+    Analytics.buscaAoVivo('destinos_baratos', { origem: 'udi' });
+    Analytics.buscaAoVivo('escapadas', { origem: 'congonhas' });
+    assert.deepEqual(enviados[0], ['event', { name: 'busca_ao_vivo', data: { origem: 'UDI', pagina: 'destinos_baratos' } }]);
+    // Texto digitado não vira propriedade
+    assert.deepEqual(enviados[1], ['event', { name: 'busca_ao_vivo', data: { pagina: 'escapadas' } }]);
+});

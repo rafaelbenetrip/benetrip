@@ -1,4 +1,7 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.2
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.3
+// v1.3: Campinas (VCP) entra nos chips rápidos; carregarOrigensDoCron() devolve
+//       a lista que os crons pesquisam: cidades com página + aeroportos extras
+//       (Congonhas e Santos Dumont), que não viram página própria.
 // v1.2: card com dois links secundários abaixo do clique principal (que segue
 //       indo ao Google Flights): "Montar roteiro" (/roteiro-viagem com destino
 //       e datas na URL) e "Ver semana mais barata" (/voos-baratos com a rota na
@@ -21,7 +24,7 @@ import { aplicarEstilosConhecidos } from './destination-styles.js';
 export const TIPO_PADRAO = 'destinos-baratos';
 
 // Chips rápidos exibidos no topo (mesma ordem do design original)
-export const CHIPS_PADRAO = ['GRU', 'GIG', 'BSB', 'CNF', 'SSA', 'REC', 'POA', 'CWB', 'FOR', 'FLN'];
+export const CHIPS_PADRAO = ['GRU', 'GIG', 'BSB', 'CNF', 'VCP', 'SSA', 'REC', 'POA', 'CWB', 'FOR', 'FLN'];
 
 // Cidade padrão quando nenhum slug é informado (mantém o comportamento atual da página)
 export const CIDADE_PADRAO_CODIGO = 'GRU';
@@ -40,13 +43,25 @@ export function slugify(nome) {
         .replace(/(^-+|-+$)/g, '');
 }
 
+function lerArquivoCidades() {
+    const filePath = join(process.cwd(), 'api', 'data', 'brazilian-airports.json');
+    return JSON.parse(readFileSync(filePath, 'utf-8'));
+}
+
+// Cidades com página própria (/destinos-baratos/<slug> e /escapadas/<slug>)
 export function carregarCidades() {
     if (_cidadesCache) return _cidadesCache;
-    const filePath = join(process.cwd(), 'api', 'data', 'brazilian-airports.json');
-    const raw = readFileSync(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = lerArquivoCidades();
     _cidadesCache = (data.cidades || []).map((c) => ({ ...c, slug: slugify(c.nome) }));
     return _cidadesCache;
+}
+
+// O que os crons pesquisam todo dia: as cidades com página e os aeroportos
+// extras (CGH, SDU), que entram na página da cidade do aeroporto principal.
+// Os extras vão no fim da lista, então caem no último lote de cada cron.
+export function carregarOrigensDoCron() {
+    const data = lerArquivoCidades();
+    return [...(data.cidades || []), ...(data.aeroportos_extras || [])];
 }
 
 export function encontrarCidadePorSlug(slug) {

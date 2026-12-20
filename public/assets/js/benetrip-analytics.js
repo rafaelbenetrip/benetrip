@@ -1,6 +1,9 @@
 /**
- * BENETRIP ANALYTICS v1.1 — eventos das ferramentas
+ * BENETRIP ANALYTICS v1.2 — eventos das ferramentas
  *
+ * v1.2: busca_ao_vivo { origem, pagina }: origem pesquisada em tempo real nas
+ *       páginas de preço (só o código de 3 letras; texto digitado não sai).
+ *       Mostra quais cidades fora da lista diária as pessoas procuram.
  * v1.1: CORREÇÃO do formato: as propriedades vão em `data`, como o script da
  *       Vercel lê (va('event', { name, data })). Antes iam soltas no objeto e
  *       chegavam ao painel só com o nome do evento.
@@ -46,6 +49,8 @@
         'feriado_home',
         'montar_roteiro',
         'semana_mais_barata',
+        // v1.2
+        'busca_ao_vivo',
     ];
 
     // Plano Pro da Vercel Web Analytics: 2 propriedades por evento
@@ -147,5 +152,8 @@
             track('montar_roteiro', { rota: rota(origem, destino), pagina }),
         semanaMaisBarata: (pagina, { origem, destino } = {}) =>
             track('semana_mais_barata', { rota: rota(origem, destino), pagina }),
+        // pagina: 'destinos_baratos' | 'escapadas'
+        buscaAoVivo: (pagina, { origem } = {}) =>
+            track('busca_ao_vivo', { origem: rota(origem), pagina }),
     };
 });
