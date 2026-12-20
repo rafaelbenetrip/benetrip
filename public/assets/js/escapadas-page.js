@@ -1,5 +1,8 @@
 /**
- * BENETRIP ESCAPADAS PAGE v1.8
+ * BENETRIP ESCAPADAS PAGE v1.9
+ * v1.9: no celular, focar a busca de cidade não passa mais do campo (a
+ *       conta da rolagem ignorava o teclado do iPhone); o campo fica no alto
+ *       com scrollIntoView.
  * v1.8: seletor "Aeroportos de saída" (São Paulo, Rio, Campinas): marcar e
  *       desmarcar junta de novo as janelas no navegador, sem fetch. Card diz
  *       de onde sai e o Google Flights abre desse aeroporto. Congonhas e
@@ -150,9 +153,14 @@ const EscapadasPage = {
                 if (!window.matchMedia('(max-width: 767px)').matches) return;
                 setTimeout(() => {
                     const box = document.getElementById('city-search-box') || cityInput;
-                    const topo = box.getBoundingClientRect().top + window.scrollY - 12;
-                    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
-                }, 300);
+                    // Posição do campo dentro da área que a pessoa vê. No
+                    // iPhone, com o teclado aberto, essa área não coincide com
+                    // a janela da página, e somar scrollY passava do campo.
+                    const vv = window.visualViewport;
+                    const topoVisivel = box.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+                    if (topoVisivel >= 0 && topoVisivel <= 120) return; // já está no alto
+                    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }, 350);
             });
 
             cityInput.addEventListener('input', () => {

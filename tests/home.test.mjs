@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { ORIGENS, origemPorCidade, origemDoVisitante, normalizarCidade } from '../api/_lib/origem-detectada.js';
+import { ORIGENS, AEROPORTOS_EXTRAS, origemPorCidade, origemDoVisitante, normalizarCidade } from '../api/_lib/origem-detectada.js';
 import {
     selecionarFaixa, falaDoBalao, feriadosDaHome, credibilidade, segundosDeCache, textoFolga,
 } from '../api/_lib/home-shared.js';
@@ -27,6 +27,8 @@ test('origens da home espelham api/data/brazilian-airports.json', () => {
     const json = JSON.parse(readFileSync(new URL('../api/data/brazilian-airports.json', import.meta.url), 'utf-8'));
     const esperado = json.cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, slug: slugify(c.nome) }));
     assert.deepEqual(ORIGENS, esperado);
+    const extras = json.aeroportos_extras.map((a) => ({ codigo: a.codigo, nome: a.nome, aeroporto: a.aeroporto, cidade: a.cidade, estado: a.estado }));
+    assert.deepEqual(AEROPORTOS_EXTRAS, extras);
 });
 
 test('cidade do header vira origem, com ou sem acento e codificada', () => {
@@ -205,6 +207,10 @@ test('home com Supabase fora do ar: 200, sem preço nenhum, cidade mantida e cac
         assert.ok(!corpo.includes('<ul class="hc-lista"'));
         assert.ok(!corpo.includes('<ul class="hf-lista"'));
         assert.ok(!corpo.includes('class="home-balao"'));
+        // Busca de origem igual à do Destinos Baratos: autocomplete antes do script da home
+        const ordem = ['benetrip-places.js', 'benetrip-origens.js', 'home-page.js'].map((f) => corpo.indexOf(`/assets/js/${f}`));
+        assert.ok(ordem.every((i, k) => i > 0 && (k === 0 || i > ordem[k - 1])), 'places e origens antes de home-page.js');
+        assert.match(corpo, /"aeroportosExtras":\[\{"codigo":"CGH"/);
     } finally {
         console.error = erroOriginal;
         if (antes.url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = antes.url;

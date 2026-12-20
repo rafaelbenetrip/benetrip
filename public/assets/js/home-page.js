@@ -1,6 +1,13 @@
 /**
- * BENETRIP HOME PAGE v1.1
+ * BENETRIP HOME PAGE v1.2
  * Comportamento da home renderizada no servidor (api/home-page.js).
+ *
+ * v1.2 — Busca "Saindo de outra cidade?" igual à do Destinos Baratos
+ *   (benetrip-origens.js sobre benetrip-places.js): cidades com preços
+ *   diários, Congonhas e Santos Dumont (abrem a cidade só com eles
+ *   marcados) e aeroportos do mundo, que abrem o Destinos Baratos em tempo
+ *   real (?origem=UDI&nome=...). Só itens da lista viram busca; sai o
+ *   "Ainda não monitoro essa cidade".
  *
  * v1.1 — Medição (fase 4), via BenetripAnalytics (Vercel Web Analytics):
  *   - gf_home { rota, posicao }: card da faixa (posição 1..N) ou balão da
@@ -22,61 +29,55 @@
     if (!dados) return;
 
     // ============================================================
-    // AUTOCOMPLETE DE ORIGEM
+    // AUTOCOMPLETE DE ORIGEM (mesma lista do Destinos Baratos)
+    // Cidades com preços diários e Congonhas/Santos Dumont aparecem na hora;
+    // os aeroportos do autocomplete (Travelpayouts, gratuito) chegam depois
+    // e abrem o Destinos Baratos em tempo real. Só itens da lista viram busca.
     // ============================================================
-    var MAX_SUGESTOES = 6;
-
     function lerDados() {
         var el = document.getElementById('home-dados');
         if (!el) return null;
         try { return JSON.parse(el.textContent); } catch (e) { return null; }
     }
 
-    function normalizar(txt) {
-        return String(txt || '')
-            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    var base = { cidades: dados.cidades || [], extras: dados.aeroportosExtras || [] };
+
+    function caminhoCidade(slug) {
+        return !slug || slug === 'sao-paulo' ? '/destinos-baratos' : '/destinos-baratos/' + slug;
     }
 
-    function hrefCidade(c) {
-        return c && c.slug ? '/destinos-baratos/' + c.slug : '/destinos-baratos';
-    }
-
-    var cidades = (dados.cidades || []).map(function (c) {
-        return {
-            codigo: c.codigo, nome: c.nome, estado: c.estado || '', slug: c.slug,
-            chave: normalizar(c.nome), chaveEstado: normalizar(c.estado), chaveCodigo: normalizar(c.codigo),
-        };
-    });
-
-    function buscar(termo) {
-        var t = normalizar(termo);
-        if (!t) return [];
-        // Ordem: nome que começa com o termo (ou código), depois sigla do
-        // estado, depois nome que contém o termo no meio
-        var comeca = [], estado = [], contem = [];
-        cidades.forEach(function (c) {
-            if (c.chave.indexOf(t) === 0 || c.chaveCodigo === t) comeca.push(c);
-            else if (c.chaveEstado === t) estado.push(c);
-            else if (c.chave.indexOf(t) > 0) contem.push(c);
-        });
-        return comeca.concat(estado, contem).slice(0, MAX_SUGESTOES);
+    function hrefDaEscolha(s) {
+        if (s.tipo === 'diario') return caminhoCidade(s.slug);
+        if (s.tipo === 'extra') {
+            var cidade = base.cidades.filter(function (c) { return c.codigo === s.cidade; })[0];
+            return caminhoCidade(cidade && cidade.slug) + '?aeroportos=' + String(s.codigo).toLowerCase();
+        }
+        var q = new URLSearchParams({ origem: s.codigo, nome: s.nome || s.codigo });
+        if (s.pais) q.set('pais', s.pais);
+        if (s.codigoPais) q.set('cp', s.codigoPais);
+        return '/destinos-baratos?' + q.toString();
     }
 
     function iniciarAutocomplete() {
         var form = document.querySelector('.home-origem');
         var input = document.getElementById('home-origem-input');
         var lista = document.getElementById('home-origem-lista');
-        if (!form || !input || !lista) return;
+        var O = window.BenetripOrigens;
+        if (!form || !input || !lista || !O) return;
 
-        var resultados = [];
+        var opcoes = [];   // itens escolhíveis, na ordem da lista
         var ativo = -1;
+        var seq = 0;
+        var timer = null;
 
         function fechar() {
+            seq++;
+            clearTimeout(timer);
             lista.hidden = true;
             lista.innerHTML = '';
             input.setAttribute('aria-expanded', 'false');
             input.removeAttribute('aria-activedescendant');
+            opcoes = [];
             ativo = -1;
         }
 
@@ -88,38 +89,85 @@
             else input.removeAttribute('aria-activedescendant');
         }
 
-        function abrir(termo) {
-            resultados = buscar(termo);
-            lista.innerHTML = '';
-            if (!normalizar(termo)) { fechar(); return; }
+        function linhaTexto(classe, texto) {
+            var li = document.createElement('li');
+            li.setAttribute('role', 'presentation');
+            li.className = classe;
+            li.textContent = texto;
+            lista.appendChild(li);
+        }
 
-            if (resultados.length === 0) {
-                var li = document.createElement('li');
-                var a = document.createElement('a');
-                a.href = '/destinos-baratos';
-                a.textContent = 'Ainda não monitoro essa cidade. Ver as cidades monitoradas';
-                li.appendChild(a);
-                lista.appendChild(li);
-            } else {
-                resultados.forEach(function (c, i) {
-                    var li = document.createElement('li');
-                    li.setAttribute('role', 'presentation');
-                    var a = document.createElement('a');
-                    a.id = 'home-origem-op-' + i;
-                    a.href = hrefCidade(c);
-                    a.setAttribute('role', 'option');
-                    a.setAttribute('aria-selected', 'false');
-                    a.appendChild(document.createTextNode(c.nome + ' '));
-                    var small = document.createElement('small');
-                    small.textContent = (c.estado ? c.estado + ' · ' : '') + c.codigo;
-                    a.appendChild(small);
-                    li.appendChild(a);
-                    lista.appendChild(li);
+        function linhaOpcao(s, detalhe) {
+            var i = opcoes.length;
+            opcoes.push(s);
+            var li = document.createElement('li');
+            li.setAttribute('role', 'presentation');
+            var a = document.createElement('a');
+            a.id = 'home-origem-op-' + i;
+            a.href = hrefDaEscolha(s);
+            a.setAttribute('role', 'option');
+            a.setAttribute('aria-selected', 'false');
+            if (s.tipo === 'ao-vivo') a.className = 'home-origem-ao-vivo';
+            a.appendChild(document.createTextNode((s.tipo === 'ao-vivo' ? (s.rotulo || s.nome) : s.nome) + ' '));
+            var small = document.createElement('small');
+            small.textContent = detalhe;
+            a.appendChild(small);
+            li.appendChild(a);
+            lista.appendChild(li);
+        }
+
+        function desenhar(sug, estado) {
+            lista.innerHTML = '';
+            opcoes = [];
+            ativo = -1;
+            input.removeAttribute('aria-activedescendant');
+
+            if (sug.diarios.length > 0) {
+                linhaTexto('home-origem-grupo', 'Cidades com preços diários');
+                sug.diarios.forEach(function (s) {
+                    linhaOpcao(s, (s.estado ? s.estado + ' · ' : '') + s.codigo);
                 });
             }
+            if (sug.aoVivo.length > 0) {
+                linhaTexto('home-origem-grupo', 'Outros aeroportos · busca em tempo real');
+                sug.aoVivo.forEach(function (s) {
+                    linhaOpcao(s, s.codigo + (s.pais ? ' · ' + s.pais : ''));
+                });
+            }
+
+            if (estado === 'carregando') {
+                linhaTexto('home-origem-status', 'Procurando aeroportos...');
+            } else if (estado === 'falhou') {
+                linhaTexto('home-origem-status', 'A busca de aeroportos não respondeu agora.' +
+                    (opcoes.length ? ' Escolha uma das cidades acima ou tente de novo.' : ' Tente de novo em instantes.'));
+            } else if (opcoes.length === 0) {
+                linhaTexto('home-origem-status', 'Nenhuma cidade ou aeroporto com esse nome.');
+            }
+
             lista.hidden = false;
             input.setAttribute('aria-expanded', 'true');
-            ativo = -1;
+        }
+
+        function abrir(termo) {
+            var texto = String(termo || '').trim();
+            if (texto.length < 2) { fechar(); return; }
+
+            var locais = O.sugestoesLocais(texto, base);
+            desenhar({ diarios: locais, aoVivo: [] }, 'carregando');
+
+            clearTimeout(timer);
+            var minha = ++seq;
+            timer = setTimeout(function () {
+                var P = window.BenetripPlaces;
+                var pronto = function (lugares, falhou) {
+                    if (minha !== seq) return; // resposta atrasada de um termo antigo
+                    desenhar(O.montarSugestoes(locais, lugares, base), falhou ? 'falhou' : null);
+                };
+                if (!P) { pronto([], true); return; }
+                P.search(texto).then(function (r) {
+                    pronto((r && r.results) || [], !!(r && r.apiError));
+                }).catch(function () { pronto([], true); });
+            }, 300);
         }
 
         input.addEventListener('input', function () { abrir(input.value); });
@@ -127,7 +175,7 @@
 
         input.addEventListener('keydown', function (e) {
             if (lista.hidden) return;
-            var total = resultados.length;
+            var total = opcoes.length;
             if (e.key === 'ArrowDown' && total) {
                 e.preventDefault();
                 marcar((ativo + 1) % total);
@@ -139,10 +187,11 @@
             }
         });
 
+        // Enter escolhe o item marcado ou o primeiro da lista; texto solto não vira busca
         form.addEventListener('submit', function (e) {
             e.preventDefault();
-            var escolhida = resultados[ativo >= 0 ? ativo : 0] || buscar(input.value)[0];
-            window.location.href = escolhida ? hrefCidade(escolhida) : '/destinos-baratos';
+            var escolhida = opcoes[ativo >= 0 ? ativo : 0];
+            if (escolhida) window.location.href = hrefDaEscolha(escolhida);
         });
 
         document.addEventListener('click', function (e) {

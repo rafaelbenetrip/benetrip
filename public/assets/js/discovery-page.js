@@ -1,5 +1,9 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.9
+ * BENETRIP DISCOVERY PAGE v3.10
+ * v3.10: no celular, focar a busca de cidade não passa mais do campo (a
+ *        conta da rolagem ignorava o teclado do iPhone); o campo fica no alto
+ *        com scrollIntoView. Link da home com origem em tempo real
+ *        (?origem=UDI&nome=...&pais=...&cp=BR) abre a busca dessa origem.
  * v3.9: seletor "Aeroportos de saída" (São Paulo, Rio, Campinas): marcar e
  *       desmarcar junta os destinos dos aeroportos no cliente, sem novo
  *       fetch, e atualiza ?aeroportos= na URL. Cards, quedas e Escolha da
@@ -97,6 +101,9 @@ const DiscoveryPage = {
         } else {
             this.carregarDestinos(this.state.origemAtual);
         }
+
+        // Origem em tempo real vinda da busca da home
+        this.abrirOrigemDoLink();
 
         window.addEventListener('popstate', () => this.carregarDestinosFromPath(location.pathname));
     },
@@ -231,9 +238,14 @@ const DiscoveryPage = {
                 if (!window.matchMedia('(max-width: 767px)').matches) return;
                 setTimeout(() => {
                     const box = document.getElementById('city-search-box') || cityInput;
-                    const topo = box.getBoundingClientRect().top + window.scrollY - 12;
-                    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
-                }, 300);
+                    // Posição do campo dentro da área que a pessoa vê. No
+                    // iPhone, com o teclado aberto, essa área não coincide com
+                    // a janela da página, e somar scrollY passava do campo.
+                    const vv = window.visualViewport;
+                    const topoVisivel = box.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+                    if (topoVisivel >= 0 && topoVisivel <= 120) return; // já está no alto
+                    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }, 350);
             });
 
             cityInput.addEventListener('input', () => {
@@ -455,6 +467,24 @@ const DiscoveryPage = {
 
     // Cidade com página para um código: a própria, ou a do aeroporto principal
     // quando o código é um aeroporto extra (CGH -> São Paulo)
+    // /destinos-baratos?origem=UDI&nome=Uberlândia&pais=Brasil&cp=BR (busca da
+    // home): aeroporto sem preços diários abre direto na busca em tempo real.
+    // Cidade com página ou Congonhas/Santos Dumont não passam por aqui.
+    abrirOrigemDoLink() {
+        const q = new URLSearchParams(location.search);
+        const codigo = String(q.get('origem') || '').toUpperCase();
+        if (!/^[A-Z]{3}$/.test(codigo)) return;
+        if (this.cidadeDaPagina(codigo)) return;
+        const nome = String(q.get('nome') || '').trim().slice(0, 60) || codigo;
+        const pais = String(q.get('pais') || '').trim().slice(0, 60);
+        const codigoPais = String(q.get('cp') || '').toUpperCase();
+        // Cidade com vários aeroportos (NYC, LON...) busca pelo código do Google
+        const grupo = window.BenetripPlaces?.CITY_GROUPS?.[codigo];
+        this.state.origemBusca = grupo ? grupo.kgmid : codigo;
+        this.state.origemGeo = /^[A-Z]{2}$/.test(codigoPais) ? { pais, codigo_pais: codigoPais } : null;
+        this.selecionarCidade(codigo, nome, true, { pushState: false });
+    },
+
     cidadeDaPagina(codigo) {
         const direta = this.cidadesAutomaticas.find(c => c.codigo === codigo);
         if (direta) return direta;

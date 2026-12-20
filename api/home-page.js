@@ -1,4 +1,8 @@
-// api/home-page.js - BENETRIP HOME SSR v1.3
+// api/home-page.js - BENETRIP HOME SSR v1.4
+// v1.4: busca "Saindo de outra cidade?" igual à do Destinos Baratos: cidades
+//       com preços diários, Congonhas e Santos Dumont (AEROPORTOS_EXTRAS) e
+//       aeroportos do mundo pelo autocomplete (benetrip-places.js +
+//       benetrip-origens.js), que abrem a busca em tempo real.
 // v1.3: tokens.css (cores do site) embutido no mesmo <style> da home, antes do
 //       home-page.css; sem o arquivo no bundle, cada um volta para o seu <link>.
 // v1.2: medição (fase 4): carrega benetrip-analytics.js; cards, balão e feriados
@@ -31,7 +35,7 @@ import {
     buildGoogleFlightsUrl,
 } from './_lib/discovery-shared.js';
 import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO } from './_lib/escapadas-shared.js';
-import { ORIGEM_PADRAO, ORIGENS, origemPorCodigo } from './_lib/origem-detectada.js';
+import { ORIGEM_PADRAO, ORIGENS, AEROPORTOS_EXTRAS, origemPorCodigo } from './_lib/origem-detectada.js';
 import {
     selecionarFaixa,
     falaDoBalao,
@@ -229,6 +233,7 @@ ${renderRodape(origem, ano)}
     <script id="home-dados" type="application/json">${jsonLdSafe({
         origem: { codigo: origem.codigo, nome: origem.nome, slug: origem.slug },
         cidades: cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, slug: c.slug })),
+        aeroportosExtras: AEROPORTOS_EXTRAS,
     })}</script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -236,6 +241,8 @@ ${renderRodape(origem, ano)}
     <script src="/assets/js/benetrip-login-modal.js" defer></script>
     <script src="/assets/js/benetrip-header.js" defer></script>
     <script src="/assets/js/benetrip-analytics.js" defer></script>
+    <script src="/assets/js/benetrip-places.js" defer></script>
+    <script src="/assets/js/benetrip-origens.js" defer></script>
     <script src="/assets/js/home-page.js" defer></script>
 </body>
 </html>`;
@@ -270,7 +277,7 @@ function renderTopo({ origem, cidade, faixa, fala }) {
                         <label class="home-origem-rotulo" for="home-origem-input">Saindo de outra cidade?</label>
                         <div class="home-origem-campo">
                             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <input id="home-origem-input" type="text" placeholder="Digite sua cidade" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-origem-lista">
+                            <input id="home-origem-input" type="text" placeholder="Digite uma cidade ou aeroporto" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-origem-lista">
                         </div>
                         <ul class="home-origem-lista" id="home-origem-lista" role="listbox" hidden></ul>
                     </form>
