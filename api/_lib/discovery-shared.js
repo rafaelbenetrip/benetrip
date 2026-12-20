@@ -1,4 +1,8 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.5
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.6
+// v1.6: combinarDestinos aceita `prioridade` (menor vence antes do preço):
+//       nas escapadas, voo que cabe na janela ganha de um mais barato que não cabe.
+//       rotuloAeroportos() e renderSeletorAeroportosHtml() vêm da
+//       destinos-baratos-page para servir também à /escapadas.
 // v1.5: seletor de aeroportos (grupoDaCidade, aeroportosMarcados,
 //       combinarDestinos): São Paulo (GRU, CGH, VCP), Rio (GIG, SDU) e
 //       Campinas (VCP + GRU, CGH); cada destino combinado leva `origem` e
@@ -117,23 +121,49 @@ export const MAX_DESTINOS_COMBINADOS = 50;
 // Junta os destinos dos aeroportos marcados: cada lugar fica com o preço mais
 // barato entre eles e guarda de onde sai (origem/saida). A variação de preço
 // é a do snapshot desse aeroporto. Espelha combinarDestinos de
-// public/assets/js/benetrip-origens.js.
-export function combinarDestinos(porAeroporto, marcados, nomes = {}, limite = MAX_DESTINOS_COMBINADOS) {
+// public/assets/js/benetrip-origens.js. `prioridade(d)` desempata antes do
+// preço (menor vence); sem ela, só o preço conta.
+export function combinarDestinos(porAeroporto, marcados, nomes = {}, limite = MAX_DESTINOS_COMBINADOS, prioridade = null) {
     const preco = (d) => (Number(d.preco) > 0 ? Number(d.preco) : Infinity);
+    const prio = typeof prioridade === 'function' ? prioridade : () => 0;
+    const compara = (a, b) => (prio(a) - prio(b)) || (preco(a) - preco(b));
     const melhor = new Map();
     for (const codigo of marcados || []) {
         for (const d of porAeroporto?.[codigo] || []) {
             const chave = chaveDestino(d);
             const atual = melhor.get(chave);
-            if (!atual || preco(d) < preco(atual)) {
+            if (!atual || compara(d, atual) < 0) {
                 melhor.set(chave, { ...d, origem: codigo, saida: nomes[codigo] || codigo });
             }
         }
     }
     return [...melhor.values()]
-        .sort((a, b) => preco(a) - preco(b))
+        .sort(compara)
         .slice(0, limite)
         .map((d, i) => ({ ...d, posicao: i + 1 }));
+}
+
+// "Guarulhos, Congonhas e Viracopos"
+export function rotuloAeroportos(codigos, nomes) {
+    const lista = codigos.map((c) => nomes[c] || c);
+    return lista.length <= 1 ? (lista[0] || '') : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
+}
+
+// Chips "Aeroportos de saída": só aparece com dois ou mais aeroportos com dados
+export function renderSeletorAeroportosHtml(grupoInfo) {
+    const opcoes = grupoInfo.aeroportos.filter((a) => a.disponivel);
+    if (opcoes.length < 2) return '';
+    const chips = opcoes.map((a) => {
+        const marcado = grupoInfo.marcados.includes(a.codigo);
+        return `<button type="button" class="aeroporto-chip${marcado ? ' active' : ''}" data-aeroporto="${escapeHtml(a.codigo)}" aria-pressed="${marcado}">${escapeHtml(a.nome)} <span class="aeroporto-chip-codigo">${escapeHtml(a.codigo)}</span></button>`;
+    }).join('\n            ');
+    return `
+    <div class="aeroportos-selector" id="aeroportos-selector" role="group" aria-label="Aeroportos de saída">
+        <span class="aeroportos-label">Aeroportos de saída</span>
+        <div class="aeroportos-chips">
+            ${chips}
+        </div>
+    </div>`;
 }
 
 export function encontrarCidadePorSlug(slug) {

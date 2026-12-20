@@ -203,7 +203,10 @@ test('__ESCAPADAS_INITIAL__ é JSON válido com todas as janelas', async () => {
     const dados = JSON.parse(bloco[1].replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').replace(/\\u0026/g, '&'));
     assert.equal(dados.origemAtual, 'GRU');
     assert.equal(dados.janelas.length, JANELAS.length);
-    assert.ok(dados.janelas.every((j) => j.destinos.length === 3), 'a hidratação recebe a lista completa');
+    // São Paulo tem seletor de aeroportos: a lista completa vem por aeroporto
+    // (porAeroporto) e o navegador junta; sem seletor, vem em destinos
+    const lista = (j) => (dados.grupo ? j.porAeroporto[dados.origemAtual] : j.destinos) || [];
+    assert.ok(dados.janelas.every((j) => lista(j).length === 3), 'a hidratação recebe a lista completa');
 });
 
 // ============================================================

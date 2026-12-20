@@ -1,4 +1,8 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.6
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.7
+// v1.7: seletor "Aeroportos de saída" em São Paulo (GRU, CGH, VCP), Rio (GIG,
+//       SDU) e Campinas (VCP + GRU, CGH), como no Destinos Baratos: cada janela
+//       junta os snapshots dos aeroportos marcados (?aeroportos=gru,cgh) e
+//       cada card diz de onde sai. Aeroporto sem snapshot não vira opção.
 // v1.6: busca de cidade com autocomplete de aeroportos do Brasil (benetrip-places.js
 //       + benetrip-origens.js); aeroportos extras (CGH, SDU) nos dados iniciais.
 // v1.5: chips rápidos seguem o tamanho de CHIPS_PADRAO (Campinas entrou).
@@ -26,6 +30,11 @@ import {
     CIDADE_PADRAO_CODIGO,
     carregarCidades,
     carregarAeroportosExtras,
+    grupoDaCidade,
+    aeroportosMarcados,
+    nomesDosAeroportos,
+    rotuloAeroportos,
+    renderSeletorAeroportosHtml,
     encontrarCidadePorSlug,
     fmt,
     escapeHtml,
@@ -35,7 +44,7 @@ import {
     lugaresPorAeroporto,
     buildGoogleFlightsUrl,
 } from './_lib/discovery-shared.js';
-import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO, janelaMaisBarata } from './_lib/escapadas-shared.js';
+import { janelasAtivas, fetchSnapshotsEscapadas, hojeISO, janelaMaisBarata, combinarEscapadas } from './_lib/escapadas-shared.js';
 import { separarPorViabilidade, motivoLegivel, TITULO_SECAO_NAO_RECOMENDADOS } from './_lib/travel-viability.js';
 import { feriadosDoAno, feriadoEmDestaque, janelaDoFeriado, descricaoEmenda, diffDias } from './_lib/feriados.js';
 
@@ -88,6 +97,15 @@ export default async function handler(req, res) {
         return sendErrorPage(res, 500, 'Erro ao buscar escapadas', 'Não conseguimos consultar os preços das escapadas agora. Tente novamente em instantes.');
     }
 
+    // Cidade com vários aeroportos: cada janela junta os snapshots dos marcados
+    let grupoInfo = null;
+    const grupo = grupoDaCidade(cidadeAtual);
+    if (grupo) {
+        const montado = await montarGrupo(grupo, cidadeAtual, janelas, snapshotsPorJanela, req.query.aeroportos);
+        grupoInfo = montado.grupoInfo;
+        snapshotsPorJanela = montado.snapshotsPorJanela;
+    }
+
     // Janela ativa: ?janela=id válido, senão a de menor preço recomendável,
     // senão a primeira com dados, senão a primeira
     const janelaParam = typeof req.query.janela === 'string' ? req.query.janela : null;
@@ -101,13 +119,72 @@ export default async function handler(req, res) {
     // Link compartilhado com ?janela= ganha título/OG específicos da janela:
     // é o preview no WhatsApp que "vende" o clique dentro da conversa.
     const janelaExplicita = janelaParam && janelaAtiva?.id === janelaParam;
-    const html = renderPage({ cidadeAtual, cidades, janelas: janelasComDados, janelaAtiva, hoje, isDefault, janelaExplicita });
+    const html = renderPage({ cidadeAtual, cidades, janelas: janelasComDados, janelaAtiva, hoje, isDefault, janelaExplicita, grupoInfo });
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Robots-Tag', 'index, follow');
     // Snapshots mudam ~1x/dia por cidade; janelas rolam no máximo 1x/dia.
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=21600, stale-while-revalidate=86400');
     return res.status(200).send(html);
+}
+
+// ============================================================
+// SELETOR DE AEROPORTOS — janelas de cada aeroporto do grupo
+// ============================================================
+// As janelas do aeroporto principal já vieram; as dos outros falham sozinhas
+// (o aeroporto só deixa de ser opção). Sem nenhum com dados, a página segue
+// como antes. Cada janela guarda os destinos por aeroporto para o seletor
+// trocar no navegador sem novo fetch.
+async function montarGrupo(grupo, cidadeAtual, janelas, snapshotsPrincipal, paramAeroportos) {
+    const porCodigo = { [cidadeAtual.codigo]: snapshotsPrincipal };
+    await Promise.all(grupo.aeroportos
+        .filter((a) => a.codigo !== cidadeAtual.codigo)
+        .map(async (a) => {
+            try {
+                porCodigo[a.codigo] = await fetchSnapshotsEscapadas(a.codigo, janelas);
+            } catch (err) {
+                console.error(`[escapadas-page] Erro ao buscar escapadas de ${a.codigo}:`, err.message);
+                porCodigo[a.codigo] = null;
+            }
+        }));
+
+    const temDestinos = (mapa) => !!mapa && [...mapa.values()].some((snap) => (snap?.destinos || []).length > 0);
+    const disponiveis = grupo.aeroportos.map((a) => a.codigo).filter((c) => temDestinos(porCodigo[c]));
+    if (disponiveis.length === 0) return { grupoInfo: null, snapshotsPorJanela: snapshotsPrincipal };
+
+    const marcados = aeroportosMarcados(paramAeroportos, grupo, disponiveis);
+    const nomes = nomesDosAeroportos();
+    const combinados = new Map();
+    const porJanela = {};
+    for (const janela of janelas) {
+        const porAeroporto = {};
+        const datas = {};
+        for (const codigo of disponiveis) {
+            const snap = porCodigo[codigo].get(janela.id);
+            if (snap && Array.isArray(snap.destinos) && snap.destinos.length > 0) {
+                porAeroporto[codigo] = snap.destinos;
+                datas[codigo] = snap.data;
+            }
+        }
+        porJanela[janela.id] = { porAeroporto, datas };
+        const comDados = marcados.filter((c) => porAeroporto[c]);
+        if (comDados.length === 0) continue;
+        combinados.set(janela.id, {
+            // Badge honesto: a data mais antiga entre os aeroportos marcados
+            data: comDados.map((c) => datas[c]).sort()[0],
+            destinos: combinarEscapadas(porAeroporto, comDados, nomes),
+        });
+    }
+
+    return {
+        snapshotsPorJanela: combinados,
+        grupoInfo: {
+            aeroportos: grupo.aeroportos.map((a) => ({ ...a, disponivel: disponiveis.includes(a.codigo) })),
+            marcados,
+            marcadosPadrao: aeroportosMarcados('', grupo, disponiveis),
+            porJanela,
+        },
+    };
 }
 
 // ============================================================
@@ -142,7 +219,7 @@ function sendErrorPage(res, status, title, message) {
 // ============================================================
 // MONTAGEM DA PÁGINA
 // ============================================================
-function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefault, janelaExplicita }) {
+function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefault, janelaExplicita, grupoInfo = null }) {
     const destinos = janelaAtiva?.snapshot?.destinos || [];
     // Resultados inviáveis para a janela saem da lista principal: uma escapada
     // de duas noites não comporta 19h ou 42h de voo. Eles continuam visíveis
@@ -178,6 +255,11 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
     // próximo do calendário, o mesmo que a home anuncia e que a lista de
     // janelas ainda tem para pesquisar.
     const proximoFeriado = feriadoEmDestaque(hoje);
+    const nomesAeroportos = grupoInfo ? Object.fromEntries(grupoInfo.aeroportos.map((a) => [a.codigo, a.nome])) : {};
+    const partindoDe = grupoInfo
+        ? `${cidadeAtual.nome} (${rotuloAeroportos(grupoInfo.marcados, nomesAeroportos)})`
+        : `${cidadeAtual.nome} (${cidadeAtual.codigo})`;
+    const origemDaBarra = grupoInfo ? `${cidadeAtual.nome} (${grupoInfo.marcados.join(', ')})` : cidadeAtual.nome;
 
     return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -239,7 +321,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
                  onerror="this.style.display='none'">
             <h1 id="hero-title">Escapadas de Fim de Semana Saindo de ${escapeHtml(cidadeAtual.nome)}</h1>
             <p class="hero-subtitle" id="hero-subtitle">
-                Fins de semana e feriados nacionais saindo de ${escapeHtml(cidadeAtual.nome)} (${escapeHtml(cidadeAtual.codigo)}), com preço real por data. Para quem não está de férias.
+                Fins de semana e feriados nacionais saindo de ${escapeHtml(partindoDe)}, com preço real por data. Para quem não está de férias.
             </p>
 
             <!-- BUSCA DE CIDADE (30 automáticas + qualquer aeroporto ao vivo) -->
@@ -269,6 +351,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
             ${renderChipsHtml(chips, cidadeAtual)}
         </div>
     </div>
+${grupoInfo ? renderSeletorAeroportosHtml(grupoInfo) : ''}
 
     <!-- ========================================
          BLOCO 3: BARRA DO PRÓXIMO FERIADO (gancho da emenda)
@@ -291,7 +374,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
             <span class="active-city-name" id="janela-ativa-nome">${escapeHtml(janelaAtiva ? `${janelaAtiva.rotulo} · ${janelaAtiva.rotuloDatas}` : '')}</span>
             <span class="active-city-badge badge-auto" id="janela-ativa-badge">${escapeHtml(badge || 'Aguardando preços')}</span>
         </div>
-        <span class="active-city-source">ida e volta · ${escapeHtml(cidadeAtual.nome)}</span>
+        <span class="active-city-source">ida e volta · ${escapeHtml(origemDaBarra)}</span>
     </div>
 
     <!-- Aviso de horários: o buscador devolve o preço da janela de datas,
@@ -361,7 +444,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
                 <span class="section-count" id="section-count">${recomendados.length} destino${recomendados.length !== 1 ? 's' : ''}${naoRecomendados.length > 0 ? ` &middot; ${naoRecomendados.length} fora` : ''}</span>
             </div>
         </div>
-        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${recomendados.map((d) => renderCardHtml(d, { escapada: true, href: hrefDoDestino(d, cidadeAtual), origem: cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
+        <div class="destinations-grid" id="destinations-grid" aria-live="polite" aria-busy="false">${recomendados.map((d) => renderCardHtml(d, { escapada: true, href: hrefDoDestino(d, cidadeAtual), origem: d.origem || cidadeAtual.codigo, compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0 })).join('')}</div>
     </main>
 
     <!-- ========================================
@@ -417,6 +500,13 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
         origemNome: cidadeAtual.nome,
         origemSlug: cidadeAtual.slug,
         janelaAtiva: janelaAtiva?.id || null,
+        // Cidade com vários aeroportos: o navegador junta as janelas de novo
+        // a cada troca no seletor (destinos por aeroporto em janelas[].porAeroporto)
+        grupo: grupoInfo ? {
+            aeroportos: grupoInfo.aeroportos,
+            marcados: grupoInfo.marcados,
+            marcadosPadrao: grupoInfo.marcadosPadrao,
+        } : null,
         cidadesAutomaticas: cidades.map((c) => ({ codigo: c.codigo, nome: c.nome, estado: c.estado, regiao: c.regiao, slug: c.slug })),
         aeroportosExtras: carregarAeroportosExtras().map((a) => ({ codigo: a.codigo, nome: a.nome, aeroporto: a.aeroporto, cidade: a.cidade, estado: a.estado })),
         janelas: janelas.map((j) => ({
@@ -430,7 +520,13 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
             feriado: j.feriado || null,
             omitidoPorAntecedencia: j.omitidoPorAntecedencia || null,
             dataSnapshot: j.snapshot?.data || null,
-            destinos: j.snapshot?.destinos || [],
+            // Com seletor, os destinos combinados são refeitos no navegador a
+            // partir de porAeroporto (evita mandar a mesma lista duas vezes)
+            destinos: grupoInfo ? [] : (j.snapshot?.destinos || []),
+            ...(grupoInfo ? {
+                porAeroporto: grupoInfo.porJanela[j.id]?.porAeroporto || {},
+                datas: grupoInfo.porJanela[j.id]?.datas || {},
+            } : {}),
         })),
     })}</script>
     <script>
@@ -452,10 +548,11 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
 // opções de voo na hora). Sem código IATA não há como montar a busca: cai no
 // calendário interno de preços como antes.
 function hrefDoDestino(d, cidadeAtual) {
+    const origem = d.origem || cidadeAtual.codigo;
     if (d.aeroporto && d.data_ida && d.data_volta) {
-        return buildGoogleFlightsUrl(cidadeAtual.codigo, d.aeroporto, d.data_ida, d.data_volta);
+        return buildGoogleFlightsUrl(origem, d.aeroporto, d.data_ida, d.data_volta);
     }
-    const params = new URLSearchParams({ origem: cidadeAtual.codigo, destino: d.aeroporto || d.nome, nome: d.nome });
+    const params = new URLSearchParams({ origem, destino: d.aeroporto || d.nome, nome: d.nome });
     if (d.data_ida) params.set('data_ida', d.data_ida);
     if (d.data_volta) params.set('data_volta', d.data_volta);
     return `/voos-baratos?${params.toString()}`;
@@ -473,7 +570,7 @@ function renderNaoRecomendadosHtml(naoRecomendados, cidadeAtual, porAeroporto) {
             const card = renderCardHtml({ ...d, posicao: i + 1 }, {
                 escapada: true,
                 href: hrefDoDestino(d, cidadeAtual),
-                origem: cidadeAtual.codigo,
+                origem: d.origem || cidadeAtual.codigo,
                 compartilhamAeroporto: porAeroporto.get((d.aeroporto || '').toUpperCase()) || 0,
             });
             return `<div class="nao-recomendado-item">
