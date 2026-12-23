@@ -1,4 +1,7 @@
-// api/flight-results.js - Benetrip Flight Results v4.0
+// api/flight-results.js - Benetrip Flight Results v5.0
+// v5.0: buscas da API nova são lidas por _lib/aviasales-v2.js e saem no mesmo
+//       formato. Arquivo convertido para ES Modules.
+//
 // ROBUST CURRENCY CONVERSION with safer heuristics
 //
 // Changelog v4.0:
@@ -9,7 +12,9 @@
 //        so the frontend can warn users about currency mismatches
 // - NEW: All terms include original currency info for transparency
 
-module.exports = async function handler(req, res) {
+import { ehBuscaNova, lerResultadosNovos } from './_lib/aviasales-v2.js';
+
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -17,6 +22,26 @@ module.exports = async function handler(req, res) {
 
   const { uuid, currency = 'BRL', rates: ratesParam } = req.query;
   if (!uuid) return res.status(400).json({ error: 'Parâmetro uuid obrigatório' });
+
+  if (ehBuscaNova(uuid)) {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const lote = await lerResultadosNovos(req, uuid, req.query.desde);
+      if (!lote) return res.status(400).json({ error: 'Busca inválida. Refaça a pesquisa.' });
+      if (lote.completa) console.log('📋 [Results] API nova concluída:', JSON.stringify(lote.diagnostico));
+      return res.status(200).json({
+        search_id: uuid,
+        completed: lote.completa,
+        currency: lote.moeda,
+        cursor: lote.cursor,
+        total: lote.proposals.length,
+        proposals: lote.proposals
+      });
+    } catch (e) {
+      console.error('❌ [Results] API nova:', e.message);
+      return res.status(502).json({ error: 'Erro ao buscar resultados' });
+    }
+  }
 
   // Parse frontend-forwarded rates (fallback)
   let frontendRates = {};
@@ -202,7 +227,7 @@ module.exports = async function handler(req, res) {
     console.error('❌ [Results]', error.message);
     return res.status(500).json({ error: 'Erro ao buscar resultados', message: error.message });
   }
-};
+}
 
 function fmtProposal(proposal, convert, currency, gatesInfo, airlines, index) {
   const allTerms = [];

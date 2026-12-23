@@ -16,10 +16,6 @@
       "memory": 1024,
       "maxDuration": 90
     },
-    "api/voos-teste.js": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
     "api/flight-results.js": {
       "memory": 1024,
       "maxDuration": 90

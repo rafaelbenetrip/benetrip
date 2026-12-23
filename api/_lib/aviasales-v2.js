@@ -1,15 +1,24 @@
-// api/_lib/aviasales-v2.js - BENETRIP ADAPTER DA FLIGHT SEARCH API NOVA v1.1
+// api/_lib/aviasales-v2.js - BENETRIP ADAPTER DA FLIGHT SEARCH API NOVA v2.0
+// v2.0: passa a atender /voos (api/flight-search.js, flight-results.js e
+//       flight-click.js). Inclui as chamadas ao fornecedor, a companhia que
+//       vende o voo e a bagagem. A página de teste /voos-teste foi removida.
 // v1.1: lê is_over, o sinal de fim de busca da API.
-// v1.0: primeira versão, usada só pela página de teste /voos-teste.
 //
-// Diferenças em relação à API antiga (api/flight-search.js): recebe
-// market_code, assina também no cabeçalho e devolve os resultados num endereço
-// próprio de cada busca. A documentação que lemos não lista todos os campos da
-// resposta. Por isso a leitura aceita variações de nome e, quando falta um
-// horário, preço ou trecho, o itinerário é DESCARTADO e contado no
-// diagnóstico, nunca completado com valor suposto.
+// Diferenças em relação à API antiga: recebe market_code (BR, para as agências
+// abrirem no site brasileiro), assina também no cabeçalho e devolve os
+// resultados num endereço próprio de cada busca. Quando falta um horário,
+// preço ou trecho, o itinerário é DESCARTADO e contado no diagnóstico, nunca
+// completado com valor suposto.
 
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
+import { ipDaRequisicao } from './limite-ao-vivo.js';
+
+const INICIO_URL = 'https://tickets-api.travelpayouts.com/search/affiliate/start';
+const PRAZO_INICIO_MS = 12 * 1000;
+const PRAZO_CHAMADA_MS = 20 * 1000;
+// O fim normal é o is_over da API. Reserva: passado o tempo de coleta da
+// documentação (30 a 60 segundos), uma consulta sem novidade encerra a busca.
+const TEMPO_DE_COLETA_MS = 60 * 1000;
 
 // ============================================================
 // ASSINATURA: token + valores dos campos em ordem alfabética de nome,
@@ -38,7 +47,7 @@ export function montarBusca(p, marker) {
         search_params: {
             directions,
             passengers: { adults: p.adultos, children: p.criancas, infants: p.bebes },
-            trip_class: 'Y',
+            trip_class: p.classe || 'Y',
         },
     };
 }
@@ -108,7 +117,26 @@ function dataHora(v) {
     return m ? { data: m[1], hora: m[2] } : null;
 }
 
-function lerTrecho(leg, airlines) {
+// Bagagem por trecho: só afirma quando todos os trechos dizem a mesma coisa.
+// Trecho sem o dado, ou com e sem bagagem no mesmo bilhete, fica sem informação.
+function lerBagagem(termos, tipo) {
+    const n = termos.map((t) => t?.[tipo]?.count);
+    if (!n.length || n.some((v) => typeof v !== 'number')) return null;
+    if (n.every((v) => v > 0) || n.every((v) => v === 0)) return { ...n };
+    return null;
+}
+
+// flight_terms é indexado pelo número do trecho em flight_legs ou pela posição
+// dentro do bilhete. A documentação não diz qual, então o próprio lote decide:
+// chave maior que o número de trechos do bilhete só existe no primeiro caso.
+function termosPorIndiceGlobal(tickets) {
+    return tickets.some((t) => {
+        const total = (t.segments || []).reduce((n, s) => n + (s.flights || []).length, 0);
+        return (t.proposals || []).some((p) => Object.keys(p.flight_terms || {}).some((k) => Number(k) >= total));
+    });
+}
+
+function lerTrecho(leg, airlines, termo) {
     if (!leg) return null;
     const partida = dataHora(campo(leg, /^local_depart/));
     const chegada = dataHora(campo(leg, /^local_arriv/));
@@ -117,7 +145,7 @@ function lerTrecho(leg, airlines) {
     if (!leg.origin || !leg.destination || !partida || !chegada || !(t0 > 0) || !(t1 > t0)) return null;
 
     const op = leg.operating_carrier_designator || {};
-    const mk = leg.marketing_carrier_designator || op;
+    const mk = termo?.marketing_carrier_designator || leg.marketing_carrier_designator || op;
     const codigo = mk.carrier || mk.airline_id || leg.marketing_carrier || leg.operating_carrier || '';
     const cia = porId(airlines, codigo, ['iata', 'code', 'id']);
     return {
@@ -151,7 +179,6 @@ export function normalizarLote(bruto, moeda) {
     let cursor = null;
     let acabou = false;
     let bilhetes = 0;
-    let amostra = null;
 
     for (const b of blocos) {
         if (b.is_over === true) acabou = true;
@@ -159,9 +186,7 @@ export function normalizarLote(bruto, moeda) {
         if (ts > 0) cursor = Math.max(cursor || 0, ts);
         const tickets = Array.isArray(b.tickets) ? b.tickets : [];
         bilhetes += tickets.length;
-        if (!amostra && tickets.length) {
-            amostra = { campos: Object.keys(b), bilhete: tickets[0], trecho: b.flight_legs?.[0] };
-        }
+        const indiceGlobal = termosPorIndiceGlobal(tickets);
 
         for (const t of tickets) {
             const terms = [];
@@ -181,13 +206,24 @@ export function normalizarLote(bruto, moeda) {
                     price: Math.round(preco.valor),
                     currency: moeda,
                     url: String(p.id),
+                    termos: p.flight_terms || {},
                 });
             }
             if (!terms.length) continue;
             terms.sort((x, y) => x.price - y.price);
 
+            const termos = terms[0].termos;
+            terms.forEach((x) => { delete x.termos; });
+            const usados = [];
+            let posicao = 0;
+
             const segments = (t.segments || []).map((s, i) => {
-                const trechos = (s.flights || []).map((idx) => lerTrecho(b.flight_legs?.[idx], b.airlines));
+                const trechos = (s.flights || []).map((idx) => {
+                    const termo = termos[indiceGlobal ? idx : posicao];
+                    posicao++;
+                    usados.push(termo);
+                    return lerTrecho(b.flight_legs?.[idx], b.airlines, termo);
+                });
                 if (!trechos.length || trechos.some((x) => !x)) return null;
                 const pri = trechos[0];
                 const ult = trechos[trechos.length - 1];
@@ -219,10 +255,108 @@ export function normalizarLote(bruto, moeda) {
                 total_duration: segments.reduce((n, s) => n + s.total_duration, 0),
                 segments,
                 carriers: [...new Set(segments.flatMap((s) => s.flights.map((f) => f.airline)).filter(Boolean))],
-                baggage: null,
+                baggage: { handbags: lerBagagem(usados, 'handbags'), baggage: lerBagagem(usados, 'baggage') },
                 all_terms: terms,
             });
         }
     }
-    return { proposals, cursor, acabou, diagnostico: { bilhetes, agencias, descartes, amostra } };
+    return { proposals, cursor, acabou, diagnostico: { bilhetes, agencias, descartes } };
+}
+
+// ============================================================
+// CHAMADAS AO FORNECEDOR
+// ============================================================
+function credenciais() {
+    const token = process.env.AVIASALES_TOKEN;
+    const marker = process.env.AVIASALES_MARKER;
+    if (!token || !marker) throw new Error('AVIASALES_TOKEN ou AVIASALES_MARKER não configurados');
+    return { token, marker: String(marker) };
+}
+
+function cabecalhos(req, { token, marker }, assinatura) {
+    return {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'x-affiliate-user-id': token,
+        'x-signature': assinatura,
+        'x-real-host': process.env.HOST || 'www.benetrip.com.br',
+        'x-user-ip': ipDaRequisicao(req),
+        marker,
+    };
+}
+
+async function conferir(r, etapa) {
+    if (r.ok) return;
+    const detalhe = (await r.text().catch(() => '')).trim().slice(0, 300);
+    const erro = new Error(`API nova respondeu ${r.status} em ${etapa}: ${detalhe}`);
+    erro.status = r.status;
+    throw erro;
+}
+
+/** search_id da API nova é selado e tem ponto; o da antiga é um UUID puro. */
+export function ehBuscaNova(searchId) {
+    return String(searchId || '').includes('.');
+}
+
+/** Inicia a busca e devolve o search_id selado. Lança erro se a API recusar. */
+export async function iniciarBuscaNova(req, p) {
+    const cred = credenciais();
+    const corpo = montarBusca(p, cred.marker);
+    const assinatura = assinar(corpo, cred.token);
+    const r = await fetch(INICIO_URL, {
+        method: 'POST',
+        headers: cabecalhos(req, cred, assinatura),
+        body: JSON.stringify({ signature: assinatura, ...corpo }),
+        signal: AbortSignal.timeout(PRAZO_INICIO_MS),
+    });
+    await conferir(r, 'início da busca');
+    const d = await r.json();
+    const base = baseDosResultados(d.results_url);
+    if (!d.search_id || !base) throw new Error('API nova não devolveu search_id e results_url');
+    return selarBusca({ id: d.search_id, base, moeda: p.moeda, inicio: Date.now() }, cred.token);
+}
+
+/** Lê o lote atual. Devolve null se o identificador for inválido. */
+export async function lerResultadosNovos(req, searchId, desde) {
+    const cred = credenciais();
+    const busca = abrirBusca(searchId, cred.token);
+    if (!busca) return null;
+
+    const corpo = { search_id: busca.id, last_update_timestamp: Math.max(0, parseInt(desde, 10) || 0) };
+    const r = await fetch(`${busca.base}/search/affiliate/results`, {
+        method: 'POST',
+        headers: cabecalhos(req, cred, assinar({ marker: cred.marker, ...corpo }, cred.token)),
+        body: JSON.stringify(corpo),
+        signal: AbortSignal.timeout(PRAZO_CHAMADA_MS),
+    });
+    const semCorpo = r.status === 204 || r.status === 304;
+    if (!semCorpo) await conferir(r, 'resultados');
+
+    const lote = normalizarLote(semCorpo ? [] : await r.json(), busca.moeda);
+    // A API devolve a lista inteira a cada consulta: sem novidade, não reenvia
+    // ao navegador. O último lote vai sempre completo, para nada se perder.
+    const semNovidade = !lote.cursor || lote.cursor <= corpo.last_update_timestamp;
+    if (semNovidade && !lote.acabou) lote.proposals = [];
+    return {
+        ...lote,
+        moeda: busca.moeda,
+        completa: lote.acabou || (semNovidade && Date.now() - busca.inicio > TEMPO_DE_COLETA_MS),
+    };
+}
+
+/** Link de reserva. Só por clique do usuário (regra da Travelpayouts). */
+export async function gerarLinkNovo(req, searchId, proposta) {
+    const cred = credenciais();
+    const busca = abrirBusca(searchId, cred.token);
+    if (!busca || !proposta || String(proposta).length > 300) return null;
+
+    const assinatura = assinar({ marker: cred.marker, search_id: busca.id, proposal_id: proposta }, cred.token);
+    const r = await fetch(`${busca.base}/searches/${encodeURIComponent(busca.id)}/clicks/${encodeURIComponent(proposta)}`, {
+        headers: cabecalhos(req, cred, assinatura),
+        signal: AbortSignal.timeout(PRAZO_CHAMADA_MS),
+    });
+    await conferir(r, 'link de reserva');
+    const d = await r.json();
+    if (!/^https?:\/\//i.test(d.url || '')) throw new Error('API nova não devolveu o link de reserva');
+    return d;
 }

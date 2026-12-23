@@ -1,5 +1,9 @@
 /**
- * BENETRIP VOOS v4.5 — Busca de voos completa
+ * BENETRIP VOOS v4.6 — Busca de voos completa
+ *
+ * v4.6: busca na API nova da Travelpayouts (mercado BR), com a antiga de
+ *       reserva; aviso durante a busca reescrito para o cliente; resposta
+ *       atrasada de uma busca anterior não entra mais na atual.
  *
  * v4.5 (a página já pedia ?v=4.4): cores dos estilos inline vêm de tokens.css (var(--cor-*)).
  *
@@ -289,12 +293,12 @@ const BenetripVoos = {
     // ================================================================
     // SEARCH FLOW
     // ================================================================
-    resetSearchState(){this.state.searchId=null;this.state.proposals=[];this.state.proposalStore=new Map();this.state.lastUpdateAt=null;this.state.searchComplete=false;this.state.searchStartedAt=Date.now();this.state.searchStatus='buscando';this.state.cicloAdicionadas=0;this.state.cicloAtualizadas=0;this.state.cicloDescartadas=0;this.state.cicloQuantidadeInicial=0;this.state.resultsShown=false;this.state.displayedCount=0;this.state.pollCount=0;this.state.allAirlines={};this.state.allAirports={};this.state.currencyRates={};this.state.previousBestPrice=Infinity;if(this.state.pollTimer)clearTimeout(this.state.pollTimer);if(this.state.tipInterval)clearInterval(this.state.tipInterval);if(this.state.renderDebounceTimer)clearTimeout(this.state.renderDebounceTimer)},
+    resetSearchState(){this.state.searchId=null;this.state.desde=0;this.state.proposals=[];this.state.proposalStore=new Map();this.state.lastUpdateAt=null;this.state.searchComplete=false;this.state.searchStartedAt=Date.now();this.state.searchStatus='buscando';this.state.cicloAdicionadas=0;this.state.cicloAtualizadas=0;this.state.cicloDescartadas=0;this.state.cicloQuantidadeInicial=0;this.state.resultsShown=false;this.state.displayedCount=0;this.state.pollCount=0;this.state.allAirlines={};this.state.allAirports={};this.state.currencyRates={};this.state.previousBestPrice=Infinity;if(this.state.pollTimer)clearTimeout(this.state.pollTimer);if(this.state.tipInterval)clearInterval(this.state.tipInterval);if(this.state.renderDebounceTimer)clearTimeout(this.state.renderDebounceTimer)},
 
     async startSearch(){
         this.setProgress(10,'Iniciando busca...');this.startTips();
         try{
-            const r=await fetch('/api/flight-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(this.state.params)});
+            const r=await fetch('/api/flight-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.state.params,api_nova:true})});
             if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.error||err.message||err.detail||`Erro ${r.status}`);}
             const data=await r.json();
             if(!data.search_id)throw new Error('Sem search_id');
@@ -311,14 +315,17 @@ const BenetripVoos = {
     async poll(){
         if(this.state.searchComplete||this.state.pollCount>=this.state.maxPolls){this.finishSearch();return;}
         this.state.pollCount++;
+        const buscaAtual=this.state.searchId;
         try{
-            let url = `/api/flight-results?uuid=${this.state.searchId}&currency=${this.state.params.currency}`;
+            let url = `/api/flight-results?uuid=${buscaAtual}&currency=${this.state.params.currency}&desde=${this.state.desde}`;
             if (Object.keys(this.state.currencyRates).length > 0) {
                 url += `&rates=${encodeURIComponent(JSON.stringify(this.state.currencyRates))}`;
             }
             const r=await fetch(url);
             if(!r.ok)throw new Error(`HTTP ${r.status}`);
             const data=await r.json();
+            if(buscaAtual!==this.state.searchId)return;
+            if(data.cursor)this.state.desde=data.cursor;
 
             if (data.currency_rates) {
                 this.state.currencyRates = { ...this.state.currencyRates, ...data.currency_rates };
@@ -368,7 +375,7 @@ const BenetripVoos = {
             this.setProgress(pct,acumulado>0?`${acumulado} ofertas encontradas...`:'Consultando agências...');
             if(data.completed){this.state.searchComplete=true;this.finishSearch();return;}
             this.state.pollTimer=setTimeout(()=>this.poll(),this.state.pollCount<5?2000:1500);
-        }catch(e){console.warn('Poll:',e.message);this.state.pollTimer=setTimeout(()=>this.poll(),2000);}
+        }catch(e){if(buscaAtual!==this.state.searchId)return;console.warn('Poll:',e.message);this.state.pollTimer=setTimeout(()=>this.poll(),2000);}
     },
 
     /**
@@ -434,28 +441,11 @@ const BenetripVoos = {
         el.style.display = hora ? 'inline' : 'none';
     },
 
-    // ══════════════════════════════════════════════════════════
-    // ESTADOS EXPLÍCITOS DA BUSCA
-    // O usuário precisa saber se ainda estamos recebendo ofertas, quando
-    // chegou o último lote e, principalmente, quando a busca terminou.
-    // ══════════════════════════════════════════════════════════
-    SEARCH_STATUS_TEXTO: {
-        buscando: { texto: 'Buscando novas ofertas', classe: 'status-buscando', vivo: true },
-        lote_recebido: { texto: 'Último lote recebido às {hora}', classe: 'status-lote', vivo: true },
-        concluida: { texto: 'Busca concluída', classe: 'status-concluida', vivo: false },
-        interrompida: { texto: 'Busca interrompida, resultados parciais', classe: 'status-interrompida', vivo: false },
-    },
-
+    // Estados: buscando, lote_recebido, concluida, interrompida. O aviso de
+    // busca em andamento sai da tela nos dois últimos.
     setSearchStatus(status) {
         this.state.searchStatus = status;
-        const info = this.SEARCH_STATUS_TEXTO[status] || this.SEARCH_STATUS_TEXTO.buscando;
-        const el = document.getElementById('search-status-label');
-        if (el) {
-            el.textContent = info.texto.replace('{hora}', this.fmtClock(this.state.lastUpdateAt));
-            el.className = `search-status ${info.classe}`;
-        }
-        // Ao final do polling a mensagem de "ainda buscando" sai da tela
-        if (!info.vivo) this.showSearchingBanner(false);
+        if (status === 'concluida' || status === 'interrompida') this.showSearchingBanner(false);
         this.updateLastUpdateLabel();
     },
 
@@ -466,7 +456,7 @@ const BenetripVoos = {
                 banner = document.createElement('div');
                 banner.id = 'searching-banner';
                 banner.className = 'searching-banner';
-                banner.innerHTML = `<div class="searching-banner-inner" role="status" aria-live="polite"><div class="searching-banner-pulse"></div><span>🔍 Buscando novas ofertas. A lista só cresce, nada some daqui.</span> <span class="search-status status-buscando" id="search-status-label">Buscando novas ofertas</span></div>`;
+                banner.innerHTML = `<div class="searching-banner-inner" role="status" aria-live="polite"><div class="searching-banner-pulse"></div><span>Estes são os primeiros voos que encontrei. Ainda estou consultando outras agências e pode aparecer preço melhor.</span></div>`;
                 const resultsInfo = document.querySelector('.results-info');
                 if (resultsInfo) resultsInfo.parentNode.insertBefore(banner, resultsInfo);
             }

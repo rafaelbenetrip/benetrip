@@ -1,8 +1,10 @@
-// Testes do adapter da Flight Search API nova (página /voos-teste)
+// Testes do adapter da Flight Search API nova (busca de /voos)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import handler from '../api/voos-teste.js';
+import buscar from '../api/flight-search.js';
+import resultados from '../api/flight-results.js';
+import clicar from '../api/flight-click.js';
 import {
     valoresOrdenados, assinar, montarBusca, selarBusca, abrirBusca, baseDosResultados, normalizarLote,
 } from '../api/_lib/aviasales-v2.js';
@@ -86,75 +88,108 @@ test('trecho sem horário descarta o itinerário em vez de inventar', () => {
     assert.equal(r.diagnostico.descartes.trecho_incompleto, 1);
 });
 
-function resposta() {
-    const r = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } };
-    return r;
-}
+test('companhia vendedora e bagagem vêm da oferta, nos dois jeitos de indexar', () => {
+    const termo = (n, bag) => ({ marketing_carrier_designator: { carrier: 'LA', number: n }, handbags: { count: 1 }, ...(bag === undefined ? {} : { baggage: { count: bag } }) });
+    for (const global of [true, false]) {
+        const l = lote();
+        const leg = l.flight_legs[0];
+        l.flight_legs = [leg, leg, { ...leg }, { ...leg, origin: 'LIS', destination: 'GRU' }];
+        l.tickets[0].segments = [{ flights: [2] }, { flights: [3] }];
+        l.tickets[0].proposals = [{ id: 'p', agent_id: 7, price: { value: 10, currency_code: 'BRL' }, flight_terms: global ? { 2: termo('1', 1), 3: termo('2', 0) } : { 0: termo('1', 1), 1: termo('2', 0) } }];
+        const p = normalizarLote(l, 'BRL').proposals[0];
+        assert.deepEqual(p.segments.map((s) => s.flights[0].flight_number), ['LA1', 'LA2']);
+        assert.equal(p.segments[0].flights[0].operating_carrier, 'TP');
+        assert.deepEqual(p.baggage.handbags, { 0: 1, 1: 1 });
+        assert.equal(p.baggage.baggage, null, 'mala só na ida não pode virar "despachada"');
+        assert.equal(p.all_terms[0].termos, undefined);
+    }
+});
 
-test('endpoint: busca, resultados, clique e acesso negado', async () => {
+function resposta() {
+    return { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } };
+}
+const chamar = async (h, method, { query = {}, body } = {}) => {
+    const r = resposta();
+    await h({ method, query, body, headers: { 'x-forwarded-for': '1.2.3.4' } }, r);
+    return r;
+};
+const corpo = { origin: 'GRU', destination: 'LIS', departure_date: '2027-03-10', return_date: '', adults: 1, children: 0, infants: 0, currency: 'BRL' };
+
+async function comFornecedor(responder, fn) {
     const antes = { fetch: globalThis.fetch, t: process.env.AVIASALES_TOKEN, m: process.env.AVIASALES_MARKER };
     process.env.AVIASALES_TOKEN = 'tok-secreto';
     process.env.AVIASALES_MARKER = '123';
     const chamadas = [];
-    let negar = false;
-    let fim = false;
-    globalThis.fetch = async (url, o) => {
-        chamadas.push({ url: String(url), o });
-        if (negar) return new Response('access denied', { status: 403 });
-        if (url.endsWith('/start')) return Response.json({ search_id: 'abc', results_url: 'https://r.exemplo.com' });
-        if (url.endsWith('/results')) return Response.json([{ ...lote(), is_over: fim }]);
-        return Response.json({ url: 'https://agencia.exemplo.com/x', method: 'GET' });
-    };
-    const req = (method, acao, extra = {}) => ({ method, query: { acao, ...extra.query }, body: extra.body, headers: { 'x-forwarded-for': '1.2.3.4' } });
-    const body = { origin: 'GRU', destination: 'LIS', departure_date: '2027-03-10', return_date: '', adults: 1, currency: 'BRL' };
-    try {
-        const a = resposta();
-        await handler(req('POST', 'buscar', { body }), a);
-        assert.equal(a.code, 200);
-        assert.equal(JSON.stringify(a.body).includes('tok-secreto'), false);
-        const enviado = JSON.parse(chamadas[0].o.body);
-        assert.equal(enviado.signature, chamadas[0].o.headers['x-signature']);
-        assert.equal(chamadas[0].o.headers['x-user-ip'], '1.2.3.4');
-
-        const b = resposta();
-        await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '5' } }), b);
-        assert.equal(b.body.proposals.length, 1);
-        assert.equal(JSON.parse(chamadas[1].o.body).last_update_timestamp, 5);
-        assert.equal(b.body.completed, false);
-
-        // Lista repetida (mesmo marcador) não volta ao navegador nem encerra cedo
-        const rep = resposta();
-        await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '99' } }), rep);
-        assert.equal(rep.body.proposals.length, 0);
-        assert.equal(rep.body.completed, false);
-
-        // Passado o tempo de coleta, repetição encerra mesmo sem is_over
-        const velha = selarBusca({ id: 'abc', base: 'https://r.exemplo.com', moeda: 'BRL', inicio: Date.now() - 61000 }, 'tok-secreto');
-        const tarde = resposta();
-        await handler(req('GET', 'resultados', { query: { uuid: velha, desde: '99' } }), tarde);
-        assert.equal(tarde.body.completed, true);
-
-        // is_over encerra na hora, com a lista completa
-        fim = true;
-        const ult = resposta();
-        await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '99' } }), ult);
-        assert.equal(ult.body.completed, true);
-        assert.equal(ult.body.proposals.length, 1);
-
-        const c = resposta();
-        await handler(req('POST', 'clique', { body: { search_id: a.body.search_id, terms_url: 'p1' } }), c);
-        assert.equal(c.body.url, 'https://agencia.exemplo.com/x');
-        assert.equal(chamadas.at(-1).url, 'https://r.exemplo.com/searches/abc/clicks/p1');
-
-        negar = true;
-        const d = resposta();
-        await handler(req('POST', 'buscar', { body }), d);
-        assert.equal(d.code, 502);
-        assert.match(d.body.error, /Acesso negado/);
-    } finally {
+    globalThis.fetch = async (url, o) => { chamadas.push({ url: String(url), o }); return responder(String(url)); };
+    try { await fn(chamadas); } finally {
         globalThis.fetch = antes.fetch;
         for (const [k, v] of [['AVIASALES_TOKEN', antes.t], ['AVIASALES_MARKER', antes.m]]) {
             if (v === undefined) delete process.env[k]; else process.env[k] = v;
         }
     }
+}
+
+test('/voos: busca, resultados e clique pela API nova', async () => {
+    let fim = false;
+    await comFornecedor((url) => {
+        if (url.endsWith('/start')) return Response.json({ search_id: 'abc', results_url: 'https://r.exemplo.com' });
+        if (url.endsWith('/results')) return Response.json([{ ...lote(), is_over: fim }]);
+        return Response.json({ url: 'https://br.agencia.com/x', method: 'GET' });
+    }, async (chamadas) => {
+        const a = await chamar(buscar, 'POST', { body: { ...corpo, api_nova: true } });
+        assert.equal(a.code, 202);
+        assert.equal(JSON.stringify(a.body).includes('tok-secreto'), false);
+        const enviado = JSON.parse(chamadas[0].o.body);
+        assert.equal(enviado.signature, chamadas[0].o.headers['x-signature']);
+        assert.equal(enviado.market_code, 'BR');
+        assert.equal(chamadas[0].o.headers['x-user-ip'], '1.2.3.4');
+
+        const uuid = a.body.search_id;
+        const ler = (id, desde) => chamar(resultados, 'GET', { query: { uuid: id, desde: String(desde) } });
+        const b = await ler(uuid, 5);
+        assert.equal(b.body.proposals.length, 1);
+        assert.equal(b.body.cursor, 99);
+        assert.equal(b.body.completed, false);
+        assert.equal(JSON.parse(chamadas[1].o.body).last_update_timestamp, 5);
+
+        // Lista repetida não volta ao navegador nem encerra a busca cedo
+        const rep = await ler(uuid, 99);
+        assert.equal(rep.body.proposals.length, 0);
+        assert.equal(rep.body.completed, false);
+
+        // Passado o tempo de coleta, repetição encerra mesmo sem is_over
+        const velha = selarBusca({ id: 'abc', base: 'https://r.exemplo.com', moeda: 'BRL', inicio: Date.now() - 61000 }, 'tok-secreto');
+        assert.equal((await ler(velha, 99)).body.completed, true);
+
+        // is_over encerra na hora, com a lista completa
+        fim = true;
+        const ult = await ler(uuid, 99);
+        assert.equal(ult.body.completed, true);
+        assert.equal(ult.body.proposals.length, 1);
+
+        const c = await chamar(clicar, 'POST', { body: { search_id: uuid, terms_url: '48:0' } });
+        assert.equal(c.body.url, 'https://br.agencia.com/x');
+        assert.equal(chamadas.at(-1).url, 'https://r.exemplo.com/searches/abc/clicks/48%3A0');
+        assert.equal((await chamar(clicar, 'POST', { body: { search_id: 'falso.selo', terms_url: 'x' } })).code, 400);
+    });
+});
+
+test('API nova recusou: a busca segue pela antiga', async () => {
+    await comFornecedor((url) => (url.includes('tickets-api')
+        ? new Response('access denied', { status: 403 })
+        : Response.json({ search_id: 'uuid-antigo' })), async (chamadas) => {
+        const r = await chamar(buscar, 'POST', { body: { ...corpo, api_nova: true } });
+        assert.equal(r.body.search_id, 'uuid-antigo');
+        assert.equal(chamadas.length, 2);
+    });
+});
+
+test('página legada, sem api_nova, nem encosta na API nova', async () => {
+    await comFornecedor(() => Response.json({ search_id: 'uuid-antigo' }), async (chamadas) => {
+        await chamar(buscar, 'POST', { body: corpo });
+        assert.deepEqual(chamadas.map((c) => c.url), ['https://api.travelpayouts.com/v1/flight_search']);
+        const antigo = await chamar(resultados, 'GET', { query: { uuid: 'uuid-antigo' } });
+        assert.equal(antigo.code, 200);
+        assert.match(chamadas.at(-1).url, /v1\/flight_search_results/);
+    });
 });
