@@ -8,6 +8,7 @@ Disallow: /auth-callback
 Disallow: /api-error
 Disallow: /teste-api
 Disallow: /teste-amadeus
+Disallow: /voos-teste
 Disallow: /redirect
 Disallow: /confirmation
 
