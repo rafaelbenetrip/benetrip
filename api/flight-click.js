@@ -1,9 +1,13 @@
-// api/flight-click.js - Benetrip Flight Booking Link v2.0
+// api/flight-click.js - Benetrip Flight Booking Link v3.0
+// v3.0: ofertas da API nova geram o link por _lib/aviasales-v2.js. Convertido
+//       para ES Modules.
+//
 // Gera link de reserva quando o usuário clica em "Reservar"
 // IMPORTANTE: Só chamado mediante ação do usuário (requisito da API)
-// CommonJS (compatível com Vercel)
 
-module.exports = async function handler(req, res) {
+import { ehBuscaNova, gerarLinkNovo } from './_lib/aviasales-v2.js';
+
+export default async function handler(req, res) {
   // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -23,6 +27,20 @@ module.exports = async function handler(req, res) {
     if (!search_id || !terms_url) {
       return res.status(400).json({
         error: 'Parâmetros obrigatórios: search_id, terms_url'
+      });
+    }
+
+    if (ehBuscaNova(search_id)) {
+      const link = await gerarLinkNovo(req, search_id, terms_url);
+      if (!link) return res.status(400).json({ error: 'Oferta inválida. Refaça a busca.' });
+      console.log(`✅ [FlightClick] API nova: agência ${link.agent_id || link.gate_id} em ${new URL(link.url).hostname}`);
+      return res.status(200).json({
+        success: true,
+        url: link.url,
+        method: link.method || 'GET',
+        params: link.params || {},
+        gate_id: link.gate_id,
+        click_id: link.str_click_id || link.click_id
       });
     }
 
@@ -66,4 +84,4 @@ module.exports = async function handler(req, res) {
       message: error.message
     });
   }
-};
+}

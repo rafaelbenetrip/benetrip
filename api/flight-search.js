@@ -1,9 +1,13 @@
-// api/flight-search.js - Benetrip Flight Search v2.0
+// api/flight-search.js - Benetrip Flight Search v3.0
+// v3.0: com api_nova no corpo (enviado por /voos), busca primeiro na API nova
+//       com mercado BR; se ela falhar, segue na antiga. Sem api_nova (páginas
+//       legadas), nada muda. Arquivo convertido para ES Modules.
+//
 // Inicia busca de voos via Travelpayouts/Aviasales Flight Search API
 // Assinatura MD5 baseada no código antigo que FUNCIONAVA
-// CommonJS (compatível com Vercel)
 
-const crypto = require('crypto');
+import crypto from 'crypto';
+import { iniciarBuscaNova } from './_lib/aviasales-v2.js';
 
 // ============================================================
 // GERAR ASSINATURA MD5 (algoritmo do código antigo que funcionava)
@@ -70,7 +74,7 @@ function generateSignature(requestData, token) {
 // ============================================================
 // HANDLER PRINCIPAL
 // ============================================================
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -114,6 +118,21 @@ module.exports = async function handler(req, res) {
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(departureDate)) {
       return res.status(400).json({ error: 'Formato de data inválido (yyyy-mm-dd)' });
+    }
+
+    if (params.api_nova === true) {
+      try {
+        const searchId = await iniciarBuscaNova(req, {
+          origem: origin, destino: destination, ida: departureDate,
+          volta: /^\d{4}-\d{2}-\d{2}$/.test(returnDate) ? returnDate : '',
+          moeda: /^[A-Z]{3}$/.test(currency) ? currency : 'BRL',
+          adultos: adults, criancas: children, bebes: infants, classe: tripClass
+        });
+        console.log(`✅ [FlightSearch] API nova: ${origin} → ${destination}`);
+        return res.status(202).json({ success: true, search_id: searchId, currency_rates: null });
+      } catch (e) {
+        console.error('⚠️ [FlightSearch] API nova falhou, usando a antiga:', e.message);
+      }
     }
 
     // IP do usuário
@@ -250,4 +269,4 @@ module.exports = async function handler(req, res) {
       message: error.message
     });
   }
-};
+}
