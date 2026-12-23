@@ -1,4 +1,5 @@
-// api/_lib/aviasales-v2.js - BENETRIP ADAPTER DA FLIGHT SEARCH API NOVA v1.0
+// api/_lib/aviasales-v2.js - BENETRIP ADAPTER DA FLIGHT SEARCH API NOVA v1.1
+// v1.1: lê is_over, o sinal de fim de busca da API.
 // v1.0: primeira versão, usada só pela página de teste /voos-teste.
 //
 // Diferenças em relação à API antiga (api/flight-search.js): recebe
@@ -148,10 +149,12 @@ export function normalizarLote(bruto, moeda) {
     const agencias = {};
     const descartes = { trecho_incompleto: 0, sem_preco: 0, outra_moeda: 0 };
     let cursor = null;
+    let acabou = false;
     let bilhetes = 0;
     let amostra = null;
 
     for (const b of blocos) {
+        if (b.is_over === true) acabou = true;
         const ts = Number(b.last_update_timestamp);
         if (ts > 0) cursor = Math.max(cursor || 0, ts);
         const tickets = Array.isArray(b.tickets) ? b.tickets : [];
@@ -221,5 +224,5 @@ export function normalizarLote(bruto, moeda) {
             });
         }
     }
-    return { proposals, cursor, diagnostico: { bilhetes, agencias, descartes, amostra } };
+    return { proposals, cursor, acabou, diagnostico: { bilhetes, agencias, descartes, amostra } };
 }

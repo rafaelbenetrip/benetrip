@@ -1,6 +1,8 @@
 /**
- * BENETRIP VOOS-TESTE v1.0 — liga a tela de /voos à API nova da Travelpayouts
+ * BENETRIP VOOS-TESTE v1.1 — liga a tela de /voos à API nova da Travelpayouts
  *
+ * v1.1: diagnóstico mostra quando e como a busca terminou, e conta as ofertas
+ *       do maior lote (a API reenvia a lista inteira, somar inflava o total).
  * v1.0: carregado só em voos-teste.html, depois de voos.js. Desvia as três
  * chamadas da busca para /api/voos-teste, guarda o marcador do último lote e
  * mostra o diagnóstico (moeda por agência, descartes, links abertos).
@@ -18,11 +20,7 @@
 
     function zerar() {
         desde = 0;
-        diag = { lotes: 0, bilhetes: 0, agencias: {}, descartes: {}, erros: [], links: [], amostra: null };
-    }
-
-    function somar(alvo, novo) {
-        for (const [k, v] of Object.entries(novo || {})) alvo[k] = (alvo[k] || 0) + v;
+        diag = { inicio: Date.now(), fim: null, lotes: 0, bilhetes: 0, agencias: {}, descartes: {}, erros: [], links: [], amostra: null };
     }
 
     function mostrar() {
@@ -33,9 +31,10 @@
         const agencias = Object.entries(diag.agencias).sort((a, b) => b[1] - a[1])
             .map(([k, n]) => `${k.replace('|', ' · ')}: ${n}`);
         saida.textContent = [
-            `Lotes: ${diag.lotes} | bilhetes recebidos: ${diag.bilhetes}`,
+            `Lotes: ${diag.lotes} | bilhetes no maior lote: ${diag.bilhetes}`,
+            `Fim da busca: ${diag.fim || 'ainda não'}`,
             `Descartes: ${JSON.stringify(diag.descartes)}`,
-            '', 'Ofertas por agência e moeda (somadas entre lotes):', ...(agencias.length ? agencias : ['nenhuma']),
+            '', 'Ofertas por agência e moeda (no maior lote):', ...(agencias.length ? agencias : ['nenhuma']),
             '', 'Links abertos:', ...(diag.links.length ? diag.links : ['nenhum']),
             '', 'Erros:', ...(diag.erros.length ? diag.erros : ['nenhum']),
             '', 'Amostra da resposta:', diag.amostra ? JSON.stringify(diag.amostra, null, 2) : 'nenhuma',
@@ -64,9 +63,15 @@
         } else if (acao === 'resultados') {
             if (d.cursor) desde = d.cursor;
             diag.lotes++;
-            diag.bilhetes += d.diagnostico.bilhetes;
-            somar(diag.agencias, d.diagnostico.agencias);
-            somar(diag.descartes, d.diagnostico.descartes);
+            if (d.diagnostico.bilhetes >= diag.bilhetes) {
+                diag.bilhetes = d.diagnostico.bilhetes;
+                diag.agencias = d.diagnostico.agencias;
+                diag.descartes = d.diagnostico.descartes;
+            }
+            if (d.completed) {
+                const seg = Math.round((Date.now() - diag.inicio) / 1000);
+                diag.fim = `${seg}s, ${d.acabou ? 'informado pela API' : 'por falta de novidade'}`;
+            }
             diag.amostra = diag.amostra || d.diagnostico.amostra;
         } else if (acao === 'clique') {
             diag.links.push(d.url);

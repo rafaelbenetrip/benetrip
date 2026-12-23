@@ -1,4 +1,6 @@
-// api/voos-teste.js - BENETRIP TESTE DA FLIGHT SEARCH API NOVA v1.0
+// api/voos-teste.js - BENETRIP TESTE DA FLIGHT SEARCH API NOVA v1.1
+// v1.1: a busca termina quando a API informa is_over. Lote sem novidade não é
+//       reenviado ao navegador (a API devolve a lista inteira a cada consulta).
 // v1.0: endpoint TEMPORÁRIO da página /voos-teste. Usa AVIASALES_TOKEN e
 //       AVIASALES_MARKER já configurados na Vercel, com market_code BR.
 //       Não altera a busca de /voos. Apagar quando o teste terminar.
@@ -10,8 +12,8 @@ import { assinar, montarBusca, selarBusca, abrirBusca, baseDosResultados, normal
 import { ipDaRequisicao } from './_lib/limite-ao-vivo.js';
 
 const INICIO_URL = 'https://tickets-api.travelpayouts.com/search/affiliate/start';
-// A documentação fala em 30 a 60 segundos de coleta e não descreve um sinal de
-// fim: depois desse prazo, o primeiro lote vazio encerra a busca.
+// O fim normal é o is_over da API. Reserva: passado o tempo de coleta da
+// documentação (30 a 60 segundos), uma consulta sem novidade encerra a busca.
 const TEMPO_DE_COLETA_MS = 60 * 1000;
 const PRAZO_CHAMADA_MS = 20 * 1000;
 
@@ -112,15 +114,18 @@ async function resultados(req, res, token, marker) {
         body: JSON.stringify(corpo),
         signal: AbortSignal.timeout(PRAZO_CHAMADA_MS),
     });
-    const semNovidade = r.status === 204 || r.status === 304;
-    if (!r.ok && !semNovidade) return falhaDoFornecedor(res, 'resultados', r);
+    const semCorpo = r.status === 204 || r.status === 304;
+    if (!r.ok && !semCorpo) return falhaDoFornecedor(res, 'resultados', r);
 
-    const lote = normalizarLote(semNovidade ? [] : await r.json(), busca.moeda);
+    const lote = normalizarLote(semCorpo ? [] : await r.json(), busca.moeda);
+    const semNovidade = !lote.cursor || lote.cursor <= corpo.last_update_timestamp;
+    // O último lote vai sempre completo, para nada se perder no fechamento.
+    if (semNovidade && !lote.acabou) lote.proposals = [];
     return res.status(200).json({
         ...lote,
         currency: busca.moeda,
         total: lote.proposals.length,
-        completed: Date.now() - busca.inicio > TEMPO_DE_COLETA_MS && lote.diagnostico.bilhetes === 0,
+        completed: lote.acabou || (semNovidade && Date.now() - busca.inicio > TEMPO_DE_COLETA_MS),
     });
 }
 

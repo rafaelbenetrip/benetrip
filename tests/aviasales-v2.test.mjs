@@ -97,11 +97,12 @@ test('endpoint: busca, resultados, clique e acesso negado', async () => {
     process.env.AVIASALES_MARKER = '123';
     const chamadas = [];
     let negar = false;
+    let fim = false;
     globalThis.fetch = async (url, o) => {
         chamadas.push({ url: String(url), o });
         if (negar) return new Response('access denied', { status: 403 });
         if (url.endsWith('/start')) return Response.json({ search_id: 'abc', results_url: 'https://r.exemplo.com' });
-        if (url.endsWith('/results')) return Response.json([lote()]);
+        if (url.endsWith('/results')) return Response.json([{ ...lote(), is_over: fim }]);
         return Response.json({ url: 'https://agencia.exemplo.com/x', method: 'GET' });
     };
     const req = (method, acao, extra = {}) => ({ method, query: { acao, ...extra.query }, body: extra.body, headers: { 'x-forwarded-for': '1.2.3.4' } });
@@ -119,11 +120,31 @@ test('endpoint: busca, resultados, clique e acesso negado', async () => {
         await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '5' } }), b);
         assert.equal(b.body.proposals.length, 1);
         assert.equal(JSON.parse(chamadas[1].o.body).last_update_timestamp, 5);
+        assert.equal(b.body.completed, false);
+
+        // Lista repetida (mesmo marcador) não volta ao navegador nem encerra cedo
+        const rep = resposta();
+        await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '99' } }), rep);
+        assert.equal(rep.body.proposals.length, 0);
+        assert.equal(rep.body.completed, false);
+
+        // Passado o tempo de coleta, repetição encerra mesmo sem is_over
+        const velha = selarBusca({ id: 'abc', base: 'https://r.exemplo.com', moeda: 'BRL', inicio: Date.now() - 61000 }, 'tok-secreto');
+        const tarde = resposta();
+        await handler(req('GET', 'resultados', { query: { uuid: velha, desde: '99' } }), tarde);
+        assert.equal(tarde.body.completed, true);
+
+        // is_over encerra na hora, com a lista completa
+        fim = true;
+        const ult = resposta();
+        await handler(req('GET', 'resultados', { query: { uuid: a.body.search_id, desde: '99' } }), ult);
+        assert.equal(ult.body.completed, true);
+        assert.equal(ult.body.proposals.length, 1);
 
         const c = resposta();
         await handler(req('POST', 'clique', { body: { search_id: a.body.search_id, terms_url: 'p1' } }), c);
         assert.equal(c.body.url, 'https://agencia.exemplo.com/x');
-        assert.equal(chamadas[2].url, 'https://r.exemplo.com/searches/abc/clicks/p1');
+        assert.equal(chamadas.at(-1).url, 'https://r.exemplo.com/searches/abc/clicks/p1');
 
         negar = true;
         const d = resposta();
