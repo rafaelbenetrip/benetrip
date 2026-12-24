@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { carregarCidades, carregarOrigensDoCron, encontrarCidadePorSlug, CHIPS_PADRAO } from '../api/_lib/discovery-shared.js';
+import { carregarCidades, carregarOrigensDoCron, encontrarCidadePorSlug, chipsDeCidade } from '../api/_lib/discovery-shared.js';
 import { calcularLote as loteDiscovery } from '../api/cron/update-discovery.js';
 import { calcularLote as loteEscapadas } from '../api/cron/update-escapadas.js';
 
@@ -65,8 +65,22 @@ for (const [nome, caminho, calcularLote, porLote] of [
     });
 }
 
-test('Campinas está nos chips rápidos', () => {
-    assert.ok(CHIPS_PADRAO.includes('VCP'));
-    const comPagina = new Set(carregarCidades().map((c) => c.codigo));
-    for (const codigo of CHIPS_PADRAO) assert.ok(comPagina.has(codigo), codigo);
+test('o scroll de cidades traz todas as cidades com página, por população', () => {
+    const cidades = carregarCidades();
+    for (const c of cidades) assert.ok(Number.isInteger(c.populacao) && c.populacao > 0, c.codigo);
+
+    const codigos = chipsDeCidade(encontrarCidadePorSlug('sao-paulo'), cidades).map((c) => c.codigo);
+    assert.deepEqual([...codigos].sort(), cidades.map((c) => c.codigo).sort());
+    assert.deepEqual(codigos.slice(0, 6), ['GRU', 'GIG', 'BSB', 'FOR', 'SSA', 'CNF']);
+    assert.equal(codigos.at(-1), 'NVT');
+});
+
+test('a cidade da página abre o scroll, sem repetir nem tirar outra', () => {
+    const cidades = carregarCidades();
+    const ordemDoArquivo = cidades.map((c) => c.codigo);
+    const codigos = chipsDeCidade(encontrarCidadePorSlug('palmas'), cidades).map((c) => c.codigo);
+    assert.deepEqual(codigos.slice(0, 3), ['PMW', 'GRU', 'GIG']);
+    assert.equal(new Set(codigos).size, cidades.length);
+    // Os lotes dos crons dependem da ordem do arquivo
+    assert.deepEqual(cidades.map((c) => c.codigo), ordemDoArquivo);
 });

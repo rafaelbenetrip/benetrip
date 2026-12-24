@@ -1,4 +1,7 @@
-// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.6
+// api/_lib/discovery-shared.js - BENETRIP DISCOVERY SHARED v1.7
+// v1.7: o scroll de cidades mostra todas as cidades com página, da mais para a
+//       menos populosa (`populacao` em brazilian-airports.json, IBGE), com a
+//       cidade atual na frente: chipsDeCidade() no lugar de CHIPS_PADRAO.
 // v1.6: combinarDestinos aceita `prioridade` (menor vence antes do preço):
 //       nas escapadas, voo que cabe na janela ganha de um mais barato que não cabe.
 //       rotuloAeroportos() e renderSeletorAeroportosHtml() vêm da
@@ -33,9 +36,6 @@ import { aplicarEstilosConhecidos } from './destination-styles.js';
 
 export const TIPO_PADRAO = 'destinos-baratos';
 
-// Chips rápidos exibidos no topo (mesma ordem do design original)
-export const CHIPS_PADRAO = ['GRU', 'GIG', 'BSB', 'CNF', 'VCP', 'SSA', 'REC', 'POA', 'CWB', 'FOR', 'FLN'];
-
 // Cidade padrão quando nenhum slug é informado (mantém o comportamento atual da página)
 export const CIDADE_PADRAO_CODIGO = 'GRU';
 
@@ -64,6 +64,15 @@ export function carregarCidades() {
     const data = lerArquivoCidades();
     _cidadesCache = (data.cidades || []).map((c) => ({ ...c, slug: slugify(c.nome) }));
     return _cidadesCache;
+}
+
+// Scroll de cidades no topo de /destinos-baratos e /escapadas: a cidade da
+// página primeiro (fica à vista sem rolar), depois todas as outras por população.
+export function chipsDeCidade(cidadeAtual, cidades) {
+    const outras = cidades
+        .filter((c) => c.codigo !== cidadeAtual.codigo)
+        .sort((a, b) => b.populacao - a.populacao);
+    return [cidadeAtual, ...outras];
 }
 
 // O que os crons pesquisam todo dia: as cidades com página e os aeroportos

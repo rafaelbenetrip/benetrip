@@ -1,5 +1,6 @@
 /**
- * BENETRIP DISCOVERY PAGE v3.11
+ * BENETRIP DISCOVERY PAGE v3.12
+ * v3.12: comentário acompanha o novo nome do botão "Ver por região".
  * v3.11: busca em tempo real que falha ou volta vazia não deixa mais na tela
  *        os números, a frase da Tripinha e os cards da cidade anterior.
  *        "Sem voos" (404) e "a busca não respondeu" (erro, tempo esgotado)
@@ -276,7 +277,7 @@ const DiscoveryPage = {
 
             // Fechar sugestões ao clicar fora
             document.addEventListener('click', (e) => {
-                // "Mais cidades" fica na barra de chips, fora da busca: sem essa
+                // "Ver por região" fica na barra de chips, fora da busca: sem essa
                 // exceção, o mesmo clique que abre a lista a fechava em seguida.
                 if (!e.target.closest('.hero-city-search, #origin-more-btn') && suggestions) {
                     suggestions.style.display = 'none';
