@@ -1,4 +1,5 @@
-// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.7
+// api/escapadas-page.js - BENETRIP ESCAPADAS SSR v1.8
+// v1.8: o scroll de cidades traz todas as cidades com página, por população.
 // v1.7: seletor "Aeroportos de saída" em São Paulo (GRU, CGH, VCP), Rio (GIG,
 //       SDU) e Campinas (VCP + GRU, CGH), como no Destinos Baratos: cada janela
 //       junta os snapshots dos aeroportos marcados (?aeroportos=gru,cgh) e
@@ -26,9 +27,9 @@
 // sem novo fetch (dados embutidos em __ESCAPADAS_INITIAL__).
 
 import {
-    CHIPS_PADRAO,
     CIDADE_PADRAO_CODIGO,
     carregarCidades,
+    chipsDeCidade,
     carregarAeroportosExtras,
     grupoDaCidade,
     aeroportosMarcados,
@@ -249,7 +250,7 @@ function renderPage({ cidadeAtual, cidades, janelas, janelaAtiva, hoje, isDefaul
             : `Escapadas saindo de ${cidadeAtual.nome} para ${janelaAtiva.rotuloDatas}. A Tripinha está farejando os preços, volte em breve.`;
     }
 
-    const chips = montarChips(cidadeAtual, cidades);
+    const chips = chipsDeCidade(cidadeAtual, cidades);
     const badge = janelaAtiva?.snapshot ? badgeAtualizacao(janelaAtiva.snapshot.data) : null;
     // Feriado a menos de uma semana já não é chamada: a barra pula para o
     // próximo do calendário, o mesmo que a home anuncia e que a lista de
@@ -604,13 +605,6 @@ function tituloSecao(janelaAtiva, cidadeAtual) {
 // ============================================================
 // CHIPS DE CIDADE (links para /escapadas/:slug)
 // ============================================================
-function montarChips(cidadeAtual, cidades) {
-    const porCodigo = new Map(cidades.map((c) => [c.codigo, c]));
-    const chipsBase = CHIPS_PADRAO.map((codigo) => porCodigo.get(codigo)).filter(Boolean);
-    const semAtual = chipsBase.filter((c) => c.codigo !== cidadeAtual.codigo);
-    return [cidadeAtual, ...semAtual].slice(0, CHIPS_PADRAO.length);
-}
-
 function renderChipsHtml(chips, cidadeAtual) {
     return chips
         .map((c) => {

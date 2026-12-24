@@ -1,6 +1,8 @@
 /* ========================================
    DISCOVERY PAGES - BENETRIP
-   Versão: 3.7
+   Versão: 3.8
+   v3.8: em tela com mouse, o scroll de cidades (agora com todas) mostra uma
+         barra de rolagem fina; sem ela não dava para chegar às últimas.
    v3.7: realce de passar o mouse nos chips de cidade só em telas com mouse (no
          celular o chip tocado ou arrastado ficava laranja, parecendo escolhido).
    v3.6: busca de cidade e filtro com 16px no celular (abaixo disso o iPhone dá zoom e
@@ -278,6 +280,18 @@ body .discovery-hero .hero-content:has(.city-suggestions[style*="block"]) {
 }
 
 .origin-chips::-webkit-scrollbar { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+    .origin-chips {
+        padding-bottom: 6px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--cor-borda-campo) transparent;
+        -ms-overflow-style: auto;
+    }
+
+    .origin-chips::-webkit-scrollbar { display: block; height: 6px; }
+    .origin-chips::-webkit-scrollbar-thumb { background: var(--cor-borda-campo); border-radius: 3px; }
+}
 
 .origin-chip {
     flex-shrink: 0;

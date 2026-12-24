@@ -1,4 +1,6 @@
-// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.8
+// api/destinos-baratos-page.js - BENETRIP DESTINOS BARATOS SSR v1.9
+// v1.9: o scroll de cidades traz todas as cidades com página, por população; o
+//       botão no fim dele, que abre a lista agrupada, vira "Ver por região".
 // v1.8: rótulo e HTML do seletor de aeroportos passam a vir de
 //       discovery-shared.js (a /escapadas usa o mesmo seletor).
 // v1.7: seletor "Aeroportos de saída" em São Paulo (GRU, CGH, VCP), Rio (GIG,
@@ -30,10 +32,10 @@
 //   evitar conteúdo duplicado, já que a base já é a página de São Paulo.
 
 import {
-    CHIPS_PADRAO,
     CIDADE_PADRAO_CODIGO,
     TIPO_PADRAO,
     carregarCidades,
+    chipsDeCidade,
     carregarAeroportosExtras,
     grupoDaCidade,
     aeroportosMarcados,
@@ -218,7 +220,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault, grupoInfo = nul
         ? `Descubra os ${destinos.length} destinos mais baratos para viajar saindo de ${cidadeAtual.nome} hoje, a partir de R$ ${fmt(menorPreco)}. Ranking atualizado diariamente com preços reais de passagens aéreas.`
         : `A Tripinha está farejando os destinos mais baratos saindo de ${cidadeAtual.nome}. Volte em breve para o ranking atualizado de passagens aéreas.`;
 
-    const chips = montarChips(cidadeAtual, cidades);
+    const chips = chipsDeCidade(cidadeAtual, cidades);
     const badge = temDestinos ? badgeAtualizacao(snapshot.data) : null;
     // Fala e escolha da Tripinha montadas aqui, do dado bruto já com a mesma
     // variação dos cards. O texto gravado pelo LLM no snapshot (insight) não é
@@ -332,7 +334,7 @@ function renderPage({ cidadeAtual, cidades, snapshot, isDefault, grupoInfo = nul
     <div class="origin-selector">
         <div class="origin-chips" id="origin-chips">
             ${renderChipsHtml(chips, cidadeAtual)}
-            <button class="origin-chip origin-chip-more" id="origin-more-btn">Mais cidades</button>
+            <button class="origin-chip origin-chip-more" id="origin-more-btn">Ver por região</button>
         </div>
     </div>
 ${grupoInfo ? renderSeletorAeroportosHtml(grupoInfo) : ''}
@@ -521,15 +523,8 @@ ${grupoInfo ? renderSeletorAeroportosHtml(grupoInfo) : ''}
 }
 
 // ============================================================
-// CHIPS DE ORIGEM (cidade atual + até 9 do top10 padrão)
+// CHIPS DE ORIGEM (links para /destinos-baratos/:slug)
 // ============================================================
-function montarChips(cidadeAtual, cidades) {
-    const porCodigo = new Map(cidades.map((c) => [c.codigo, c]));
-    const chipsBase = CHIPS_PADRAO.map((codigo) => porCodigo.get(codigo)).filter(Boolean);
-    const semAtual = chipsBase.filter((c) => c.codigo !== cidadeAtual.codigo);
-    return [cidadeAtual, ...semAtual].slice(0, CHIPS_PADRAO.length);
-}
-
 function renderChipsHtml(chips, cidadeAtual) {
     return chips
         .map((c) => {
