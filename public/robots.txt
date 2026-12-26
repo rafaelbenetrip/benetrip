@@ -1,4 +1,6 @@
-# Benetrip - Regras para crawlers
+# Benetrip - Regras para crawlers v1.1
+# v1.1: bloqueia /admin-instagram; saem as linhas das páginas de teste,
+#       que foram removidas do site.
 User-agent: *
 Allow: /
 
@@ -6,10 +8,9 @@ Allow: /
 Disallow: /api/
 Disallow: /auth-callback
 Disallow: /api-error
-Disallow: /teste-api
-Disallow: /teste-amadeus
 Disallow: /redirect
 Disallow: /confirmation
+Disallow: /admin-instagram
 
 # Sitemap
 Sitemap: https://benetrip.com.br/sitemap.xml

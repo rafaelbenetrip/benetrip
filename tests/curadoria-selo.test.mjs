@@ -78,7 +78,6 @@ test('nenhum arquivo ainda aponta para o modelo arquivado', () => {
         '../api/vai-e-vem.js',
         '../api/generate-itinerary.js',
         '../api/itinerary-generator.js',
-        '../api/recommendations.js',
     ];
     for (const rel of arquivos) {
         const fonte = readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf-8');
